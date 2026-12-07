@@ -38,6 +38,10 @@ public final class WatcherHub {
     public let trmWatcher     = TRMTransportWatcher()
     public let displayWatcher = DisplayPortTransportWatcher()
     public let uvdmWatcher    = AppleUVDMWatcher()
+    /// Not started by `start()` and not part of the shared read: it runs
+    /// only while a window observes it (`observe` / `stopObserving`), so the
+    /// menu bar pays nothing for it.
+    public let networkWatcher = NetworkAdapterWatcher()
 
     /// Fires once after each applied read (steady poll, burst, or any other
     /// `refreshAll()`), on main, once every watcher has the result. Lets an

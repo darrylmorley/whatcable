@@ -62,6 +62,15 @@ public struct NetworkAdapter: Equatable, Sendable {
         /// A virtual machine's interface (`vmenet`).
         case virtualMachine
         case wifi
+
+        /// Reached over a cable: what WhatCable shows. Wi-Fi, virtual
+        /// machines and the Mac's internal links are not.
+        public var isOnCable: Bool {
+            switch self {
+            case .ethernet, .thunderboltNetworking, .appleDevice: true
+            case .internalLink, .virtualMachine, .wifi: false
+            }
+        }
     }
 
     public let reading: NetworkAdapterReading
@@ -93,6 +102,7 @@ public struct NetworkAdapter: Equatable, Sendable {
     }
 
     static let appleVendorID = 0x05AC
+    static let ieee80211: UInt32 = 0x0000_0080  // IFM_IEEE80211
 
     /// Sorted by driver and USB maker, the measured classes first (150
     /// format 1 snapshots and the corpus, 2026-12-07).
@@ -103,6 +113,10 @@ public struct NetworkAdapter: Equatable, Sendable {
         if controller.hasPrefix("IO80211") || controller.hasPrefix("AppleBCMWLAN") || interface == "IOUserNetworkWLAN" {
             return .wifi
         }
+        // Any driver whose media word says IEEE 802.11 (network type 0x80):
+        // the catch-all below is Ethernet, so an unnamed wireless driver (a
+        // third-party USB Wi-Fi dongle) must not reach it.
+        if let word = reading.mediaActive, word & EthernetMedia.networkTypeMask == ieee80211 { return .wifi }
         if controller == "IOUserEthernetController" || reading.bsdName.hasPrefix("vmenet") { return .virtualMachine }
         // The Mac's side of its internal USB device links (anpi, en4-en6).
         if controller.hasPrefix("AppleUSBDeviceNCM") || interface.hasPrefix("AppleUSBDeviceNCM") { return .internalLink }

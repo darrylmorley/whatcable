@@ -19,6 +19,10 @@ public struct NetworkLinkSpeed: Equatable, Sendable {
         self.source = source
     }
 
+    /// 10 Mb/s, the slowest Ethernet. A smaller `IOLinkSpeed` is a driver
+    /// writing another unit (the Mac's internal links write Mb/s), not a speed.
+    static let minimumRegistryBitsPerSecond: UInt64 = 10_000_000
+
     /// The stack's negotiated media first; the registry's `IOLinkSpeed` only
     /// when that names no speed. `IOLinkSpeed` 0 means "not reported" (the
     /// DriverKit ECM driver writes 0 with a live gigabit link), never a speed.
@@ -26,7 +30,7 @@ public struct NetworkLinkSpeed: Equatable, Sendable {
         if let word = mediaActive, let media = EthernetMedia.decode(word) {
             return NetworkLinkSpeed(bitsPerSecond: media.bitsPerSecond, duplex: media.duplex, source: .networkStack)
         }
-        if let registry = registryLinkSpeed, registry > 0 {
+        if let registry = registryLinkSpeed, registry >= minimumRegistryBitsPerSecond {
             return NetworkLinkSpeed(bitsPerSecond: registry, duplex: .unknown, source: .registry)
         }
         return nil

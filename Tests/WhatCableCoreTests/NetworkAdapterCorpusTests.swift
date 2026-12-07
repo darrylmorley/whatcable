@@ -4,16 +4,17 @@ import Testing
 
 /// Corpus-replay sweep for the network adapter model for the Network screen, over every
 /// format 1 registry snapshot in `research-data/runs`. Each network
-/// controller (an entry with `IOLinkStatus`) becomes a `NetworkAdapterReading`
-/// built from the registry alone: its class, its interface child's BSD name
-/// and class, `IOLinkSpeed`, `IOLinkStatus`, `IOActiveMedium`, and the
-/// nearest USB device above it (`idVendor`, `idProduct`, `UsbLinkSpeed`).
+/// controller (an entry with `IOLinkStatus`) is handed to the app's own
+/// parser, `NetworkAdapterReading.init(registry:)`, with the nodes the live
+/// reader copies: the controller, its interface child (BSD name), and the
+/// nearest USB device above it.
 ///
 /// What it holds, on real machines:
 /// - every Realtek or ASIX USB adapter is Ethernet, and every Apple USB device
 ///   (bar Apple's own USB Ethernet Adapter, 05AC:1402) is not;
 /// - the Mac's internal links, virtual machine interfaces and Wi-Fi are never
 ///   Ethernet;
+/// - the parser keeps every controller that has a BSD name;
 /// - the media decoder agrees with each Ethernet driver: where
 ///   `IOActiveMedium` decodes and `IOLinkSpeed` is not 0, they name the same
 ///   speed (two fields the driver writes separately), and every Ethernet
@@ -32,57 +33,92 @@ struct NetworkAdapterCorpusTests {
         var run: String
     }
 
-    /// Every network controller in one snapshot, as a reading.
-    static func readings(in snapshot: RegistrySnapshot, run: String) -> [Found] {
+    /// A recorded value as IOKit would hand it over: numbers as `NSNumber`,
+    /// strings as `String`. Other types are not read by the parser.
+    static func live(_ value: TypedValue?) -> Any? {
+        switch value {
+        case let .string(text)?: return text
+        case .int?: return value?.unsigned.map { NSNumber(value: $0) }
+        default: return nil
+        }
+    }
+
+    static func dictionary(_ properties: TypedValue, keys: [String]) -> [String: Any] {
+        var out: [String: Any] = [:]
+        for key in keys { if let v = live(properties[key]) { out[key] = v } }
+        return out
+    }
+
+    /// Every network controller in one snapshot, run through the app's own
+    /// parser (`NetworkAdapterReading.init(registry:)`).
+    /// Also returns how many controllers have a named interface child,
+    /// counted without the parser, so a parser that drops one is caught.
+    static func readings(in snapshot: RegistrySnapshot, run: String) -> (found: [Found], named: Int) {
         var parentOf: [UInt64: UInt64] = [:]
         for link in snapshot.links where link.plane == "IOService" && parentOf[link.id] == nil {
             if let parent = link.parent { parentOf[link.id] = parent }
         }
         var out: [Found] = []
+        var named = 0
         for entry in snapshot.entries.values.sorted(by: { $0.id < $1.id }) {
             let p = entry.properties
-            guard let status = p["IOLinkStatus"]?.unsigned, let cls = entry.className else { continue }
-            var bsdName: String?
+            guard p["IOLinkStatus"]?.unsigned != nil, let cls = entry.className else { continue }
+            if snapshot.children(of: entry.id, in: "IOService").contains(where: {
+                if case let .string(name)? = snapshot.entries[$0]?.properties["BSD Name"] { return !name.isEmpty }
+                return false
+            }) { named += 1 }
             var interfaceClass: String?
+            var interface: [String: Any] = [:]
             for child in snapshot.children(of: entry.id, in: "IOService") {
-                if let child = snapshot.entries[child], case let .string(name)? = child.properties["BSD Name"] {
-                    bsdName = name
+                if let child = snapshot.entries[child], case .string? = child.properties["BSD Name"] {
                     interfaceClass = child.className
+                    interface = dictionary(child.properties, keys: ["BSD Name"])
                     break
                 }
             }
-            var usb: NetworkAdapterReading.USBLink?
+            var usbDevice: [String: Any]?
             var cursor = parentOf[entry.id]
             var steps = 0
-            while let id = cursor, steps < 64, usb == nil {
-                if let e = snapshot.entries[id], let speed = e.properties["UsbLinkSpeed"]?.unsigned {
-                    var name: String?
-                    if case let .string(n)? = e.properties["USB Product Name"] { name = n }
-                    usb = .init(vendorID: Int(e.properties["idVendor"]?.unsigned ?? 0),
-                                productID: Int(e.properties["idProduct"]?.unsigned ?? 0),
-                                productName: name, linkBitsPerSecond: speed)
+            while let id = cursor, steps < 64 {
+                if let e = snapshot.entries[id], e.properties["UsbLinkSpeed"]?.unsigned != nil {
+                    usbDevice = dictionary(e.properties, keys: ["idVendor", "idProduct", "USB Product Name", "UsbLinkSpeed"])
+                    break
                 }
                 cursor = parentOf[id]
                 steps += 1
             }
+            let nodes = NetworkRegistryNodes(
+                controllerClass: cls,
+                controller: dictionary(p, keys: ["IOLinkSpeed", "IOLinkStatus", "IOActiveMedium"]),
+                interfaceClass: interfaceClass, interface: interface, usbDevice: usbDevice)
+            guard let reading = NetworkAdapterReading(registry: nodes) else { continue }
             var word: UInt32?
             if case let .string(text)? = p["IOActiveMedium"], !text.isEmpty { word = UInt32(text, radix: 16) }
-            let reading = NetworkAdapterReading(
-                bsdName: bsdName ?? "", controllerClass: cls, interfaceClass: interfaceClass,
-                registryLinkSpeed: p["IOLinkSpeed"]?.unsigned, registryLinkStatus: UInt32(truncatingIfNeeded: status),
-                mediaActive: word, usb: usb)
             out.append(Found(reading: reading, activeMediumWord: word, run: run))
         }
-        return out
+        return (out, named)
     }
 
-    static let all: [Found] = {
-        SnapshotCorpus.allRuns().flatMap { run -> [Found] in
+    static let swept: (found: [Found], named: Int) = {
+        var found: [Found] = []
+        var named = 0
+        for run in SnapshotCorpus.allRuns() {
             guard let file = try? SnapshotCorpus.load(run: run, probe: "50_registry_snapshot"),
-                  let snapshot = try? RegistrySnapshot(file) else { return [] }
-            return readings(in: snapshot, run: run.lastPathComponent)
+                  let snapshot = try? RegistrySnapshot(file) else { continue }
+            let one = readings(in: snapshot, run: run.lastPathComponent)
+            found += one.found
+            named += one.named
         }
+        return (found, named)
     }()
+
+    static var all: [Found] { swept.found }
+
+    @Test("The parser keeps every controller that has a named interface")
+    func parserKeepsNamedControllers() {
+        #expect(Self.swept.found.count == Self.swept.named)
+        if !SnapshotCorpus.allRuns().isEmpty { #expect(Self.swept.named > 0) }
+    }
 
     @Test("USB adapters and Apple devices are sorted by maker")
     func usbMakers() {
