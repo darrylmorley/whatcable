@@ -258,6 +258,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
     <key>CFBundleLocalizations</key>
     <array>
         <string>en</string>
+        <string>ca</string>
         <string>de</string>
         <string>es</string>
         <string>fa</string>
