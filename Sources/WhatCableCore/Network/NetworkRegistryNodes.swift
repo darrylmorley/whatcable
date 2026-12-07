@@ -18,9 +18,16 @@ public struct NetworkRegistryNodes {
     /// The nearest node above the controller that publishes `UsbLinkSpeed`
     /// (the USB device), if the adapter is on USB.
     public var usbDevice: [String: Any]?
+    /// That USB device's registry entry ID.
+    public var usbDeviceEntryID: UInt64?
+    /// The `acioN` Thunderbolt controller root above the controller, if any.
+    public var thunderboltRootName: String?
 
     public init(controllerClass: String, controller: [String: Any],
-                interfaceClass: String? = nil, interface: [String: Any] = [:], usbDevice: [String: Any]? = nil) {
+                interfaceClass: String? = nil, interface: [String: Any] = [:], usbDevice: [String: Any]? = nil,
+                usbDeviceEntryID: UInt64? = nil, thunderboltRootName: String? = nil) {
+        self.usbDeviceEntryID = usbDeviceEntryID
+        self.thunderboltRootName = thunderboltRootName
         self.controllerClass = controllerClass; self.controller = controller
         self.interfaceClass = interfaceClass; self.interface = interface; self.usbDevice = usbDevice
     }
@@ -49,7 +56,8 @@ extension NetworkAdapterReading {
         if let device = nodes.usbDevice, let vendor = Self.unsigned(device["idVendor"]) {
             usb = USBLink(vendorID: Int(vendor), productID: Int(Self.unsigned(device["idProduct"]) ?? 0),
                           productName: device["USB Product Name"] as? String,
-                          linkBitsPerSecond: Self.unsigned(device["UsbLinkSpeed"]))
+                          linkBitsPerSecond: Self.unsigned(device["UsbLinkSpeed"]),
+                          registryEntryID: nodes.usbDeviceEntryID)
         }
         var word: UInt32?
         if let text = nodes.controller[NetworkRegistryNodes.activeMediumKey] as? String, !text.isEmpty { word = UInt32(text, radix: 16) }
@@ -57,7 +65,7 @@ extension NetworkAdapterReading {
                   interfaceClass: nodes.interfaceClass,
                   registryLinkSpeed: Self.unsigned(nodes.controller[NetworkRegistryNodes.linkSpeedKey]),
                   registryLinkStatus: Self.flags(nodes.controller[NetworkRegistryNodes.linkStatusKey]),
-                  mediaActive: word, usb: usb)
+                  mediaActive: word, usb: usb, thunderboltRootName: nodes.thunderboltRootName)
     }
 
     /// A 32-bit flag word: its bits as stored, whatever the number's sign.

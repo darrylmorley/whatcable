@@ -10,9 +10,14 @@ public struct NetworkAdapterReading: Equatable, Sendable {
         public var productID: Int
         public var productName: String?
         public var linkBitsPerSecond: UInt64?
-        public init(vendorID: Int, productID: Int, productName: String? = nil, linkBitsPerSecond: UInt64? = nil) {
+        /// The USB device's registry entry ID: the same `USBDevice.id` the
+        /// port cards list, so the adapter joins to its port through it.
+        public var registryEntryID: UInt64?
+        public init(vendorID: Int, productID: Int, productName: String? = nil, linkBitsPerSecond: UInt64? = nil,
+                    registryEntryID: UInt64? = nil) {
             self.vendorID = vendorID; self.productID = productID
             self.productName = productName; self.linkBitsPerSecond = linkBitsPerSecond
+            self.registryEntryID = registryEntryID
         }
     }
     public struct Counters: Equatable, Sendable {
@@ -34,12 +39,17 @@ public struct NetworkAdapterReading: Equatable, Sendable {
     public var mediaSupported: [UInt32]
     public var usb: USBLink?
     public var thunderboltPeerModel: String?
+    /// The `acioN` Thunderbolt controller root the interface hangs from:
+    /// for Thunderbolt networking, the one controller per USB-C port.
+    public var thunderboltRootName: String?
     public var counters: Counters?
 
     public init(bsdName: String, controllerClass: String, interfaceClass: String? = nil,
                 registryLinkSpeed: UInt64? = nil, registryLinkStatus: UInt32? = nil,
                 mediaActive: UInt32? = nil, mediaStatus: UInt32? = nil, mediaSupported: [UInt32] = [],
-                usb: USBLink? = nil, thunderboltPeerModel: String? = nil, counters: Counters? = nil) {
+                usb: USBLink? = nil, thunderboltPeerModel: String? = nil, thunderboltRootName: String? = nil,
+                counters: Counters? = nil) {
+        self.thunderboltRootName = thunderboltRootName
         self.bsdName = bsdName; self.controllerClass = controllerClass; self.interfaceClass = interfaceClass
         self.registryLinkSpeed = registryLinkSpeed; self.registryLinkStatus = registryLinkStatus
         self.mediaActive = mediaActive; self.mediaStatus = mediaStatus; self.mediaSupported = mediaSupported

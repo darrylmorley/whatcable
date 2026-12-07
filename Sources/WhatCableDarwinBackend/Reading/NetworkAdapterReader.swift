@@ -46,18 +46,20 @@ public enum NetworkAdapterReader {
         var controller: io_registry_entry_t = 0
         guard IORegistryEntryGetParentEntry(interface, kIOServicePlane, &controller) == KERN_SUCCESS else { return nil }
         defer { IOObjectRelease(controller) }
+        let usb = usbDevice(above: controller)
         let nodes = NetworkRegistryNodes(
             controllerClass: className(controller),
             controller: properties(controller, NetworkRegistryNodes.controllerKeys),
             interfaceClass: className(interface),
             interface: properties(interface, NetworkRegistryNodes.interfaceKeys),
-            usbDevice: usbDevice(above: controller))
+            usbDevice: usb?.properties, usbDeviceEntryID: usb?.entryID,
+            thunderboltRootName: thunderboltRootName(above: controller))
         return NetworkAdapterReading(registry: nodes)
     }
 
     /// The nearest node above `entry` that publishes `UsbLinkSpeed`: the USB
     /// device the adapter is, or sits in. Nil when it is not on USB.
-    static func usbDevice(above entry: io_registry_entry_t) -> [String: Any]? {
+    static func usbDevice(above entry: io_registry_entry_t) -> (properties: [String: Any], entryID: UInt64)? {
         IOObjectRetain(entry)
         var current = entry
         defer { IOObjectRelease(current) }
@@ -67,7 +69,28 @@ public enum NetworkAdapterReader {
             IOObjectRelease(current)
             current = parent
             if IORegistryEntryCreateCFProperty(current, "UsbLinkSpeed" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() != nil {
-                return properties(current, NetworkRegistryNodes.usbDeviceKeys)
+                return (properties(current, NetworkRegistryNodes.usbDeviceKeys), wcRegistryEntryID(current))
+            }
+        }
+        return nil
+    }
+
+    /// The `acioN` Thunderbolt controller root above `entry`, if it hangs
+    /// from one (Thunderbolt networking does: `AppleThunderboltIPPort` <-
+    /// `IOThunderboltLocalNode` <- ... <- `acioN`).
+    static func thunderboltRootName(above entry: io_registry_entry_t) -> String? {
+        IOObjectRetain(entry)
+        var current = entry
+        defer { IOObjectRelease(current) }
+        for _ in 0..<32 {
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent) == KERN_SUCCESS else { return nil }
+            IOObjectRelease(current)
+            current = parent
+            var name = [CChar](repeating: 0, count: 128)
+            if IORegistryEntryGetName(current, &name) == KERN_SUCCESS {
+                let text = String(cString: name)
+                if RegistryRootNaming.isRootName(text, prefix: "acio") { return text }
             }
         }
         return nil

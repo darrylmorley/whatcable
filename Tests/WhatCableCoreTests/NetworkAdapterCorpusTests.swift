@@ -55,8 +55,10 @@ struct NetworkAdapterCorpusTests {
     /// counted without the parser, so a parser that drops one is caught.
     static func readings(in snapshot: RegistrySnapshot, run: String) -> (found: [Found], named: Int) {
         var parentOf: [UInt64: UInt64] = [:]
+        var nameOf: [UInt64: String] = [:]
         for link in snapshot.links where link.plane == "IOService" && parentOf[link.id] == nil {
             if let parent = link.parent { parentOf[link.id] = parent }
+            if let name = link.name { nameOf[link.id] = name }
         }
         var out: [Found] = []
         var named = 0
@@ -77,11 +79,21 @@ struct NetworkAdapterCorpusTests {
                 }
             }
             var usbDevice: [String: Any]?
+            var usbDeviceEntryID: UInt64?
+            var acioRoot: String?
+            var hops = 0
+            var up = parentOf[entry.id]
+            while let id = up, hops < 32, acioRoot == nil {
+                if let name = nameOf[id], Self.isAcioRoot(name) { acioRoot = name }
+                up = parentOf[id]
+                hops += 1
+            }
             var cursor = parentOf[entry.id]
             var steps = 0
             while let id = cursor, steps < 64 {
                 if let e = snapshot.entries[id], e.properties["UsbLinkSpeed"]?.unsigned != nil {
-                    usbDevice = dictionary(e.properties, keys: ["idVendor", "idProduct", "USB Product Name", "UsbLinkSpeed"])
+                    usbDevice = dictionary(e.properties, keys: NetworkRegistryNodes.usbDeviceKeys)
+                    usbDeviceEntryID = id
                     break
                 }
                 cursor = parentOf[id]
@@ -90,7 +102,8 @@ struct NetworkAdapterCorpusTests {
             let nodes = NetworkRegistryNodes(
                 controllerClass: cls,
                 controller: dictionary(p, keys: ["IOLinkSpeed", "IOLinkStatus", "IOActiveMedium"]),
-                interfaceClass: interfaceClass, interface: interface, usbDevice: usbDevice)
+                interfaceClass: interfaceClass, interface: interface, usbDevice: usbDevice,
+                usbDeviceEntryID: usbDeviceEntryID, thunderboltRootName: acioRoot)
             guard let reading = NetworkAdapterReading(registry: nodes) else { continue }
             var word: UInt32?
             if case let .string(text)? = p["IOActiveMedium"], !text.isEmpty { word = UInt32(text, radix: 16) }
@@ -113,6 +126,23 @@ struct NetworkAdapterCorpusTests {
     }()
 
     static var all: [Found] { swept.found }
+
+    /// `acio` plus digits only, as the backend's `RegistryRootNaming` checks.
+    static func isAcioRoot(_ name: String) -> Bool {
+        name.hasPrefix("acio") && name.count > 4 && name.dropFirst(4).allSatisfy { $0.isASCII && $0.isNumber }
+    }
+
+    /// The Thunderbolt join needs the `acioN` root above each Thunderbolt IP
+    /// port, found within the reader's 32-hop bound.
+    @Test("Every Thunderbolt IP port hangs under an acioN root within 32 hops")
+    func thunderboltRoots() {
+        var checked = 0
+        for found in Self.all where found.reading.controllerClass == "AppleThunderboltIPPort" {
+            checked += 1
+            #expect(found.reading.thunderboltRootName != nil, "\(found.run) \(found.reading.bsdName)")
+        }
+        if !SnapshotCorpus.allRuns().isEmpty { #expect(checked > 0, "no Thunderbolt IP port in the corpus") }
+    }
 
     @Test("The parser keeps every controller that has a named interface")
     func parserKeepsNamedControllers() {

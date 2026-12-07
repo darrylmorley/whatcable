@@ -86,7 +86,10 @@ struct NetworkAdapterWatcherTests {
         var count: Int { lock.lock(); defer { lock.unlock() }; return calls }
     }
 
-    func waitFor(_ timeout: Duration = .seconds(2), _ condition: () -> Bool) async -> Bool {
+    /// Returns as soon as `condition` holds. The 10 s limit is for the full
+    /// parallel suite, where the main actor can be busy for seconds; 2 s
+    /// once timed out there (pre-push run, 2026-12-07).
+    func waitFor(_ timeout: Duration = .seconds(10), _ condition: () -> Bool) async -> Bool {
         let clock = ContinuousClock()
         let end = clock.now + timeout
         while clock.now < end {
@@ -194,5 +197,37 @@ struct NetworkAdapterWatcherTests {
         gate.signal()
         try? await Task.sleep(for: .milliseconds(100))
         #expect(w.adapters.isEmpty)
+    }
+}
+
+@Suite("Network adapters: live port join")
+struct NetworkAdapterLivePortJoinTests {
+    /// Off by default: `WC_LIVE_NETWORK=1 swift test --filter
+    /// NetworkAdapterLivePortJoinTests`. Prints each adapter on a cable and
+    /// the port it joins, for comparison with `whatcable --json`.
+    @Test("Live: each adapter on a cable joins a port",
+          .enabled(if: ProcessInfo.processInfo.environment["WC_LIVE_NETWORK"] == "1"))
+    func liveJoin() async throws {
+        let snapshot = try await DarwinSnapshotProvider().snapshot()
+        let context = CableSnapshotContext(snapshot: snapshot)
+        let claims = NetworkAdapterPortJoin.claims(from: context)
+        let adapters = NetworkAdapterReader.readAll().map(NetworkAdapter.init).filter(\.kind.isOnCable)
+        #expect(!adapters.isEmpty)
+        var checked = 0
+        for adapter in adapters {
+            let portID = NetworkAdapterPortJoin.portID(for: adapter, claims: claims)
+            // Only what the join places: an adapter on USB, or Thunderbolt
+            // networking. Built-in Ethernet (Mac mini, Studio) and PCIe in a
+            // dock have no port to join, by design.
+            let joinable = adapter.reading.usb?.registryEntryID != nil || adapter.kind == .thunderboltNetworking
+            if adapter.linkUp == true, joinable {
+                checked += 1
+                #expect(portID != nil, "\(adapter.reading.bsdName) is up on a cable but joined no port")
+            }
+            let port = snapshot.ports.first { $0.id == portID }
+            print("JOIN \(adapter.reading.bsdName) kind=\(adapter.kind) up=\(String(describing: adapter.linkUp)) root=\(adapter.reading.thunderboltRootName ?? "-") usbID=\(adapter.reading.usb?.registryEntryID.map { String($0, radix: 16) } ?? "-") -> \(port?.serviceName ?? "no port")")
+        }
+        #expect(checked > 0, "no live USB or Thunderbolt network adapter to check the join against")
+        for claim in claims { print("CLAIM port=\(snapshot.ports.first { $0.id == claim.portID }?.serviceName ?? "?") root=\(claim.thunderboltRootName ?? "-") devices=\(claim.deviceIDs.count)") }
     }
 }
