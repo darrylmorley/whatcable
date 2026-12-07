@@ -29,6 +29,7 @@ RECORD_TYPES = {
     "53_smc_keys": {"smc_open", "key_count", "smc_key"},
     "54_power_sources": {"adapter", "providing_type", "source", "failure"},
     "55_hub_ports": {"hub_descriptor", "failure"},
+    "56_network_media": {"interface", "skipped_summary", "failure"},
 }
 
 

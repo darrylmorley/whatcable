@@ -42,6 +42,7 @@ final class TestKitRunner: ObservableObject {
         "53_smc_keys",
         "54_power_sources",
         "55_hub_ports",
+        "56_network_media",
     ]
 
     /// Probes sampled twice per kit run: once in their place in `probeNames`

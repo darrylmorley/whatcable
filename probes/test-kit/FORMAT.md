@@ -183,6 +183,24 @@ Each USB hub's raw hub descriptor, which replaces probe 40. Probe 40's registry 
 - Requests time out after 3 s.
 - `failure.what`: `matching` (with `kr`), `iterator_invalidated` (the registry changed while that class was being listed, so hubs may be missing), or `entry_id` (with `class` and `kr`): a hub's entry ID could not be read, so it has no `hub_descriptor` record, or its parent device's could not, so the `hub_descriptor` record after the failure stops at `parent_kr`.
 
+## 56_network_media records
+
+Record types: `interface`, `skipped_summary`, `failure`.
+
+Each hardware network interface's link media and counters, from the network stack. The registry side (driver, `IOLinkSpeed`, `IOLinkStatus`, the USB device the adapter sits on) is in `50_registry_snapshot`: join on `id`. The DriverKit ECM driver of the common Realtek gigabit adapters leaves `IOLinkSpeed` at 0, so the negotiated speed and duplex are only here. In this order: one `interface` per interface that has a registry entry, in the kernel's interface-list order (normally ascending `index`, not sorted), then one `skipped_summary`. Nothing is decoded: readers decode the media words with `<net/if_media.h>`.
+
+```json
+{"record":"interface","name":"en12","index":16,"id":"0x100001a2b","class":"IOSkywalkLegacyEthernetInterface","flags":"00008863","if_data":{"type":6,"physical":0,"mtu":1500,"baudrate":1000000000,"ipackets":10746676,"ierrors":0,"opackets":3732908,"oerrors":0,"collisions":0,"ibytes":13252168631,"obytes":1131310790,"imcasts":0,"omcasts":0,"iqdrops":0,"noproto":0},"xmedia_errno":0,"media_ioctl":"SIOCGIFXMEDIA","current":"00000020","mask":"00000000","status":"00000003","active":"00100030","supported":["00000022","00000020","00100030"],"count_reported":256,"media_truncated":false}
+{"record":"skipped_summary","interfaces_not_written":25}
+```
+
+- `name`: the BSD interface name. Only interfaces whose registry entry under that name is an `IONetworkInterface` are written (`id`, `class`: that entry). Tunnels, bridges, loopback and VPN interfaces have no entry, and a few interfaces have an entry of another class (the Wi-Fi `ap1` interface, `IOUserNetworkWLAN`): both are counted in `skipped_summary.interfaces_not_written`, never named. That count covers only these two cases: an interface with no name (`interface_name`) or whose entry ID could not be read (`entry_id`) has a failure record instead and is not counted.
+- `flags`: the interface flags (`IFF_*`), hex. `if_data`: the kernel's `if_data64` counters from `NET_RT_IFLIST2`; `baudrate` is the stack's link speed in bit/s.
+- `xmedia_errno`: the `SIOCGIFXMEDIA` result, 0 for success. When it is not 0, `media_errno` is the `SIOCGIFMEDIA` result. When the read that answered returned 0, `media_ioctl` names it and the media fields follow: `current`, `mask`, `status` (`IFM_AVALID` 1, `IFM_ACTIVE` 2), `active` (the negotiated media word) and `supported`, all hex. An interface with no media (a nonzero errno) is a measured answer, not a failure.
+- `supported`: the media words the driver listed, at most 256. Some drivers report a count of 256 and fill only the first few slots; zero is no media word, so trailing zero slots are not written. `count_reported` is the count the driver gave; `media_truncated` is true only when it was over 256.
+- No address of any kind is written: no IP address and no link-layer address.
+- `failure.what`, each with `errno` (0 where no call failed): `interface_list` (the interface list could not be read, or was empty; nothing else follows but the footer), `socket` (no socket for the media reads; nothing else follows but the footer), `interface_list_truncated` (a message in the list was cut or malformed: interfaces after it are missing, and the `skipped_summary` counts only those before it), `interface_name` (an interface index with no name), or `entry_id` (as in 55, with `class` and `kr` in place of `errno`).
+
 ## Privacy
 
 See the spec's Privacy section. In short: only personal privacy is protected. A process connection's properties are not recorded at all (see above). What ties the Mac to its owner (serial numbers, platform UUID, chip ID, its own network and Bluetooth addresses) and the home folder path are withheld by key name and by content, in every probe. The user's name is withheld by key name only (`IOConsoleUsers`). A value withheld by key name is withheld whole. A string or integer that holds one of them anywhere is withheld whole. Data that holds one keeps every other byte: only the identifier's bytes are withheld (for example the Mac's own Bluetooth address inside `BluetoothUHEDevices`, next to a paired device's address, which is kept; or the chip ID inside the boot manifest `sfr-manifest-data`). Raw bytes in the small probes follow the same rule (see "Raw bytes").
