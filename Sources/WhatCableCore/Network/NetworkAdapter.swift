@@ -1,0 +1,120 @@
+import Foundation
+
+/// The raw values one network interface publishes: the registry side
+/// (driver class, `IOLinkSpeed`, `IOLinkStatus`, the USB device above it)
+/// and the network stack's media words. Built by the live reader, or from a
+/// recorded snapshot in tests: nothing here reads hardware.
+public struct NetworkAdapterReading: Equatable, Sendable {
+    public struct USBLink: Equatable, Sendable {
+        public var vendorID: Int
+        public var productID: Int
+        public var productName: String?
+        public var linkBitsPerSecond: UInt64?
+        public init(vendorID: Int, productID: Int, productName: String? = nil, linkBitsPerSecond: UInt64? = nil) {
+            self.vendorID = vendorID; self.productID = productID
+            self.productName = productName; self.linkBitsPerSecond = linkBitsPerSecond
+        }
+    }
+    public struct Counters: Equatable, Sendable {
+        public var packetsIn: UInt64, packetsOut: UInt64, bytesIn: UInt64, bytesOut: UInt64
+        public var errorsIn: UInt64, errorsOut: UInt64, collisions: UInt64
+        public init(packetsIn: UInt64 = 0, packetsOut: UInt64 = 0, bytesIn: UInt64 = 0, bytesOut: UInt64 = 0,
+                    errorsIn: UInt64 = 0, errorsOut: UInt64 = 0, collisions: UInt64 = 0) {
+            self.packetsIn = packetsIn; self.packetsOut = packetsOut; self.bytesIn = bytesIn
+            self.bytesOut = bytesOut; self.errorsIn = errorsIn; self.errorsOut = errorsOut; self.collisions = collisions
+        }
+    }
+    public var bsdName: String
+    public var controllerClass: String
+    public var interfaceClass: String?
+    public var registryLinkSpeed: UInt64?
+    public var registryLinkStatus: UInt32?
+    public var mediaActive: UInt32?
+    public var mediaStatus: UInt32?
+    public var mediaSupported: [UInt32]
+    public var usb: USBLink?
+    public var thunderboltPeerModel: String?
+    public var counters: Counters?
+
+    public init(bsdName: String, controllerClass: String, interfaceClass: String? = nil,
+                registryLinkSpeed: UInt64? = nil, registryLinkStatus: UInt32? = nil,
+                mediaActive: UInt32? = nil, mediaStatus: UInt32? = nil, mediaSupported: [UInt32] = [],
+                usb: USBLink? = nil, thunderboltPeerModel: String? = nil, counters: Counters? = nil) {
+        self.bsdName = bsdName; self.controllerClass = controllerClass; self.interfaceClass = interfaceClass
+        self.registryLinkSpeed = registryLinkSpeed; self.registryLinkStatus = registryLinkStatus
+        self.mediaActive = mediaActive; self.mediaStatus = mediaStatus; self.mediaSupported = mediaSupported
+        self.usb = usb; self.thunderboltPeerModel = thunderboltPeerModel; self.counters = counters
+    }
+}
+
+/// One network interface, sorted by kind, with its link state and speed
+/// worked out.
+public struct NetworkAdapter: Equatable, Sendable {
+    public enum Kind: Equatable, Sendable {
+        /// A wired Ethernet adapter: USB, Thunderbolt dock, PCIe or built in.
+        case ethernet
+        /// A Thunderbolt link to another computer (Thunderbolt Bridge).
+        case thunderboltNetworking
+        /// An iPhone, iPad, Studio Display or T2 "iBridge" sharing a network link.
+        case appleDevice
+        /// The Mac's own internal USB device links (`anpi`, `en4`-`en6` on the M5).
+        case internalLink
+        /// A virtual machine's interface (`vmenet`).
+        case virtualMachine
+        case wifi
+    }
+
+    public let reading: NetworkAdapterReading
+    public let kind: Kind
+    /// Up, down, or nil when neither source says.
+    public let linkUp: Bool?
+    /// Only for a link known to be up: nil when the link is down or its state
+    /// unknown (a media word left from an earlier link is not a speed), and
+    /// always nil for Thunderbolt networking, whose figures are nominal
+    /// (80 Gb/s, baudrate 0xFFFFFFFF).
+    public let speed: NetworkLinkSpeed?
+    /// The distinct speeds the adapter offers, slowest first.
+    public let supportedSpeeds: [UInt64]
+
+    public init(_ reading: NetworkAdapterReading) {
+        self.reading = reading
+        kind = Self.kind(of: reading)
+        if let status = reading.mediaStatus, let up = EthernetMedia.linkActive(status: status) {
+            linkUp = up
+        } else if let status = reading.registryLinkStatus, status & 0x1 != 0 {
+            linkUp = status & 0x2 != 0  // kIONetworkLinkValid, kIONetworkLinkActive
+        } else {
+            linkUp = nil
+        }
+        speed = (kind == .thunderboltNetworking || linkUp != true)
+            ? nil
+            : NetworkLinkSpeed.resolve(mediaActive: reading.mediaActive, registryLinkSpeed: reading.registryLinkSpeed)
+        supportedSpeeds = Array(Set(reading.mediaSupported.compactMap { EthernetMedia.decode($0)?.bitsPerSecond })).sorted()
+    }
+
+    static let appleVendorID = 0x05AC
+
+    /// Sorted by driver and USB maker, the measured classes first (150
+    /// format 1 snapshots and the corpus, 2026-12-07).
+    public static func kind(of reading: NetworkAdapterReading) -> Kind {
+        let controller = reading.controllerClass
+        let interface = reading.interfaceClass ?? ""
+        if controller == "AppleThunderboltIPPort" { return .thunderboltNetworking }
+        if controller.hasPrefix("IO80211") || controller.hasPrefix("AppleBCMWLAN") || interface == "IOUserNetworkWLAN" {
+            return .wifi
+        }
+        if controller == "IOUserEthernetController" || reading.bsdName.hasPrefix("vmenet") { return .virtualMachine }
+        // The Mac's side of its internal USB device links (anpi, en4-en6).
+        if controller.hasPrefix("AppleUSBDeviceNCM") || interface.hasPrefix("AppleUSBDeviceNCM") { return .internalLink }
+        if interface.hasPrefix("AppleUSBHostNCMRestricted") { return .appleDevice }
+        // An Apple device shares its network over the drivers Apple's own
+        // devices use (NCM, the iPhone's AQM). Apple-made Ethernet adapters
+        // (the MC704 USB Ethernet Adapter, 05AC:1402) use an Ethernet driver
+        // and stay Ethernet.
+        if let usb = reading.usb, usb.vendorID == appleVendorID,
+           controller.hasPrefix("AppleUSBNCM") || controller.hasPrefix("AppleUSBEthernetHost") {
+            return .appleDevice
+        }
+        return .ethernet
+    }
+}
