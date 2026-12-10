@@ -34,6 +34,7 @@ final class ProScreenWindowSizingTests: XCTestCase {
         Case(id: "pro.negotiation", minHeight: 440) { AnyView(NegotiationWindow()) },
         Case(id: "pro.display", minHeight: 440) { AnyView(DisplayWindow()) },
         Case(id: "pro.saved-cables", minHeight: 420) { AnyView(SavedCablesScreen()) },
+        Case(id: "pro.network", minHeight: 440) { AnyView(NetworkWindow()) },
     ]
 
     /// Pro Overview declares no minimum height, so it takes each window's

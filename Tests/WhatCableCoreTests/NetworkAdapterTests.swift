@@ -162,35 +162,43 @@ struct NetworkAdapterTests {
         #expect(adapter.speed == nil)
     }
 
-    // MARK: - Bottleneck
+    // MARK: - Verdict
 
     private static func ethernet(usbLink: UInt64?, active: UInt32?, status: UInt32 = 0x3,
-                                 supported: [UInt32] = [], registrySpeed: UInt64? = 0) -> NetworkAdapter {
+                                 registrySpeed: UInt64? = 0, product: UInt16 = 0x8156,
+                                 name: String? = nil) -> NetworkAdapter {
         NetworkAdapter(NetworkAdapterReading(
             bsdName: "en9", controllerClass: "AppleUSBNCMData", registryLinkSpeed: registrySpeed,
-            mediaActive: active, mediaStatus: status, mediaSupported: supported,
-            usb: .init(vendorID: realtek, productID: 0x8156, linkBitsPerSecond: usbLink)))
+            mediaActive: active, mediaStatus: status,
+            usb: .init(vendorID: realtek, productID: Int(product), productName: name, linkBitsPerSecond: usbLink)))
     }
 
     @Test("A gigabit link over USB 2 is limited by the USB link")
     func usbTwo() {
         // The corpus case: Realtek 8153 on a 480 Mb/s USB link, link up.
-        let adapter = Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030)
-        #expect(NetworkBottleneck.evaluate(adapter) == .usbLinkLimits(usbBitsPerSecond: 480_000_000, ethernetBitsPerSecond: Self.gig))
+        let adapter = Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030, product: 0x8153)
+        #expect(NetworkVerdict.evaluate(adapter) == .usbLinkLimits(usbBitsPerSecond: 480_000_000, ethernetBitsPerSecond: Self.gig))
     }
 
-    @Test("A 2.5 Gb/s adapter running at 1 Gb/s is below its maximum")
-    func belowMaximum() {
-        let supported: [UInt32] = [0x0010_0026, 0x0010_0030, 0x0010_0036]
-        let adapter = Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0030, supported: supported)
-        #expect(NetworkBottleneck.evaluate(adapter) == .belowAdapterMaximum(ethernetBitsPerSecond: Self.gig, maximumBitsPerSecond: 2_500_000_000))
+    @Test("A 2.5 Gb/s chip running at 1 Gb/s is below its top speed")
+    func belowTop() {
+        let adapter = Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0030)
+        #expect(NetworkVerdict.evaluate(adapter) == .belowTopSpeed(ethernetBitsPerSecond: Self.gig, topBitsPerSecond: 2_500_000_000))
+    }
+
+    @Test("A gigabit chip at 1 Gb/s is at its top speed, whatever the driver lists")
+    func atTop() {
+        // en12: RTL8153 on AppleUserECM, which lists 2500Base-T and 5000Base-T.
+        var reading = Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0030, product: 0x8153).reading
+        reading.mediaSupported = [0x0010_0030, 0x0010_0036, 0x0010_0037]
+        #expect(NetworkVerdict.evaluate(NetworkAdapter(reading)) == .atTopSpeed(bitsPerSecond: Self.gig))
     }
 
     @Test("A USB link equal to the Ethernet speed limits it: USB's rate is before encoding")
     func usbEqual() {
         // 5 Gb/s Ethernet on a 5 Gb/s USB link (8b/10b: at most 4 Gb/s of data).
-        let adapter = Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0037)
-        #expect(NetworkBottleneck.evaluate(adapter) == .usbLinkLimits(usbBitsPerSecond: 5_000_000_000, ethernetBitsPerSecond: 5_000_000_000))
+        let adapter = Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0037, product: 0x8157)
+        #expect(NetworkVerdict.evaluate(adapter) == .usbLinkLimits(usbBitsPerSecond: 5_000_000_000, ethernetBitsPerSecond: 5_000_000_000))
     }
 
     @Test("Speed only for a link known to be up")
@@ -205,27 +213,32 @@ struct NetworkAdapterTests {
         #expect(Self.ethernet(usbLink: nil, active: 0x0010_0030, status: 0x3).speed?.bitsPerSecond == Self.gig)
     }
 
-    @Test("A slow USB link is reported before a below-maximum speed")
-    func usbFirst() {
-        let supported: [UInt32] = [0x0010_0030, 0x0010_0036]
-        let adapter = Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030, supported: supported)
-        #expect(NetworkBottleneck.evaluate(adapter) == .usbLinkLimits(usbBitsPerSecond: 480_000_000, ethernetBitsPerSecond: Self.gig))
+    @Test("The order: no link, then half duplex, then a slow USB link, then the chip's top speed")
+    func order() {
+        // Down beats everything.
+        #expect(NetworkVerdict.evaluate(Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030, status: 0x1)) == .noLink)
+        // Half duplex on USB 2 (0x0020_0030: 1000baseT half): half duplex first.
+        #expect(NetworkVerdict.evaluate(Self.ethernet(usbLink: 480_000_000, active: 0x0020_0030))
+                == .halfDuplex(ethernetBitsPerSecond: Self.gig))
+        // A slow USB link beats a below-top-speed link.
+        #expect(NetworkVerdict.evaluate(Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030))
+                == .usbLinkLimits(usbBitsPerSecond: 480_000_000, ethernetBitsPerSecond: Self.gig))
     }
 
-    @Test("No verdict without a known speed, a live link, an Ethernet adapter, or a shortfall")
+    @Test("No verdict without a live link's speed, an Ethernet adapter, or a known chip")
     func noVerdict() {
-        // Running at its maximum over a fast enough USB link.
-        #expect(NetworkBottleneck.evaluate(Self.ethernet(usbLink: 5_000_000_000, active: 0x0010_0036, supported: [0x0010_0030, 0x0010_0036])) == nil)
-        // A USB link faster than the Ethernet link.
-        #expect(NetworkBottleneck.evaluate(Self.ethernet(usbLink: 10_000_000_000, active: 0x0010_0037)) == nil)
-        // Speed unknown: DriverKit ECM with no stack reading, on USB 2.
-        #expect(NetworkBottleneck.evaluate(Self.ethernet(usbLink: 480_000_000, active: nil, status: 0x3, registrySpeed: 0)) == nil)
-        // Link down.
-        #expect(NetworkBottleneck.evaluate(Self.ethernet(usbLink: 480_000_000, active: 0x0010_0030, status: 0x1)) == nil)
+        // A USB link faster than the Ethernet link, chip unknown (Realtek 0x9999, no speeds in its name).
+        #expect(NetworkVerdict.evaluate(Self.ethernet(usbLink: 10_000_000_000, active: 0x0010_0030, product: 0x9999)) == nil)
+        // Speed unknown: DriverKit ECM with no stack reading.
+        #expect(NetworkVerdict.evaluate(Self.ethernet(usbLink: 480_000_000, active: nil, status: 0x3, registrySpeed: 0)) == nil)
         // Not Ethernet: an iPhone on USB 2 at 100 Mb/s.
         let phone = NetworkAdapter(NetworkAdapterReading(
             bsdName: "en7", controllerClass: "AppleUSBNCM11Data", registryLinkSpeed: 100_000_000, registryLinkStatus: 3,
             usb: .init(vendorID: Self.apple, productID: 0x12A8, linkBitsPerSecond: 480_000_000)))
-        #expect(NetworkBottleneck.evaluate(phone) == nil)
+        #expect(NetworkVerdict.evaluate(phone) == nil)
+        // Link state unknown.
+        let unknown = NetworkAdapter(NetworkAdapterReading(
+            bsdName: "en9", controllerClass: "AppleUSBNCMData", usb: .init(vendorID: Self.realtek, productID: 0x8153)))
+        #expect(NetworkVerdict.evaluate(unknown) == nil)
     }
 }

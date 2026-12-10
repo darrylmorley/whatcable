@@ -31,6 +31,8 @@ struct NetworkAdapterCorpusTests {
         var reading: NetworkAdapterReading
         var activeMediumWord: UInt32?
         var run: String
+        /// Every `acioN` root the run's snapshot names.
+        var acioRoots: Set<String> = []
     }
 
     /// A recorded value as IOKit would hand it over: numbers as `NSNumber`,
@@ -39,6 +41,8 @@ struct NetworkAdapterCorpusTests {
         switch value {
         case let .string(text)?: return text
         case .int?: return value?.unsigned.map { NSNumber(value: $0) }
+        case let .bool(flag)?: return NSNumber(value: flag)
+        case let .data(bytes, _)?: return bytes
         default: return nil
         }
     }
@@ -74,7 +78,7 @@ struct NetworkAdapterCorpusTests {
             for child in snapshot.children(of: entry.id, in: "IOService") {
                 if let child = snapshot.entries[child], case .string? = child.properties["BSD Name"] {
                     interfaceClass = child.className
-                    interface = dictionary(child.properties, keys: ["BSD Name"])
+                    interface = dictionary(child.properties, keys: NetworkRegistryNodes.interfaceKeys)
                     break
                 }
             }
@@ -88,6 +92,28 @@ struct NetworkAdapterCorpusTests {
                 up = parentOf[id]
                 hops += 1
             }
+            var pcieRoot: String?
+            hops = 0
+            up = parentOf[entry.id]
+            while let id = up, hops < 32, pcieRoot == nil {
+                if let name = nameOf[id], Self.isRoot(name, prefix: "apciec") { pcieRoot = name }
+                up = parentOf[id]
+                hops += 1
+            }
+            var pciDevice: [String: Any]?
+            hops = 0
+            up = parentOf[entry.id]
+            while let id = up, hops < 8, pciDevice == nil {
+                if let e = snapshot.entries[id],
+                   NetworkAdapterReading.pciWord(live(e.properties[NetworkRegistryNodes.pciClassKey]))
+                    == NetworkRegistryNodes.pciEthernetClass {
+                    pciDevice = dictionary(e.properties, keys: NetworkRegistryNodes.pciDeviceKeys)
+                }
+                up = parentOf[id]
+                hops += 1
+            }
+            let driver = parentOf[entry.id].flatMap { snapshot.entries[$0] }
+                .map { dictionary($0.properties, keys: NetworkRegistryNodes.driverKeys) }
             var cursor = parentOf[entry.id]
             var steps = 0
             while let id = cursor, steps < 64 {
@@ -101,13 +127,16 @@ struct NetworkAdapterCorpusTests {
             }
             let nodes = NetworkRegistryNodes(
                 controllerClass: cls,
-                controller: dictionary(p, keys: ["IOLinkSpeed", "IOLinkStatus", "IOActiveMedium"]),
+                controller: dictionary(p, keys: NetworkRegistryNodes.controllerKeys),
                 interfaceClass: interfaceClass, interface: interface, usbDevice: usbDevice,
-                usbDeviceEntryID: usbDeviceEntryID, thunderboltRootName: acioRoot)
+                usbDeviceEntryID: usbDeviceEntryID, thunderboltRootName: acioRoot,
+                pcieTunnelRootName: usbDevice == nil ? pcieRoot : nil, driver: driver,
+                pciDevice: usbDevice == nil ? pciDevice : nil, controllerEntryID: entry.id)
             guard let reading = NetworkAdapterReading(registry: nodes) else { continue }
             var word: UInt32?
             if case let .string(text)? = p["IOActiveMedium"], !text.isEmpty { word = UInt32(text, radix: 16) }
-            out.append(Found(reading: reading, activeMediumWord: word, run: run))
+            out.append(Found(reading: reading, activeMediumWord: word, run: run,
+                             acioRoots: Set(nameOf.values.filter { Self.isAcioRoot($0) })))
         }
         return (out, named)
     }
@@ -128,8 +157,11 @@ struct NetworkAdapterCorpusTests {
     static var all: [Found] { swept.found }
 
     /// `acio` plus digits only, as the backend's `RegistryRootNaming` checks.
-    static func isAcioRoot(_ name: String) -> Bool {
-        name.hasPrefix("acio") && name.count > 4 && name.dropFirst(4).allSatisfy { $0.isASCII && $0.isNumber }
+    static func isAcioRoot(_ name: String) -> Bool { isRoot(name, prefix: "acio") }
+
+    static func isRoot(_ name: String, prefix: String) -> Bool {
+        name.hasPrefix(prefix) && name.count > prefix.count
+            && name.dropFirst(prefix.count).allSatisfy { $0.isASCII && $0.isNumber }
     }
 
     /// The Thunderbolt join needs the `acioN` root above each Thunderbolt IP
@@ -235,10 +267,58 @@ struct NetworkAdapterCorpusTests {
         var unknown = 0
         for found in Self.all {
             let adapter = NetworkAdapter(found.reading)
-            guard adapter.speed == nil else { continue }
+            guard adapter.speed == nil, adapter.linkUp != false else { continue }
             unknown += 1
-            #expect(NetworkBottleneck.evaluate(adapter) == nil, "\(found.run) \(found.reading.controllerClass)")
+            #expect(NetworkVerdict.evaluate(adapter) == nil, "\(found.run) \(found.reading.controllerClass)")
         }
         if !SnapshotCorpus.allRuns().isEmpty { #expect(unknown > 0) }
+    }
+
+    // MARK: - Ethernet in a Thunderbolt dock (PCIe)
+
+    static var dockEthernet: [Found] {
+        all.filter { $0.reading.usb == nil && $0.reading.pcieTunnelRootName != nil && $0.reading.pci != nil }
+    }
+
+    @Test("Every dock PCIe Ethernet controller has its IDs, a known chip and an apciecN with a matching acioN")
+    func dockEthernetJoins() {
+        let docks = Self.dockEthernet
+        for found in docks {
+            let reading = found.reading
+            #expect(EthernetChips.topSpeed(of: reading)?.source == .chip, "\(found.run) \(String(describing: reading.pci))")
+            // The join maps apciecN to acioN by digit: the snapshot must name
+            // that acioN, so a port's host switch can sit under it.
+            let acio = found.acioRoots.first {
+                ThunderboltTopology.apciecRootName(fromAcioRootName: $0) == reading.pcieTunnelRootName
+            }
+            #expect(acio != nil, "\(found.run) \(reading.pcieTunnelRootName ?? "-")")
+            #expect(NetworkAdapter(reading).kind == .ethernet)
+        }
+        // 6 of 150 format 1 runs on 2026-12-08.
+        if !SnapshotCorpus.allRuns().isEmpty { #expect(docks.count >= 6, "found \(docks.count)") }
+    }
+
+    @Test("Ethernet built into the Mac has no PCIe tunnel root, so it joins no port")
+    func builtInHasNoTunnel() {
+        var checked = 0
+        for found in Self.all where found.reading.isBuiltIn == true && NetworkAdapter(found.reading).kind == .ethernet {
+            checked += 1
+            #expect(found.reading.pcieTunnelRootName == nil, "\(found.run) \(found.reading.bsdName)")
+            #expect(found.reading.usb == nil)
+        }
+        if !SnapshotCorpus.allRuns().isEmpty { #expect(checked > 0) }
+    }
+
+    @Test("Every USB Ethernet chip in the table agrees with the speeds its name spells out")
+    func chipTableAgreesWithNames() {
+        var compared = 0
+        for found in Self.all where NetworkAdapter(found.reading).kind == .ethernet {
+            guard let usb = found.reading.usb, let name = usb.productName,
+                  let byName = EthernetChips.productNameSpeed(name),
+                  let top = EthernetChips.topSpeed(of: found.reading), top.source == .chip else { continue }
+            compared += 1
+            #expect(top.bitsPerSecond == byName, "\(found.run) \(name)")
+        }
+        if !SnapshotCorpus.allRuns().isEmpty { #expect(compared > 0) }
     }
 }

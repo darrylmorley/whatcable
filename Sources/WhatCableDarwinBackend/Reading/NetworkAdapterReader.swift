@@ -35,6 +35,8 @@ public enum NetworkAdapterReader {
                 reading.mediaSupported = media.supported
             }
             reading.counters = readCounters(name: reading.bsdName)
+            // A monotonic clock: rates divide by the real time between reads.
+            reading.readAt = Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1e9
             return reading
         }
         return readings.compactMap { $0 }.sorted { $0.bsdName < $1.bsdName }
@@ -47,13 +49,23 @@ public enum NetworkAdapterReader {
         guard IORegistryEntryGetParentEntry(interface, kIOServicePlane, &controller) == KERN_SUCCESS else { return nil }
         defer { IOObjectRelease(controller) }
         let usb = usbDevice(above: controller)
+        var driver: [String: Any]?
+        var driverEntry: io_registry_entry_t = 0
+        if IORegistryEntryGetParentEntry(controller, kIOServicePlane, &driverEntry) == KERN_SUCCESS {
+            driver = properties(driverEntry, NetworkRegistryNodes.driverKeys)
+            IOObjectRelease(driverEntry)
+        }
         let nodes = NetworkRegistryNodes(
             controllerClass: className(controller),
             controller: properties(controller, NetworkRegistryNodes.controllerKeys),
             interfaceClass: className(interface),
             interface: properties(interface, NetworkRegistryNodes.interfaceKeys),
             usbDevice: usb?.properties, usbDeviceEntryID: usb?.entryID,
-            thunderboltRootName: thunderboltRootName(above: controller))
+            thunderboltRootName: rootName(above: controller, prefix: "acio"),
+            pcieTunnelRootName: usb == nil ? rootName(above: controller, prefix: "apciec") : nil,
+            driver: driver,
+            pciDevice: usb == nil ? pciEthernetDevice(above: controller) : nil,
+            controllerEntryID: wcRegistryEntryID(controller))
         return NetworkAdapterReading(registry: nodes)
     }
 
@@ -75,10 +87,30 @@ public enum NetworkAdapterReader {
         return nil
     }
 
-    /// The `acioN` Thunderbolt controller root above `entry`, if it hangs
-    /// from one (Thunderbolt networking does: `AppleThunderboltIPPort` <-
-    /// `IOThunderboltLocalNode` <- ... <- `acioN`).
-    static func thunderboltRootName(above entry: io_registry_entry_t) -> String? {
+    /// The nearest PCI device above `entry` whose class code is Ethernet:
+    /// the controller chip of Ethernet inside a Thunderbolt dock. Its IDs are
+    /// read; nothing else.
+    static func pciEthernetDevice(above entry: io_registry_entry_t) -> [String: Any]? {
+        IOObjectRetain(entry)
+        var current = entry
+        defer { IOObjectRelease(current) }
+        for _ in 0..<8 {
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent) == KERN_SUCCESS else { return nil }
+            IOObjectRelease(current)
+            current = parent
+            let classCode = properties(current, [NetworkRegistryNodes.pciClassKey])[NetworkRegistryNodes.pciClassKey]
+            if NetworkAdapterReading.pciWord(classCode) == NetworkRegistryNodes.pciEthernetClass {
+                return properties(current, NetworkRegistryNodes.pciDeviceKeys)
+            }
+        }
+        return nil
+    }
+
+    /// The `acioN` Thunderbolt controller root (Thunderbolt networking:
+    /// `AppleThunderboltIPPort` <- `IOThunderboltLocalNode` <- ... <- `acioN`)
+    /// or `apciecN` PCIe tunnel root (dock Ethernet) above `entry`.
+    static func rootName(above entry: io_registry_entry_t, prefix: String) -> String? {
         IOObjectRetain(entry)
         var current = entry
         defer { IOObjectRelease(current) }
@@ -90,7 +122,7 @@ public enum NetworkAdapterReader {
             var name = [CChar](repeating: 0, count: 128)
             if IORegistryEntryGetName(current, &name) == KERN_SUCCESS {
                 let text = String(cString: name)
-                if RegistryRootNaming.isRootName(text, prefix: "acio") { return text }
+                if RegistryRootNaming.isRootName(text, prefix: prefix) { return text }
             }
         }
         return nil

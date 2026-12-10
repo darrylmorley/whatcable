@@ -211,6 +211,10 @@ struct NetworkAdapterLivePortJoinTests {
         let snapshot = try await DarwinSnapshotProvider().snapshot()
         let context = CableSnapshotContext(snapshot: snapshot)
         let claims = NetworkAdapterPortJoin.claims(from: context)
+        // The screen builds claims from the watchers' values, not a snapshot:
+        // both builders must agree on the same registry.
+        #expect(NetworkAdapterPortJoin.claims(ports: snapshot.ports, devices: snapshot.usbDevices,
+                                              thunderboltSwitches: snapshot.thunderboltSwitches) == claims)
         let adapters = NetworkAdapterReader.readAll().map(NetworkAdapter.init).filter(\.kind.isOnCable)
         #expect(!adapters.isEmpty)
         var checked = 0
@@ -228,6 +232,18 @@ struct NetworkAdapterLivePortJoinTests {
             print("JOIN \(adapter.reading.bsdName) kind=\(adapter.kind) up=\(String(describing: adapter.linkUp)) root=\(adapter.reading.thunderboltRootName ?? "-") usbID=\(adapter.reading.usb?.registryEntryID.map { String($0, radix: 16) } ?? "-") -> \(port?.serviceName ?? "no port")")
         }
         #expect(checked > 0, "no live USB or Thunderbolt network adapter to check the join against")
+        // A Realtek RTL8153 (0BDA:8153), if one is plugged in: its chip's top
+        // speed, the real driver, and never the driver's 2.5G/5G media list.
+        for adapter in adapters where adapter.reading.usb?.vendorID == 0x0BDA && adapter.reading.usb?.productID == 0x8153 {
+            #expect(EthernetChips.topSpeed(of: adapter.reading)?.bitsPerSecond == 1_000_000_000)
+            #expect(adapter.reading.driverName == "AppleUserECM")
+            #expect(adapter.reading.isBuiltIn == false)
+            #expect(adapter.reading.readAt != nil)
+            if adapter.speed?.bitsPerSecond == 1_000_000_000 {
+                #expect(NetworkVerdict.evaluate(adapter) == .atTopSpeed(bitsPerSecond: 1_000_000_000))
+            }
+            print("CHIP \(adapter.reading.bsdName) top=\(String(describing: EthernetChips.topSpeed(of: adapter.reading))) driver=\(adapter.reading.driverName ?? "-") verdict=\(String(describing: NetworkVerdict.evaluate(adapter)))")
+        }
         for claim in claims { print("CLAIM port=\(snapshot.ports.first { $0.id == claim.portID }?.serviceName ?? "?") root=\(claim.thunderboltRootName ?? "-") devices=\(claim.deviceIDs.count)") }
     }
 }

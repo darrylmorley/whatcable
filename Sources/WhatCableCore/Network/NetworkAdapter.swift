@@ -29,6 +29,12 @@ public struct NetworkAdapterReading: Equatable, Sendable {
             self.bytesOut = bytesOut; self.errorsIn = errorsIn; self.errorsOut = errorsOut; self.collisions = collisions
         }
     }
+    /// A PCI Ethernet controller's IDs: Ethernet inside a Thunderbolt dock.
+    public struct PCIDevice: Equatable, Sendable {
+        public var vendorID: UInt16
+        public var deviceID: UInt16
+        public init(vendorID: UInt16, deviceID: UInt16) { self.vendorID = vendorID; self.deviceID = deviceID }
+    }
     public var bsdName: String
     public var controllerClass: String
     public var interfaceClass: String?
@@ -43,13 +49,30 @@ public struct NetworkAdapterReading: Equatable, Sendable {
     /// for Thunderbolt networking, the one controller per USB-C port.
     public var thunderboltRootName: String?
     public var counters: Counters?
+    /// The `apciecN` PCIe tunnel root above a PCI controller: Ethernet in a
+    /// Thunderbolt dock. Its digit names the same controller as `acioN`.
+    public var pcieTunnelRootName: String?
+    public var pci: PCIDevice?
+    /// The DriverKit driver's own name (`IOUserClass`, e.g. AppleUserECM),
+    /// when the controller is a DriverKit one.
+    public var driverName: String?
+    /// The interface's `IOBuiltin`: Ethernet built into the Mac.
+    public var isBuiltIn: Bool?
+    /// The controller's registry entry ID: a replug gives a new one.
+    public var registryEntryID: UInt64?
+    /// When the counters were read, in seconds on a monotonic clock.
+    public var readAt: Double?
 
     public init(bsdName: String, controllerClass: String, interfaceClass: String? = nil,
                 registryLinkSpeed: UInt64? = nil, registryLinkStatus: UInt32? = nil,
                 mediaActive: UInt32? = nil, mediaStatus: UInt32? = nil, mediaSupported: [UInt32] = [],
                 usb: USBLink? = nil, thunderboltPeerModel: String? = nil, thunderboltRootName: String? = nil,
-                counters: Counters? = nil) {
+                counters: Counters? = nil, pcieTunnelRootName: String? = nil, pci: PCIDevice? = nil,
+                driverName: String? = nil, isBuiltIn: Bool? = nil, registryEntryID: UInt64? = nil,
+                readAt: Double? = nil) {
         self.thunderboltRootName = thunderboltRootName
+        self.pcieTunnelRootName = pcieTunnelRootName; self.pci = pci; self.driverName = driverName
+        self.isBuiltIn = isBuiltIn; self.registryEntryID = registryEntryID; self.readAt = readAt
         self.bsdName = bsdName; self.controllerClass = controllerClass; self.interfaceClass = interfaceClass
         self.registryLinkSpeed = registryLinkSpeed; self.registryLinkStatus = registryLinkStatus
         self.mediaActive = mediaActive; self.mediaStatus = mediaStatus; self.mediaSupported = mediaSupported

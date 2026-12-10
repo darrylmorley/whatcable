@@ -22,11 +22,26 @@ public struct NetworkRegistryNodes {
     public var usbDeviceEntryID: UInt64?
     /// The `acioN` Thunderbolt controller root above the controller, if any.
     public var thunderboltRootName: String?
+    /// The `apciecN` PCIe tunnel root above the controller, if any.
+    public var pcieTunnelRootName: String?
+    /// The controller's IOService parent: a DriverKit controller's driver
+    /// (`IOUserClass`) publishes there (AppleUserECM above the
+    /// IOSkywalkLegacyEthernet controller).
+    public var driver: [String: Any]?
+    /// The nearest PCI device above the controller whose class code is
+    /// Ethernet (0x020000): `vendor-id`, `device-id`.
+    public var pciDevice: [String: Any]?
+    /// The controller's registry entry ID.
+    public var controllerEntryID: UInt64?
 
     public init(controllerClass: String, controller: [String: Any],
                 interfaceClass: String? = nil, interface: [String: Any] = [:], usbDevice: [String: Any]? = nil,
-                usbDeviceEntryID: UInt64? = nil, thunderboltRootName: String? = nil) {
+                usbDeviceEntryID: UInt64? = nil, thunderboltRootName: String? = nil,
+                pcieTunnelRootName: String? = nil, driver: [String: Any]? = nil, pciDevice: [String: Any]? = nil,
+                controllerEntryID: UInt64? = nil) {
         self.usbDeviceEntryID = usbDeviceEntryID
+        self.pcieTunnelRootName = pcieTunnelRootName; self.driver = driver; self.pciDevice = pciDevice
+        self.controllerEntryID = controllerEntryID
         self.thunderboltRootName = thunderboltRootName
         self.controllerClass = controllerClass; self.controller = controller
         self.interfaceClass = interfaceClass; self.interface = interface; self.usbDevice = usbDevice
@@ -40,9 +55,22 @@ extension NetworkRegistryNodes {
     public static let linkStatusKey = "IOLinkStatus"
     public static let activeMediumKey = "IOActiveMedium"
     public static let bsdNameKey = "BSD Name"
-    public static let controllerKeys = [linkSpeedKey, linkStatusKey, activeMediumKey]
-    public static let interfaceKeys = [bsdNameKey]
-    public static let usbDeviceKeys = ["idVendor", "idProduct", "USB Product Name", "UsbLinkSpeed"]
+    public static let builtInKey = "IOBuiltin"
+    public static let userClassKey = "IOUserClass"
+    /// The product name with its slashes ("USB 10/100/1000 LAN"); `USB
+    /// Product Name` writes them as underscores.
+    public static let productStringKey = "kUSBProductString"
+    public static let productNameKey = "USB Product Name"
+    public static let pciVendorKey = "vendor-id"
+    public static let pciDeviceKey = "device-id"
+    public static let pciClassKey = "class-code"
+    /// PCI base class 0x02 (network), subclass 0x00 (Ethernet).
+    public static let pciEthernetClass: UInt32 = 0x02_0000
+    public static let controllerKeys = [linkSpeedKey, linkStatusKey, activeMediumKey, userClassKey]
+    public static let interfaceKeys = [bsdNameKey, builtInKey]
+    public static let driverKeys = [userClassKey]
+    public static let usbDeviceKeys = ["idVendor", "idProduct", productNameKey, productStringKey, "UsbLinkSpeed"]
+    public static let pciDeviceKeys = [pciVendorKey, pciDeviceKey]
 }
 
 extension NetworkAdapterReading {
@@ -55,7 +83,8 @@ extension NetworkAdapterReading {
         var usb: USBLink?
         if let device = nodes.usbDevice, let vendor = Self.unsigned(device["idVendor"]) {
             usb = USBLink(vendorID: Int(vendor), productID: Int(Self.unsigned(device["idProduct"]) ?? 0),
-                          productName: device["USB Product Name"] as? String,
+                          productName: (device[NetworkRegistryNodes.productStringKey] as? String)
+                              ?? device[NetworkRegistryNodes.productNameKey] as? String,
                           linkBitsPerSecond: Self.unsigned(device["UsbLinkSpeed"]),
                           registryEntryID: nodes.usbDeviceEntryID)
         }
@@ -65,7 +94,33 @@ extension NetworkAdapterReading {
                   interfaceClass: nodes.interfaceClass,
                   registryLinkSpeed: Self.unsigned(nodes.controller[NetworkRegistryNodes.linkSpeedKey]),
                   registryLinkStatus: Self.flags(nodes.controller[NetworkRegistryNodes.linkStatusKey]),
-                  mediaActive: word, usb: usb, thunderboltRootName: nodes.thunderboltRootName)
+                  mediaActive: word, usb: usb, thunderboltRootName: nodes.thunderboltRootName,
+                  pcieTunnelRootName: nodes.pcieTunnelRootName,
+                  pci: Self.pciDevice(nodes.pciDevice),
+                  driverName: (nodes.controller[NetworkRegistryNodes.userClassKey] as? String)
+                      ?? nodes.driver?[NetworkRegistryNodes.userClassKey] as? String,
+                  isBuiltIn: (nodes.interface[NetworkRegistryNodes.builtInKey] as? NSNumber)?.boolValue,
+                  registryEntryID: nodes.controllerEntryID)
+    }
+
+    /// A PCI ID property: 4 bytes of data, little-endian, the ID in the low
+    /// 16 bits. Anything else (`vendor-id` is a string on some other nodes)
+    /// is left out.
+    static func pciID(_ value: Any?) -> UInt16? {
+        pciWord(value).map { UInt16(truncatingIfNeeded: $0) }
+    }
+
+    /// A 4-byte little-endian PCI property word (`class-code`, the IDs).
+    public static func pciWord(_ value: Any?) -> UInt32? {
+        guard let data = value as? Data, data.count == 4 else { return nil }
+        return data.enumerated().reduce(UInt32(0)) { $0 | UInt32($1.element) << (8 * UInt32($1.offset)) }
+    }
+
+    static func pciDevice(_ properties: [String: Any]?) -> PCIDevice? {
+        guard let properties,
+              let vendor = pciID(properties[NetworkRegistryNodes.pciVendorKey]),
+              let device = pciID(properties[NetworkRegistryNodes.pciDeviceKey]) else { return nil }
+        return PCIDevice(vendorID: vendor, deviceID: device)
     }
 
     /// A 32-bit flag word: its bits as stored, whatever the number's sign.
