@@ -49,7 +49,8 @@ final class ManualClockRegistrationRaceTests: XCTestCase {
     }
 
     private func runRound(_ round: Int) async throws {
-        let clock = ManualClock()
+        // These waits register from background tasks on purpose.
+        let clock = ManualClock(allowsOffMainWaits: true)
         let referenceNow = clock.now
         let completedCount = CompletedCounter()
 

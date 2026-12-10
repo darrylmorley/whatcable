@@ -1,4 +1,6 @@
 import Foundation
+import XCTest
+@testable import WhatCableNotifications
 
 /// A `Clock` a test drives by hand: `sleep(until:)` parks the caller until a
 /// later `advance(by:)` call moves `now` past the deadline, never a real
@@ -77,6 +79,39 @@ final class ManualClock: Clock, @unchecked Sendable {
     /// forward on real new work has no such blind spot. Guarded by `lock`.
     private var registrationGeneration = 0
 
+    /// Waits that registered on a thread other than the main thread. The
+    /// sequencer's waits must all go through `sequencerSleep(for:)`, which
+    /// registers on the main actor; one that registers elsewhere can land
+    /// after a test's `settle()` and fire one step late under load (the
+    /// flake family this guards). Guarded by `lock`.
+    private var _offMainRegistrations = 0
+
+    /// Off-main registrations not yet reported as a test failure. The
+    /// registration itself can run after its test has finished, where
+    /// `XCTFail` has no test to attach to, so the next `settle()` (or
+    /// `advance(by:)`) reports them instead: tests await those, so a test
+    /// is always running there. A wait that registers after a test's last
+    /// `settle()` is still counted in `offMainRegistrations` but not
+    /// reported. Guarded by `lock`.
+    private var _unreportedOffMainRegistrations = 0
+    private let allowsOffMainWaits: Bool
+
+    /// By default an off-main registration fails the test at its next
+    /// `settle()` or `advance(by:)`, so every test that drives the sequencer
+    /// guards every wait it arms, not only the ones
+    /// `SequencerClockIsolationTests` names. Only a test that calls
+    /// `sleep(until:)` from background tasks on purpose (the registration
+    /// race tests) passes `allowsOffMainWaits: true`.
+    init(allowsOffMainWaits: Bool = false) {
+        self.allowsOffMainWaits = allowsOffMainWaits
+    }
+
+    var offMainRegistrations: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return _offMainRegistrations
+    }
+
     /// `Clock`'s one required suspension point. Cancellation is early-wake-
     /// aware here, matching real `Task.sleep`: a cancelled sleep throws
     /// `CancellationError` promptly rather than staying parked until
@@ -99,35 +134,55 @@ final class ManualClock: Clock, @unchecked Sendable {
     /// another side already claimed) -- no continuation is ever resumed
     /// twice.
     func sleep(until deadline: Instant, tolerance: Duration? = nil) async throws {
-        if Task.isCancelled { throw CancellationError() }
+        try await wait(until: deadline)
+    }
 
+    /// The one atomic decision described above: already cancelled, already
+    /// due, or register. Synchronous, so it runs on whatever thread called
+    /// the continuation closure, which is what `offMainRegistrations` records.
+    private func register(
+        deadline: Instant, id: UUID, continuation: CheckedContinuation<Void, Error>
+    ) {
+        lock.lock()
+        if !Thread.isMainThread {
+            _offMainRegistrations += 1
+            if !allowsOffMainWaits { _unreportedOffMainRegistrations += 1 }
+        }
+        if Task.isCancelled {
+            lock.unlock()
+            continuation.resume(throwing: CancellationError())
+            return
+        }
+        if deadline <= _now {
+            lock.unlock()
+            continuation.resume(returning: ())
+            return
+        }
+        registrationGeneration += 1
+        waiters.append((id, deadline, continuation))
+        lock.unlock()
+    }
+
+    private func cancelWaiter(id: UUID) {
+        lock.lock()
+        guard let index = waiters.firstIndex(where: { $0.id == id }) else {
+            lock.unlock()
+            return
+        }
+        let waiter = waiters.remove(at: index)
+        lock.unlock()
+        waiter.continuation.resume(throwing: CancellationError())
+    }
+
+    private func wait(until deadline: Instant) async throws {
+        if Task.isCancelled { throw CancellationError() }
         let id = UUID()
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                lock.lock()
-                if Task.isCancelled {
-                    lock.unlock()
-                    continuation.resume(throwing: CancellationError())
-                    return
-                }
-                if deadline <= _now {
-                    lock.unlock()
-                    continuation.resume(returning: ())
-                    return
-                }
-                registrationGeneration += 1
-                waiters.append((id, deadline, continuation))
-                lock.unlock()
+                register(deadline: deadline, id: id, continuation: continuation)
             }
         } onCancel: {
-            self.lock.lock()
-            guard let index = self.waiters.firstIndex(where: { $0.id == id }) else {
-                self.lock.unlock()
-                return
-            }
-            let waiter = self.waiters.remove(at: index)
-            self.lock.unlock()
-            waiter.continuation.resume(throwing: CancellationError())
+            self.cancelWaiter(id: id)
         }
     }
 
@@ -136,7 +191,7 @@ final class ManualClock: Clock, @unchecked Sendable {
     /// every resumed continuation's synchronous work (landing a diff,
     /// posting, or registering a BRAND NEW sleep of its own) has actually
     /// completed before this call returns control to the test.
-    func advance(by duration: Duration) async {
+    func advance(by duration: Duration, file: StaticString = #filePath, line: UInt = #line) async {
         lock.lock()
         _now = _now.advanced(by: duration)
         let deadline = _now
@@ -148,7 +203,7 @@ final class ManualClock: Clock, @unchecked Sendable {
         for waiter in ready {
             waiter.continuation.resume(returning: ())
         }
-        await settle()
+        await settle(file: file, line: line)
     }
 
     /// Repeatedly enqueues an empty barrier `Task { @MainActor in }` and
@@ -179,7 +234,10 @@ final class ManualClock: Clock, @unchecked Sendable {
     /// several tests) on exactly this multi-hop scheduling: a fixed count
     /// can under-drain a chain deeper than it anticipated. This barrier
     /// approach has no arbitrary margin to run out.
-    func settle() async {
+    ///
+    /// Then reports any off-main registration since the last report, at the
+    /// caller's line (see `_unreportedOffMainRegistrations`).
+    func settle(file: StaticString = #filePath, line: UInt = #line) async {
         var previousGeneration = currentRegistrationGeneration()
         while true {
             await Task { @MainActor in }.value
@@ -187,11 +245,45 @@ final class ManualClock: Clock, @unchecked Sendable {
             if currentGeneration == previousGeneration { break }
             previousGeneration = currentGeneration
         }
+        let unreported = takeUnreportedOffMainRegistrations()
+        if unreported > 0 {
+            XCTFail(
+                "\(unreported) ManualClock wait(s) registered off the main thread: a sequencer wait must go through sequencerSleep(for:), not Clock.sleep(for:)",
+                file: file, line: line
+            )
+        }
     }
 
-    private func currentRegistrationGeneration() -> Int {
+    private func takeUnreportedOffMainRegistrations() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        let unreported = _unreportedOffMainRegistrations
+        _unreportedOffMainRegistrations = 0
+        return unreported
+    }
+
+    func currentRegistrationGeneration() -> Int {
         lock.lock()
         defer { lock.unlock() }
         return registrationGeneration
+    }
+}
+
+/// The sequencer's wait, isolated to the main actor so the deadline is read
+/// and the waiter registered in the same main-actor queue `settle()` drains.
+/// Written out here rather than calling `wait(until:)`: that method is not
+/// isolated, so calling it would move the work off the main actor again.
+extension ManualClock: SequencerClock {
+    @MainActor func sequencerSleep(for duration: Duration) async throws {
+        if Task.isCancelled { throw CancellationError() }
+        let deadline = now.advanced(by: duration)
+        let id = UUID()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                register(deadline: deadline, id: id, continuation: continuation)
+            }
+        } onCancel: {
+            self.cancelWaiter(id: id)
+        }
     }
 }

@@ -88,7 +88,7 @@ import WhatCableCore
 /// saved cable name (issue #593); a deadline that didn't cover that could
 /// expire mid-grace and land the device banner first.
 @MainActor
-public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duration == Duration {
+public final class DeviceDiffSequencer<ClockType: SequencerClock> {
     private let clock: ClockType
 
     /// Reads the live device list. Injected so the sequencer never depends
@@ -1163,7 +1163,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         deviceSettleTask?.cancel()
         deviceSettleTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: self?.deviceSettleWindow ?? Self.defaultDeviceSettleWindow)
+            try? await clock.sequencerSleep(for: self?.deviceSettleWindow ?? Self.defaultDeviceSettleWindow)
             guard !Task.isCancelled, let self else { return }
             let devices = self.currentDevices()
             switch NotificationDecision.deviceDiffDisposition(chargerEventInFlight: self.isChargerEventInFlight) {
@@ -1249,7 +1249,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         deferredDeviceDiffDeadlineTask?.cancel()
         deferredDeviceDiffDeadlineTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: self?.deferredDeviceDiffDeadlineWindow ?? Self.defaultDeadlineWindow)
+            try? await clock.sequencerSleep(for: self?.deferredDeviceDiffDeadlineWindow ?? Self.defaultDeadlineWindow)
             guard !Task.isCancelled, let self else { return }
             self.landDeferredDeviceDiffNow(token: token)
         }
@@ -1380,7 +1380,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         isPresentationGapPending = true
         deferredDeviceDiffPresentationGapTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: delay)
+            try? await clock.sequencerSleep(for: delay)
             guard !Task.isCancelled,
                   let self,
                   gapGeneration == self.deferredDeviceDiffPresentationGapGeneration
@@ -2067,7 +2067,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         heldDeviceBatchDeadlineTask?.cancel()
         heldDeviceBatchDeadlineTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: Self.cablePlausibilityHoldWindow)
+            try? await clock.sequencerSleep(for: Self.cablePlausibilityHoldWindow)
             guard !Task.isCancelled, let self else { return }
             self.flushHeldDeviceBatch(token: token)
         }
@@ -2415,7 +2415,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
 
         deviceQueueTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: delay)
+            try? await clock.sequencerSleep(for: delay)
             guard !Task.isCancelled, let self else { return }
             self.deviceQueueTask = nil
             self.drainDeviceQueueIfPossible()
@@ -2872,7 +2872,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         isChargerSettlePending = true
         chargerSettleTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: self?.chargerSettleWindow ?? Self.defaultChargerSettleWindow)
+            try? await clock.sequencerSleep(for: self?.chargerSettleWindow ?? Self.defaultChargerSettleWindow)
             guard !Task.isCancelled, let self else { return }
             self.isChargerSettlePending = false
             self.reconcileChargers()
@@ -3115,7 +3115,7 @@ public final class DeviceDiffSequencer<ClockType: Clock> where ClockType.Duratio
         log("reconcileChargers: waiting \(Self.chargerCableLabelGraceWindow) for cable names on \(portKeys.count) port(s)")
         chargerCableLabelGraceTask = Task { @MainActor [weak self] in
             guard let clock = self?.clock else { return }
-            try? await clock.sleep(for: Self.chargerCableLabelGraceWindow)
+            try? await clock.sequencerSleep(for: Self.chargerCableLabelGraceWindow)
             guard !Task.isCancelled,
                   let self,
                   generation == self.chargerCableLabelGraceGeneration
