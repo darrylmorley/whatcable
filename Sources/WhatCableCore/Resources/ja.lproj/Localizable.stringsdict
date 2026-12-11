@@ -73,5 +73,19 @@
 			<string>%lld ポートがアイドル</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>この画面を開いている間に、リンクが少なくとも%lld回切断されました。</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

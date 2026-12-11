@@ -925,3 +925,42 @@
 "All ports" = "Tutte le porte";
 "Open %@" = "Apri %@";
 "Details" = "Dettagli";
+
+/* Network screen (Pro). */
+"Network" = "Rete";
+"Wired network adapters on your USB-C ports." = "Adattatori di rete cablati sulle tue porte USB-C.";
+"No Network Adapters" = "Nessun adattatore di rete";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Collega un adattatore Ethernet USB-C o Thunderbolt per vederne qui il collegamento.";
+"Thunderbolt Bridge" = "Bridge Thunderbolt";
+"Interface" = "Interfaccia";
+"Driver" = "Driver";
+"Chip ID" = "ID del chip";
+"USB link" = "Collegamento USB";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet %@";
+"Dock Ethernet" = "Ethernet del dock";
+"Ethernet adapter" = "Adattatore Ethernet";
+"Port unknown" = "Porta sconosciuta";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · in un dock Thunderbolt";
+"Connected at %@, full duplex" = "Connesso a %@, full-duplex";
+"Connected at %@, half duplex" = "Connesso a %@, half-duplex";
+"Connected at %@" = "Connesso a %@";
+"No network link" = "Nessun collegamento di rete";
+"Link state unknown" = "Stato del collegamento sconosciuto";
+"Adapter top speed: %@" = "Velocità massima dell'adattatore: %@";
+"Adapter top speed: unknown" = "Velocità massima dell'adattatore: sconosciuta";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Nessun collegamento di rete. Controlla il cavo di rete e che lo switch o il router all'altro capo sia acceso.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "L'half-duplex a %@ è insolito. Può dipendere da un cavo di rete danneggiato o da un'impostazione dello switch.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "La connessione USB (%1$@) potrebbe limitare questo collegamento a %2$@. Può aiutare un cavo o una porta USB-C più veloce, oppure nessun hub in mezzo.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Connesso a %1$@; questo adattatore arriva a %2$@. Il cavo di rete, lo switch o il router potrebbe essere la parte più lenta.";
+"Running at this adapter's top speed." = "Funziona alla velocità massima di questo adattatore.";
+"In %@ · Out %@" = "In entrata %1$@ · In uscita %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "In entrata %1$@ · In uscita %2$@ · meno di %3$@ del collegamento";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "In entrata %1$@ · In uscita %2$@ · %3$@ del collegamento";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (driver Ethernet USB standard di Apple)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (driver di rete USB standard di Apple)";

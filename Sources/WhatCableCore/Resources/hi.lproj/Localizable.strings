@@ -920,3 +920,42 @@
 "All ports" = "सभी पोर्ट";
 "Open %@" = "%@ खोलें";
 "Details" = "विवरण";
+
+/* Network screen (Pro). */
+"Network" = "नेटवर्क";
+"Wired network adapters on your USB-C ports." = "आपके USB-C पोर्ट पर वायर्ड नेटवर्क एडैप्टर।";
+"No Network Adapters" = "कोई नेटवर्क एडैप्टर नहीं";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "यहाँ उसका लिंक देखने के लिए USB-C या Thunderbolt ईथरनेट एडैप्टर लगाएँ।";
+"Thunderbolt Bridge" = "Thunderbolt ब्रिज";
+"Interface" = "इंटरफ़ेस";
+"Driver" = "ड्राइवर";
+"Chip ID" = "चिप ID";
+"USB link" = "USB लिंक";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@ ईथरनेट";
+"Dock Ethernet" = "डॉक ईथरनेट";
+"Ethernet adapter" = "ईथरनेट एडैप्टर";
+"Port unknown" = "पोर्ट अज्ञात";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · Thunderbolt डॉक में";
+"Connected at %@, full duplex" = "%@ पर कनेक्टेड, फ़ुल डुप्लेक्स";
+"Connected at %@, half duplex" = "%@ पर कनेक्टेड, हाफ़ डुप्लेक्स";
+"Connected at %@" = "%@ पर कनेक्टेड";
+"No network link" = "कोई नेटवर्क लिंक नहीं";
+"Link state unknown" = "लिंक की स्थिति अज्ञात";
+"Adapter top speed: %@" = "एडैप्टर की अधिकतम गति: %@";
+"Adapter top speed: unknown" = "एडैप्टर की अधिकतम गति: अज्ञात";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "कोई नेटवर्क लिंक नहीं। नेटवर्क केबल जाँचें, और देखें कि दूसरे छोर पर स्विच या राउटर चालू है या नहीं।";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@ पर हाफ़ डुप्लेक्स असामान्य है। खराब नेटवर्क केबल या स्विच की कोई सेटिंग इसकी वजह हो सकती है।";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB कनेक्शन (%1$@) शायद इस %2$@ लिंक को सीमित कर रहा है। तेज़ USB-C केबल या पोर्ट, या बीच में कोई हब न होना, मदद कर सकता है।";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "%1$@ पर कनेक्टेड; यह एडैप्टर %2$@ तक जा सकता है। नेटवर्क केबल, स्विच या राउटर धीमा हिस्सा हो सकता है।";
+"Running at this adapter's top speed." = "इस एडैप्टर की अधिकतम गति पर चल रहा है।";
+"In %@ · Out %@" = "आने वाला %1$@ · जाने वाला %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "आने वाला %1$@ · जाने वाला %2$@ · लिंक के %3$@ से कम";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "आने वाला %1$@ · जाने वाला %2$@ · लिंक का %3$@";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple का मानक USB ईथरनेट ड्राइवर)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple का मानक USB नेटवर्क ड्राइवर)";

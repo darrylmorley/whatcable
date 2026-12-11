@@ -79,5 +79,21 @@
 			<string>%lld 個連接埠閒置</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>此視窗開啟期間，連線至少中斷了 %lld 次。</string>
+			<key>other</key>
+			<string>此視窗開啟期間，連線至少中斷了 %lld 次。</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

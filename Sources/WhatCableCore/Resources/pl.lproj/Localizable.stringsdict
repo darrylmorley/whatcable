@@ -103,5 +103,25 @@
 			<string>%lld portu bezczynnego</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Łącze zostało przerwane co najmniej raz, gdy to okno było otwarte.</string>
+			<key>few</key>
+			<string>Łącze zostało przerwane co najmniej %lld razy, gdy to okno było otwarte.</string>
+			<key>many</key>
+			<string>Łącze zostało przerwane co najmniej %lld razy, gdy to okno było otwarte.</string>
+			<key>other</key>
+			<string>Łącze zostało przerwane co najmniej %lld razy, gdy to okno było otwarte.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

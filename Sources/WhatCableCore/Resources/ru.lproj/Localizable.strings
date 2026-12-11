@@ -920,3 +920,42 @@
 "All ports" = "Все порты";
 "Open %@" = "Открыть %@";
 "Details" = "Подробности";
+
+/* Network screen (Pro). */
+"Network" = "Сеть";
+"Wired network adapters on your USB-C ports." = "Проводные сетевые адаптеры на ваших портах USB-C.";
+"No Network Adapters" = "Нет сетевых адаптеров";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Подключите адаптер Ethernet с USB-C или Thunderbolt, чтобы увидеть здесь его соединение.";
+"Thunderbolt Bridge" = "Мост Thunderbolt";
+"Interface" = "Интерфейс";
+"Driver" = "Драйвер";
+"Chip ID" = "ID микросхемы";
+"USB link" = "USB-соединение";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet %@";
+"Dock Ethernet" = "Ethernet док-станции";
+"Ethernet adapter" = "Адаптер Ethernet";
+"Port unknown" = "Порт неизвестен";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · в док-станции Thunderbolt";
+"Connected at %@, full duplex" = "Подключено: %@, полный дуплекс";
+"Connected at %@, half duplex" = "Подключено: %@, полудуплекс";
+"Connected at %@" = "Подключено: %@";
+"No network link" = "Нет сетевого соединения";
+"Link state unknown" = "Состояние соединения неизвестно";
+"Adapter top speed: %@" = "Максимальная скорость адаптера: %@";
+"Adapter top speed: unknown" = "Максимальная скорость адаптера: неизвестна";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Нет сетевого соединения. Проверьте сетевой кабель и включён ли коммутатор или роутер на другом конце.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Полудуплекс на %@ — это необычно. Причиной может быть повреждённый сетевой кабель или настройка коммутатора.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB-подключение (%1$@), возможно, ограничивает это соединение на %2$@. Может помочь более быстрый кабель или порт USB-C либо подключение без хаба.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Подключено: %1$@; этот адаптер поддерживает %2$@. Более медленным звеном может быть сетевой кабель, коммутатор или роутер.";
+"Running at this adapter's top speed." = "Работает на максимальной скорости этого адаптера.";
+"In %@ · Out %@" = "Приём %1$@ · Передача %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Приём %1$@ · Передача %2$@ · менее %3$@ от скорости соединения";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Приём %1$@ · Передача %2$@ · %3$@ от скорости соединения";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (стандартный драйвер Apple для USB Ethernet)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (стандартный сетевой драйвер Apple для USB)";

@@ -83,5 +83,21 @@
 			<string>%lld Ports Idle</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>The link dropped at least once while this screen was open.</string>
+			<key>other</key>
+			<string>The link dropped at least %lld times while this screen was open.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -920,3 +920,42 @@
 "All ports" = "Visi porti";
 "Open %@" = "Atvērt %@";
 "Details" = "Detaļas";
+
+/* Network screen (Pro). */
+"Network" = "Tīkls";
+"Wired network adapters on your USB-C ports." = "Vadu tīkla adapteri jūsu USB-C portos.";
+"No Network Adapters" = "Nav tīkla adapteru";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Pievienojiet USB-C vai Thunderbolt Ethernet adapteri, lai šeit redzētu tā savienojumu.";
+"Thunderbolt Bridge" = "Thunderbolt tilts";
+"Interface" = "Saskarne";
+"Driver" = "Draiveris";
+"Chip ID" = "Mikroshēmas ID";
+"USB link" = "USB savienojums";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet (%@)";
+"Dock Ethernet" = "Doka Ethernet";
+"Ethernet adapter" = "Ethernet adapteris";
+"Port unknown" = "Ports nav zināms";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · Thunderbolt dokā";
+"Connected at %@, full duplex" = "Savienots ar %@, pilnais dupleks";
+"Connected at %@, half duplex" = "Savienots ar %@, pusdupleks";
+"Connected at %@" = "Savienots ar %@";
+"No network link" = "Nav tīkla savienojuma";
+"Link state unknown" = "Savienojuma stāvoklis nav zināms";
+"Adapter top speed: %@" = "Adaptera maksimālais ātrums: %@";
+"Adapter top speed: unknown" = "Adaptera maksimālais ātrums: nav zināms";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Nav tīkla savienojuma. Pārbaudiet tīkla kabeli un to, vai komutators vai maršrutētājs otrā galā ir ieslēgts.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Pusdupleks pie %@ ir neparasts. To var izraisīt bojāts tīkla kabelis vai komutatora iestatījums.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB savienojums (%1$@), iespējams, ierobežo šo %2$@ savienojumu. Var palīdzēt ātrāks USB-C kabelis vai ports vai savienojums bez centrmezgla.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Savienots ar %1$@; šis adapteris spēj %2$@. Lēnākā daļa var būt tīkla kabelis, komutators vai maršrutētājs.";
+"Running at this adapter's top speed." = "Darbojas ar šī adaptera maksimālo ātrumu.";
+"In %@ · Out %@" = "Ienākošie %1$@ · Izejošie %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Ienākošie %1$@ · Izejošie %2$@ · mazāk par %3$@ no savienojuma";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Ienākošie %1$@ · Izejošie %2$@ · %3$@ no savienojuma";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple standarta USB Ethernet draiveris)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple standarta USB tīkla draiveris)";

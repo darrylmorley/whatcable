@@ -920,3 +920,42 @@
 "All ports" = "Alle poorten";
 "Open %@" = "%@ openen";
 "Details" = "Details";
+
+/* Network screen (Pro). */
+"Network" = "Netwerk";
+"Wired network adapters on your USB-C ports." = "Bekabelde netwerkadapters op je USB-C-poorten.";
+"No Network Adapters" = "Geen netwerkadapters";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Sluit een USB-C- of Thunderbolt-ethernetadapter aan om hier de verbinding te zien.";
+"Thunderbolt Bridge" = "Thunderbolt-brug";
+"Interface" = "Interface";
+"Driver" = "Stuurprogramma";
+"Chip ID" = "Chip-ID";
+"USB link" = "USB-verbinding";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@-ethernet";
+"Dock Ethernet" = "Dock-ethernet";
+"Ethernet adapter" = "Ethernetadapter";
+"Port unknown" = "Poort onbekend";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · in een Thunderbolt-dock";
+"Connected at %@, full duplex" = "Verbonden op %@, full-duplex";
+"Connected at %@, half duplex" = "Verbonden op %@, half-duplex";
+"Connected at %@" = "Verbonden op %@";
+"No network link" = "Geen netwerkverbinding";
+"Link state unknown" = "Verbindingsstatus onbekend";
+"Adapter top speed: %@" = "Topsnelheid van de adapter: %@";
+"Adapter top speed: unknown" = "Topsnelheid van de adapter: onbekend";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Geen netwerkverbinding. Controleer de netwerkkabel, en of de switch of router aan de andere kant aanstaat.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Half-duplex op %@ is ongebruikelijk. Een beschadigde netwerkkabel of een instelling op de switch kan dat veroorzaken.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "De USB-verbinding (%1$@) beperkt deze verbinding van %2$@ mogelijk. Een snellere USB-C-kabel of -poort, of geen hub ertussen, kan helpen.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Verbonden op %1$@; deze adapter kan %2$@. De netwerkkabel, de switch of de router is mogelijk het langzaamste deel.";
+"Running at this adapter's top speed." = "Draait op de topsnelheid van deze adapter.";
+"In %@ · Out %@" = "In %1$@ · Uit %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "In %1$@ · Uit %2$@ · minder dan %3$@ van de verbinding";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "In %1$@ · Uit %2$@ · %3$@ van de verbinding";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (standaard USB-ethernetdriver van Apple)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (standaard USB-netwerkdriver van Apple)";

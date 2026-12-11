@@ -123,5 +123,25 @@
 			<string>%lld порту простоює</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>З'єднання обривалося щонайменше %lld раз, поки це вікно було відкрите.</string>
+			<key>few</key>
+			<string>З'єднання обривалося щонайменше %lld рази, поки це вікно було відкрите.</string>
+			<key>many</key>
+			<string>З'єднання обривалося щонайменше %lld разів, поки це вікно було відкрите.</string>
+			<key>other</key>
+			<string>З'єднання обривалося щонайменше %lld рази, поки це вікно було відкрите.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

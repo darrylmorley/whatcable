@@ -83,5 +83,21 @@
 			<string>%lld ports inactius</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>L’enllaç s’ha tallat almenys una vegada mentre aquesta finestra era oberta.</string>
+			<key>other</key>
+			<string>L’enllaç s’ha tallat almenys %lld vegades mentre aquesta finestra era oberta.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

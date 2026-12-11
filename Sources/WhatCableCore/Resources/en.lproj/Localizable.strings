@@ -927,3 +927,42 @@
 "All ports" = "All Ports";
 "Open %@" = "Open %@";
 "Details" = "Details";
+
+/* Network screen (Pro). */
+"Network" = "Network";
+"Wired network adapters on your USB-C ports." = "Wired network adapters on your USB-C ports.";
+"No Network Adapters" = "No Network Adapters";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here.";
+"Thunderbolt Bridge" = "Thunderbolt Bridge";
+"Interface" = "Interface";
+"Driver" = "Driver";
+"Chip ID" = "Chip ID";
+"USB link" = "USB link";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@ Ethernet";
+"Dock Ethernet" = "Dock Ethernet";
+"Ethernet adapter" = "Ethernet adapter";
+"Port unknown" = "Port unknown";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · in a Thunderbolt dock";
+"Connected at %@, full duplex" = "Connected at %@, full duplex";
+"Connected at %@, half duplex" = "Connected at %@, half duplex";
+"Connected at %@" = "Connected at %@";
+"No network link" = "No network link";
+"Link state unknown" = "Link state unknown";
+"Adapter top speed: %@" = "Adapter top speed: %@";
+"Adapter top speed: unknown" = "Adapter top speed: unknown";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "No network link. Check the network cable, and that the switch or router at the other end is on.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part.";
+"Running at this adapter's top speed." = "Running at this adapter's top speed.";
+"In %@ · Out %@" = "In %@ · Out %@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "In %@ · Out %@ · under %@ of the link";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "In %@ · Out %@ · %@ of the link";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple's standard USB Ethernet driver)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple's standard USB networking driver)";

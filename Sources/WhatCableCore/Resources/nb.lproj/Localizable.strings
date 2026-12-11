@@ -921,3 +921,42 @@
 "All ports" = "Alle porter";
 "Open %@" = "Åpne %@";
 "Details" = "Detaljer";
+
+/* Network screen (Pro). */
+"Network" = "Nettverk";
+"Wired network adapters on your USB-C ports." = "Kablede nettverksadaptere på USB-C-portene dine.";
+"No Network Adapters" = "Ingen nettverksadaptere";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Koble til en USB-C- eller Thunderbolt-Ethernet-adapter for å se tilkoblingen her.";
+"Thunderbolt Bridge" = "Thunderbolt-bro";
+"Interface" = "Grensesnitt";
+"Driver" = "Driver";
+"Chip ID" = "Brikke-ID";
+"USB link" = "USB-tilkobling";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@-Ethernet";
+"Dock Ethernet" = "Dokk-Ethernet";
+"Ethernet adapter" = "Ethernet-adapter";
+"Port unknown" = "Ukjent port";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · i en Thunderbolt-dokk";
+"Connected at %@, full duplex" = "Tilkoblet med %@, full dupleks";
+"Connected at %@, half duplex" = "Tilkoblet med %@, halv dupleks";
+"Connected at %@" = "Tilkoblet med %@";
+"No network link" = "Ingen nettverkstilkobling";
+"Link state unknown" = "Ukjent tilkoblingsstatus";
+"Adapter top speed: %@" = "Adapterens toppfart: %@";
+"Adapter top speed: unknown" = "Adapterens toppfart: ukjent";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Ingen nettverkstilkobling. Sjekk nettverkskabelen, og at svitsjen eller ruteren i den andre enden er på.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Halv dupleks ved %@ er uvanlig. En skadet nettverkskabel eller en innstilling på svitsjen kan føre til det.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB-tilkoblingen (%1$@) kan begrense denne tilkoblingen på %2$@. En raskere USB-C-kabel eller -port, eller ingen hub imellom, kan hjelpe.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Tilkoblet med %1$@; denne adapteren klarer %2$@. Nettverkskabelen, svitsjen eller ruteren kan være den tregeste delen.";
+"Running at this adapter's top speed." = "Kjører på denne adapterens toppfart.";
+"In %@ · Out %@" = "Inn %1$@ · Ut %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Inn %1$@ · Ut %2$@ · under %3$@ av tilkoblingen";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Inn %1$@ · Ut %2$@ · %3$@ av tilkoblingen";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apples standard USB-Ethernet-driver)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apples standard USB-nettverksdriver)";

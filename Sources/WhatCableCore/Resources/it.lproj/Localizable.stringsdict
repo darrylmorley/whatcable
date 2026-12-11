@@ -83,5 +83,21 @@
 			<string>%lld porte non attive</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Il collegamento si è interrotto almeno una volta mentre questa finestra era aperta.</string>
+			<key>other</key>
+			<string>Il collegamento si è interrotto almeno %lld volte mentre questa finestra era aperta.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

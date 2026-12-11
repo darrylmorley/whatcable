@@ -83,5 +83,21 @@
 			<string>%lld Anschlüsse inaktiv</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Die Verbindung ist mindestens einmal abgebrochen, während dieses Fenster offen war.</string>
+			<key>other</key>
+			<string>Die Verbindung ist mindestens %lld-mal abgebrochen, während dieses Fenster offen war.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

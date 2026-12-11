@@ -920,3 +920,42 @@
 "All ports" = "Tüm portlar";
 "Open %@" = "%@ uygulamasını aç";
 "Details" = "Ayrıntılar";
+
+/* Network screen (Pro). */
+"Network" = "Ağ";
+"Wired network adapters on your USB-C ports." = "USB-C portlarınızdaki kablolu ağ adaptörleri.";
+"No Network Adapters" = "Ağ adaptörü yok";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Bağlantısını burada görmek için bir USB-C veya Thunderbolt Ethernet adaptörü takın.";
+"Thunderbolt Bridge" = "Thunderbolt Köprüsü";
+"Interface" = "Arayüz";
+"Driver" = "Sürücü";
+"Chip ID" = "Çip kimliği";
+"USB link" = "USB bağlantısı";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet (%@)";
+"Dock Ethernet" = "Dock Ethernet'i";
+"Ethernet adapter" = "Ethernet adaptörü";
+"Port unknown" = "Port bilinmiyor";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · bir Thunderbolt dock'ta";
+"Connected at %@, full duplex" = "%@ hızında bağlı, tam çift yönlü";
+"Connected at %@, half duplex" = "%@ hızında bağlı, yarı çift yönlü";
+"Connected at %@" = "%@ hızında bağlı";
+"No network link" = "Ağ bağlantısı yok";
+"Link state unknown" = "Bağlantı durumu bilinmiyor";
+"Adapter top speed: %@" = "Adaptörün en yüksek hızı: %@";
+"Adapter top speed: unknown" = "Adaptörün en yüksek hızı: bilinmiyor";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Ağ bağlantısı yok. Ağ kablosunu ve diğer uçtaki anahtarın veya yönlendiricinin açık olup olmadığını kontrol edin.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@ hızında yarı çift yönlü çalışma olağan dışıdır. Hasarlı bir ağ kablosu veya anahtardaki bir ayar buna neden olabilir.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB bağlantısı (%1$@) bu %2$@ bağlantıyı sınırlıyor olabilir. Daha hızlı bir USB-C kablosu veya portu ya da arada hub olmaması yardımcı olabilir.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "%1$@ hızında bağlı; bu adaptör %2$@ hıza çıkabilir. Daha yavaş olan kısım ağ kablosu, anahtar veya yönlendirici olabilir.";
+"Running at this adapter's top speed." = "Bu adaptörün en yüksek hızında çalışıyor.";
+"In %@ · Out %@" = "Gelen %1$@ · Giden %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Gelen %1$@ · Giden %2$@ · bağlantı kapasitesinin %3$@ kadarından az";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Gelen %1$@ · Giden %2$@ · bağlantı kapasitesinin %3$@ kadarı";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple'ın standart USB Ethernet sürücüsü)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple'ın standart USB ağ sürücüsü)";

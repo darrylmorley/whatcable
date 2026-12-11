@@ -921,3 +921,42 @@
 "All ports" = "Բոլոր պորտերը";
 "Open %@" = "Բացել %@-ը";
 "Details" = "Մանրամասներ";
+
+/* Network screen (Pro). */
+"Network" = "Ցանց";
+"Wired network adapters on your USB-C ports." = "Լարային ցանցային ադապտերներ ձեր USB-C պորտերում։";
+"No Network Adapters" = "Ցանցային ադապտերներ չկան";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Միացրեք USB-C կամ Thunderbolt Ethernet ադապտեր՝ դրա կապն այստեղ տեսնելու համար։";
+"Thunderbolt Bridge" = "Thunderbolt կամուրջ";
+"Interface" = "Ինտերֆեյս";
+"Driver" = "Դրայվեր";
+"Chip ID" = "Չիպի ID";
+"USB link" = "USB կապ";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet (%@)";
+"Dock Ethernet" = "Դոկի Ethernet";
+"Ethernet adapter" = "Ethernet ադապտեր";
+"Port unknown" = "Պորտն անհայտ է";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · Thunderbolt դոկում";
+"Connected at %@, full duplex" = "Միացված է %@ արագությամբ, լրիվ դուպլեքս";
+"Connected at %@, half duplex" = "Միացված է %@ արագությամբ, կիսադուպլեքս";
+"Connected at %@" = "Միացված է %@ արագությամբ";
+"No network link" = "Ցանցային կապ չկա";
+"Link state unknown" = "Կապի վիճակն անհայտ է";
+"Adapter top speed: %@" = "Ադապտերի առավելագույն արագությունը՝ %@";
+"Adapter top speed: unknown" = "Ադապտերի առավելագույն արագությունը՝ անհայտ";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Ցանցային կապ չկա։ Ստուգեք ցանցային մալուխը, և արդյոք մյուս ծայրի սվիչը կամ երթուղիչը միացված է։";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "Կիսադուպլեքսը %@ արագությամբ անսովոր է։ Պատճառը կարող է լինել վնասված ցանցային մալուխը կամ սվիչի կարգավորումը։";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB միացումը (%1$@) հնարավոր է սահմանափակում է այս %2$@ կապը։ Կարող է օգնել ավելի արագ USB-C մալուխը կամ պորտը, կամ առանց միջանկյալ հաբի միացումը։";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Միացված է %1$@ արագությամբ, իսկ այս ադապտերը կարող է հասնել %2$@-ի։ Ավելի դանդաղ մասը կարող է լինել ցանցային մալուխը, սվիչը կամ երթուղիչը։";
+"Running at this adapter's top speed." = "Աշխատում է այս ադապտերի առավելագույն արագությամբ։";
+"In %@ · Out %@" = "Մուտք %1$@ · Ելք %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Մուտք %1$@ · Ելք %2$@ · կապի %3$@-ից պակաս";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Մուտք %1$@ · Ելք %2$@ · կապի %3$@";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple-ի ստանդարտ USB Ethernet դրայվեր)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple-ի ստանդարտ USB ցանցային դրայվեր)";

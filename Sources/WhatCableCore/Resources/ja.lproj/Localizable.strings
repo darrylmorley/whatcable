@@ -922,3 +922,42 @@
 "All ports" = "すべてのポート";
 "Open %@" = "%@を開く";
 "Details" = "詳細";
+
+/* Network screen (Pro). */
+"Network" = "ネットワーク";
+"Wired network adapters on your USB-C ports." = "USB-Cポートにつながっている有線ネットワークアダプタ。";
+"No Network Adapters" = "ネットワークアダプタなし";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "USB-CまたはThunderbolt Ethernetアダプタを接続すると、ここにリンクが表示されます。";
+"Thunderbolt Bridge" = "Thunderboltブリッジ";
+"Interface" = "インターフェイス";
+"Driver" = "ドライバ";
+"Chip ID" = "チップID";
+"USB link" = "USBリンク";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet（%@）";
+"Dock Ethernet" = "ドックのEthernet";
+"Ethernet adapter" = "Ethernetアダプタ";
+"Port unknown" = "ポート不明";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · Thunderboltドック内";
+"Connected at %@, full duplex" = "%@で接続中、全二重";
+"Connected at %@, half duplex" = "%@で接続中、半二重";
+"Connected at %@" = "%@で接続中";
+"No network link" = "ネットワークリンクなし";
+"Link state unknown" = "リンクの状態は不明";
+"Adapter top speed: %@" = "アダプタの最高速度: %@";
+"Adapter top speed: unknown" = "アダプタの最高速度: 不明";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "ネットワークリンクがありません。ネットワークケーブルと、接続先のスイッチまたはルーターの電源が入っているかを確認してください。";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@での半二重は一般的ではありません。ネットワークケーブルの損傷や、スイッチの設定が原因の可能性があります。";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB接続（%1$@）がこの%2$@のリンクを制限している可能性があります。より高速なUSB-Cケーブルやポートを使うか、間のハブを外すと改善する場合があります。";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "%1$@で接続中です。このアダプタは%2$@に対応しています。ネットワークケーブル、スイッチ、またはルーターが遅い部分になっている可能性があります。";
+"Running at this adapter's top speed." = "このアダプタの最高速度で動作しています。";
+"In %@ · Out %@" = "受信 %1$@ · 送信 %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "受信 %1$@ · 送信 %2$@ · リンクの%3$@未満";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "受信 %1$@ · 送信 %2$@ · リンクの%3$@";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM（Apple標準のUSB Ethernetドライバ）";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData（Apple標準のUSBネットワークドライバ）";

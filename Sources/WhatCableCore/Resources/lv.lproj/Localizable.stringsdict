@@ -147,5 +147,23 @@
 			<string>%lld porti dīkstāvē</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>Savienojums pārtrūka vismaz %lld reizes, kamēr šis logs bija atvērts.</string>
+			<key>one</key>
+			<string>Savienojums pārtrūka vismaz %lld reizi, kamēr šis logs bija atvērts.</string>
+			<key>other</key>
+			<string>Savienojums pārtrūka vismaz %lld reizes, kamēr šis logs bija atvērts.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

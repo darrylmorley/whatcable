@@ -920,3 +920,42 @@
 "All ports" = "모든 포트";
 "Open %@" = "%@ 열기";
 "Details" = "세부 정보";
+
+/* Network screen (Pro). */
+"Network" = "네트워크";
+"Wired network adapters on your USB-C ports." = "USB-C 포트의 유선 네트워크 어댑터.";
+"No Network Adapters" = "네트워크 어댑터 없음";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "USB-C 또는 Thunderbolt 이더넷 어댑터를 연결하면 여기에 링크가 표시돼요.";
+"Thunderbolt Bridge" = "Thunderbolt 브리지";
+"Interface" = "인터페이스";
+"Driver" = "드라이버";
+"Chip ID" = "칩 ID";
+"USB link" = "USB 링크";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@ 이더넷";
+"Dock Ethernet" = "독 이더넷";
+"Ethernet adapter" = "이더넷 어댑터";
+"Port unknown" = "포트 알 수 없음";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · Thunderbolt 독 내부";
+"Connected at %@, full duplex" = "%@(으)로 연결됨, 전이중";
+"Connected at %@, half duplex" = "%@(으)로 연결됨, 반이중";
+"Connected at %@" = "%@(으)로 연결됨";
+"No network link" = "네트워크 링크 없음";
+"Link state unknown" = "링크 상태 알 수 없음";
+"Adapter top speed: %@" = "어댑터 최고 속도: %@";
+"Adapter top speed: unknown" = "어댑터 최고 속도: 알 수 없음";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "네트워크 링크가 없어요. 네트워크 케이블과, 반대쪽 스위치나 라우터가 켜져 있는지 확인해 보세요.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@에서 반이중은 흔하지 않아요. 손상된 네트워크 케이블이나 스위치 설정 때문일 수 있어요.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB 연결(%1$@)이 이 %2$@ 링크를 제한하고 있을 수 있어요. 더 빠른 USB-C 케이블이나 포트를 쓰거나, 중간의 허브를 빼면 도움이 될 수 있어요.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "%1$@(으)로 연결됨. 이 어댑터는 %2$@까지 가능해요. 네트워크 케이블, 스위치 또는 라우터가 더 느린 부분일 수 있어요.";
+"Running at this adapter's top speed." = "이 어댑터의 최고 속도로 작동하고 있어요.";
+"In %@ · Out %@" = "수신 %1$@ · 송신 %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "수신 %1$@ · 송신 %2$@ · 링크의 %3$@ 미만";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "수신 %1$@ · 송신 %2$@ · 링크의 %3$@";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple 표준 USB 이더넷 드라이버)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple 표준 USB 네트워크 드라이버)";

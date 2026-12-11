@@ -925,3 +925,42 @@
 "All ports" = "همهٔ درگاه‌ها";
 "Open %@" = "باز کردن %@";
 "Details" = "جزئیات";
+
+/* Network screen (Pro). */
+"Network" = "شبکه";
+"Wired network adapters on your USB-C ports." = "آداپتورهای شبکهٔ سیمی روی درگاه‌های USB-C شما.";
+"No Network Adapters" = "آداپتور شبکه‌ای نیست";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "برای دیدن اتصال آن در اینجا، یک آداپتور اترنت USB-C یا Thunderbolt وصل کنید.";
+"Thunderbolt Bridge" = "پل Thunderbolt";
+"Interface" = "رابط";
+"Driver" = "درایور";
+"Chip ID" = "شناسهٔ تراشه";
+"USB link" = "پیوند USB";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "اترنت %@";
+"Dock Ethernet" = "اترنت داک";
+"Ethernet adapter" = "آداپتور اترنت";
+"Port unknown" = "درگاه نامشخص";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · در یک داک Thunderbolt";
+"Connected at %@, full duplex" = "متصل با %@، دوطرفهٔ کامل";
+"Connected at %@, half duplex" = "متصل با %@، نیمه‌دوطرفه";
+"Connected at %@" = "متصل با %@";
+"No network link" = "بدون پیوند شبکه";
+"Link state unknown" = "وضعیت پیوند نامشخص";
+"Adapter top speed: %@" = "بیشترین سرعت آداپتور: %@";
+"Adapter top speed: unknown" = "بیشترین سرعت آداپتور: نامشخص";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "پیوند شبکه‌ای نیست. کابل شبکه را بررسی کنید و مطمئن شوید سوییچ یا روتر در سر دیگر روشن است.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "حالت نیمه‌دوطرفه در %@ غیرعادی است. ممکن است کابل شبکهٔ آسیب‌دیده یا تنظیمی روی سوییچ باعث آن باشد.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "ممکن است اتصال USB (%1$@) این پیوند %2$@ را محدود کند. یک کابل یا درگاه USB-C سریع‌تر، یا نبودن هاب در میان، ممکن است کمک کند.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "متصل با %1$@؛ این آداپتور تا %2$@ را پشتیبانی می‌کند. ممکن است کابل شبکه، سوییچ یا روتر بخش کندتر باشد.";
+"Running at this adapter's top speed." = "با بیشترین سرعت این آداپتور کار می‌کند.";
+"In %@ · Out %@" = "ورودی %1$@ · خروجی %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "ورودی %1$@ · خروجی %2$@ · کمتر از %3$@ ظرفیت پیوند";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "ورودی %1$@ · خروجی %2$@ · %3$@ ظرفیت پیوند";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (درایور استاندارد اترنت USB از Apple)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (درایور استاندارد شبکهٔ USB از Apple)";

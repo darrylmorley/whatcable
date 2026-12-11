@@ -103,5 +103,25 @@
 			<string>%lld порта простаивают</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Соединение обрывалось как минимум %lld раз, пока это окно было открыто.</string>
+			<key>few</key>
+			<string>Соединение обрывалось как минимум %lld раза, пока это окно было открыто.</string>
+			<key>many</key>
+			<string>Соединение обрывалось как минимум %lld раз, пока это окно было открыто.</string>
+			<key>other</key>
+			<string>Соединение обрывалось как минимум %lld раза, пока это окно было открыто.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

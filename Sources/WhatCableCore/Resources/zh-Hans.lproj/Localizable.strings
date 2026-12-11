@@ -921,3 +921,42 @@
 "All ports" = "所有端口";
 "Open %@" = "打开 %@";
 "Details" = "详细信息";
+
+/* Network screen (Pro). */
+"Network" = "网络";
+"Wired network adapters on your USB-C ports." = "USB-C 端口上的有线网络适配器。";
+"No Network Adapters" = "没有网络适配器";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "插入 USB-C 或 Thunderbolt 以太网适配器，即可在这里查看它的连接。";
+"Thunderbolt Bridge" = "Thunderbolt 网桥";
+"Interface" = "接口";
+"Driver" = "驱动程序";
+"Chip ID" = "芯片 ID";
+"USB link" = "USB 链路";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "%@ 以太网";
+"Dock Ethernet" = "扩展坞以太网";
+"Ethernet adapter" = "以太网适配器";
+"Port unknown" = "端口未知";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · 在 Thunderbolt 扩展坞中";
+"Connected at %@, full duplex" = "已连接，%@，全双工";
+"Connected at %@, half duplex" = "已连接，%@，半双工";
+"Connected at %@" = "已连接，%@";
+"No network link" = "没有网络链路";
+"Link state unknown" = "链路状态未知";
+"Adapter top speed: %@" = "适配器最高速度：%@";
+"Adapter top speed: unknown" = "适配器最高速度：未知";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "没有网络链路。请检查网线，以及另一端的交换机或路由器是否已开启。";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@ 下的半双工不常见。可能是网线损坏或交换机上的设置导致的。";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB 连接（%1$@）可能正在限制这条 %2$@ 链路。换用更快的 USB-C 线缆或端口，或去掉中间的集线器，可能会有帮助。";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "已连接，%1$@；这个适配器最高可达 %2$@。较慢的一环可能是网线、交换机或路由器。";
+"Running at this adapter's top speed." = "正以这个适配器的最高速度运行。";
+"In %@ · Out %@" = "接收 %1$@ · 发送 %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "接收 %1$@ · 发送 %2$@ · 不到链路的 %3$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "接收 %1$@ · 发送 %2$@ · 占链路的 %3$@";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM（Apple 标准 USB 以太网驱动程序）";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData（Apple 标准 USB 网络驱动程序）";

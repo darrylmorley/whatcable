@@ -925,3 +925,42 @@
 "All ports" = "Tots els ports";
 "Open %@" = "Obre %@";
 "Details" = "Detalls";
+
+/* Network screen (Pro). */
+"Network" = "Xarxa";
+"Wired network adapters on your USB-C ports." = "Adaptadors de xarxa per cable als teus ports USB-C.";
+"No Network Adapters" = "Cap adaptador de xarxa";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Connecta un adaptador Ethernet USB-C o Thunderbolt per veure’n aquí l’enllaç.";
+"Thunderbolt Bridge" = "Pont Thunderbolt";
+"Interface" = "Interfície";
+"Driver" = "Controlador";
+"Chip ID" = "ID del xip";
+"USB link" = "Enllaç USB";
+/* Network screen: %@ = an Ethernet chip name, e.g. Intel I210. */
+"%@ Ethernet" = "Ethernet %@";
+"Dock Ethernet" = "Ethernet del dock";
+"Ethernet adapter" = "Adaptador Ethernet";
+"Port unknown" = "Port desconegut";
+/* Network screen: %@ = the USB-C port's name. */
+"%@ · in a Thunderbolt dock" = "%@ · en un dock Thunderbolt";
+"Connected at %@, full duplex" = "Connectat a %@, dúplex complet";
+"Connected at %@, half duplex" = "Connectat a %@, semidúplex";
+"Connected at %@" = "Connectat a %@";
+"No network link" = "Sense enllaç de xarxa";
+"Link state unknown" = "Estat de l’enllaç desconegut";
+"Adapter top speed: %@" = "Velocitat màxima de l’adaptador: %@";
+"Adapter top speed: unknown" = "Velocitat màxima de l’adaptador: desconeguda";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "Sense enllaç de xarxa. Comprova el cable de xarxa i que el commutador o l’encaminador de l’altre extrem estigui encès.";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "El semidúplex a %@ és poc habitual. Pot ser per un cable de xarxa malmès o per un ajust del commutador.";
+/* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "Pot ser que la connexió USB (%1$@) limiti aquest enllaç de %2$@. Pot ajudar un cable o un port USB-C més ràpid, o no tenir cap concentrador entremig.";
+/* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "Connectat a %1$@; aquest adaptador pot arribar a %2$@. El cable de xarxa, el commutador o l’encaminador poden ser la part més lenta.";
+"Running at this adapter's top speed." = "Funciona a la velocitat màxima d’aquest adaptador.";
+"In %@ · Out %@" = "Entrada %1$@ · Sortida %2$@";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
+"In %@ · Out %@ · under %@ of the link" = "Entrada %1$@ · Sortida %2$@ · menys del %3$@ de l’enllaç";
+/* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
+"In %@ · Out %@ · %@ of the link" = "Entrada %1$@ · Sortida %2$@ · %3$@ de l’enllaç";
+"AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (controlador Ethernet USB estàndard d’Apple)";
+"AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (controlador de xarxa USB estàndard d’Apple)";

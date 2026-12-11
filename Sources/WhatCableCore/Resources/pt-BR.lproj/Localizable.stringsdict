@@ -83,5 +83,21 @@
 			<string>%lld portas ociosas</string>
 		</dict>
 	</dict>
+	<key>The link dropped at least %lld times while this screen was open.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A conexão caiu pelo menos uma vez enquanto esta janela estava aberta.</string>
+			<key>other</key>
+			<string>A conexão caiu pelo menos %lld vezes enquanto esta janela estava aberta.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>
