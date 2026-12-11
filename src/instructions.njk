@@ -294,7 +294,7 @@ extraHead: |
 </ul>
 
 <figure>
-  <img src="/screenshot.webp?v={{ site.softwareVersion }}" alt="WhatCable popover showing one USB-C port running a Thunderbolt link to a Studio Display and a Ugreen dock. Three verdicts sit at the top: the battery is full so nothing is charging, this Mac port limits data speed to 40 Gbps while the cable and device can both do 80, and the display is running at full quality. Below that the cable is identified as an Apple Thunderbolt 5 cable, and the connected devices are listed nested underneath the display they are plugged into." width="480">
+  <img src="/screenshot.webp?v={{ site.softwareVersion }}" alt="WhatCable popover showing one USB-C port running a Thunderbolt link through a Ugreen dock to a Studio Display, on a 96W charger. The verdicts read: the battery is full so nothing is charging; this Mac port limits data speed to 40 Gbps while the cable and device can both do 80, shown side by side; and the display is running compressed (DSC), which is normal for Apple displays." width="480">
   <figcaption>The main panel. One card per port, showing what's connected and how well it's working.</figcaption>
 </figure>
 </section>
@@ -484,7 +484,7 @@ extraHead: |
 <details class="plain-detail"><summary>Technical detail</summary><p>Resolution describes picture detail; refresh rate is how often the picture updates. Display Diagnostics compares these with the monitor’s reported modes and the DisplayPort connection’s lanes and rate. It accounts for Display Stream Compression (DSC), which fits the picture into less bandwidth, and adapter information when available. A lower link rate can be appropriate for the selected picture setting.</p></details>
 
 <figure>
-  <img src="/screenshot-display-diagnostics.webp" alt="Display Diagnostics screen showing a monitor's top mode against what the DisplayPort link is carrying, with the adapter named and the shortfall highlighted" loading="lazy" width="480">
+  <img src="/screenshot-display-diagnostics.webp" alt="Display Diagnostics screen showing a Studio Display running compressed (DSC) as intended, with what its top mode needs against what the link carries, the lanes and the link rate" loading="lazy" width="480">
   <figcaption>Display Diagnostics: what your monitor can do vs what the link is carrying, with the limiting factor named.</figcaption>
 </figure>
 
@@ -510,7 +510,7 @@ extraHead: |
 </p>
 
 <figure>
-  <img src="/screenshot-cable-history.webp" alt="Saved Cables screen showing a named Anker Thunderbolt cable with a Performing verdict, last seen one second ago, and History, Rename, and Delete actions" loading="lazy" width="480">
+  <img src="/screenshot-cable-history.webp" alt="Saved Cables screen showing two saved cables, an Apple MagSafe cable and a Thunderbolt 5 cable, each with a Performing verdict and History, Rename and Delete actions" loading="lazy" width="480">
   <figcaption>The Saved Cables list: each cable you've added, with a verdict, when it was last seen, and quick actions.</figcaption>
 </figure>
 
@@ -536,7 +536,7 @@ extraHead: |
 <details class="plain-detail"><summary>Technical detail</summary><p>The chart shows the available per-port readings. Where the Mac does not provide live power draw, the displayed negotiated maximum is the agreed limit, not measured consumption.</p></details>
 
 <figure>
-  <img src="/screenshot-power-monitor.webp" alt="Power Monitor window showing USB-C port 1 drawing 5.9W on a live chart of watts, volts, and amps, with the System Power Input panel below" loading="lazy">
+  <img src="/screenshot-power-monitor.webp" alt="Power Monitor showing the 96 W contract on USB-C 2, a Performing as Expected verdict, and the System Power Input chart with live voltage, current and power" loading="lazy">
   <figcaption>Power Monitor in its own window, with live per-port watts, volts, and amps. On Macs without live per-port draw, the value shown is the negotiated maximum instead.</figcaption>
 </figure>
 
