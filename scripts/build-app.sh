@@ -15,12 +15,13 @@ cd "$(dirname "$0")/.."
 
 # Collect flags to forward to smoke-test.sh.
 #
-# --require-distributable is added unconditionally, not forwarded: this script
-# is the release path (it bumps the Homebrew cask), so an unsigned or
-# un-notarised build must stop here rather than be published. smoke-test.sh on
+# --notarise and --require-distributable are added unconditionally, not
+# forwarded: this script is the release path (it bumps the Homebrew cask), so
+# it is the build that gets notarised, and an unsigned or un-notarised build
+# must stop here rather than be published. smoke-test.sh on
 # its own stays permissive, because building unsigned to look at the UI is a
 # normal thing to do.
-SMOKE_ARGS=("--require-distributable")
+SMOKE_ARGS=("--notarise" "--require-distributable")
 for arg in "$@"; do
     case "${arg}" in
         --pro) SMOKE_ARGS+=("--pro") ;;

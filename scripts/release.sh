@@ -10,7 +10,7 @@
 #       release-notes/v<version>.md exists.
 #   2.  Patch VERSION and BUILD_NUMBER in scripts/smoke-test.sh.
 #   3.  Commit the version bump.
-#   4.  Run scripts/build-app.sh (calls smoke-test.sh for build/sign/notarise/
+#   4.  Run scripts/build-app.sh (calls smoke-test.sh --notarise for build/sign/notarise/
 #       smoke-test, then bumps the cask locally -- commit only, no push).
 #   5.  Tag v<version>, push main, push tag.
 #   6.  gh release create with the zip + release-notes/v<version>.md.
@@ -77,6 +77,17 @@ echo "==> Sanity checks"
 if [[ -f ".env" ]]; then
     # shellcheck disable=SC1091
     set -a; source .env; set +a
+fi
+
+# Signing and notarisation need both. Checked here, before the version bump is
+# committed: build-app.sh's smoke-test.sh --notarise would refuse later, after
+# the bump commit, leaving a half-made release.
+if [[ -z "${DEVELOPER_ID:-}" || -z "${NOTARY_PROFILE:-}" ]]; then
+    echo "ERROR: DEVELOPER_ID and NOTARY_PROFILE must both be set (from .env or the environment)." >&2
+    echo "       DEVELOPER_ID: ${DEVELOPER_ID:-<not set>}" >&2
+    echo "       NOTARY_PROFILE: ${NOTARY_PROFILE:-<not set>}" >&2
+    echo "       Run from the primary repo folder, where .env provides them." >&2
+    exit 1
 fi
 
 # Must be in a git checkout.

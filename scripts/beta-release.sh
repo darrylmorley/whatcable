@@ -28,7 +28,7 @@
 #       present, release-notes/v<version>.md exists.
 #   2.  Patch VERSION and BUILD_NUMBER in scripts/smoke-test.sh.
 #   3.  Commit the version bump.
-#   4.  Run scripts/smoke-test.sh (build, sign, notarise, smoke-test).
+#   4.  Run scripts/smoke-test.sh --notarise (build, sign, notarise, smoke-test).
 #   5.  Tag v<version>, push main, push tag, wait for the mirror to push
 #       the tag to public.
 #   6.  gh release create --prerelease with the zips.
@@ -104,6 +104,17 @@ echo "==> Sanity checks"
 if [[ -f ".env" ]]; then
     # shellcheck disable=SC1091
     set -a; source .env; set +a
+fi
+
+# Signing and notarisation need both. Checked here, before the version bump is
+# committed: build-app.sh's smoke-test.sh --notarise would refuse later, after
+# the bump commit, leaving a half-made release.
+if [[ -z "${DEVELOPER_ID:-}" || -z "${NOTARY_PROFILE:-}" ]]; then
+    echo "ERROR: DEVELOPER_ID and NOTARY_PROFILE must both be set (from .env or the environment)." >&2
+    echo "       DEVELOPER_ID: ${DEVELOPER_ID:-<not set>}" >&2
+    echo "       NOTARY_PROFILE: ${NOTARY_PROFILE:-<not set>}" >&2
+    echo "       Run from the primary repo folder, where .env provides them." >&2
+    exit 1
 fi
 
 # Must be in a git checkout.
@@ -254,9 +265,9 @@ fi
 # precisely a build handed to real people to run.
 if [[ "${DRY_RUN}" == "0" ]]; then
     echo "==> Running scripts/smoke-test.sh"
-    ./scripts/smoke-test.sh --require-distributable
+    ./scripts/smoke-test.sh --notarise --require-distributable
 else
-    echo "==> Would run scripts/smoke-test.sh --require-distributable (skipped in dry run)"
+    echo "==> Would run scripts/smoke-test.sh --notarise --require-distributable (skipped in dry run)"
 fi
 
 # ---- 5. Tag and push -----------------------------------------------------

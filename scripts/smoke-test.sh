@@ -8,7 +8,15 @@
 # Modes:
 #   - No DEVELOPER_ID set: ad-hoc signed (works locally, Gatekeeper warns elsewhere).
 #   - DEVELOPER_ID set:   Developer ID signed + hardened runtime.
-#   - Plus NOTARY_PROFILE: also notarises and staples (full distribution).
+#   - Plus --notarise:    also submits to Apple notarisation and staples (full
+#                         distribution). Needs DEVELOPER_ID and NOTARY_PROFILE.
+#
+# Flags:
+#   --notarise               Upload to Apple's notary service. Only when ready
+#                            to ship: build-app.sh (release) and beta-release.sh
+#                            pass it. NOTARY_PROFILE in .env alone never uploads.
+#   --require-distributable  Exit non-zero unless the result is notarised and
+#                            Gatekeeper-accepted. Requires --notarise.
 #
 # Configure via .env (see .env.example).
 #
@@ -50,9 +58,11 @@ DEVELOPER_ID="${DEVELOPER_ID:-}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 
 # --require-distributable turns "this build is not shippable" from a printed
-# warning into a non-zero exit. build-app.sh passes it, so every release run
-# has it; a bare smoke-test.sh run does not, because building unsigned locally
-# to look at the UI is a legitimate thing to do.
+# warning into a non-zero exit. The release paths (build-app.sh, beta-release.sh)
+# always pass it together with --notarise; on its own it is refused, since a
+# build that is not notarised can never be distributable. A bare smoke-test.sh
+# run passes neither, because building locally to look at the UI is a
+# legitimate thing to do.
 #
 # Without this the script detects an ad-hoc build correctly and then does
 # nothing about it: release.sh only sources .env `if [[ -f .env ]]`, never
@@ -60,11 +70,30 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 # release from a worktree printed "NOT DISTRIBUTABLE" and carried straight on
 # to publish, tag, bump the cask and push the tap.
 REQUIRE_DISTRIBUTABLE=0
+# --notarise is the only thing that sends a build to Apple. A NOTARY_PROFILE in
+# .env used to be enough on its own, so every day-to-day verification build
+# from the primary folder uploaded; notarisation is for builds about to ship.
+NOTARISE=0
 for arg in "$@"; do
     case "${arg}" in
         --require-distributable) REQUIRE_DISTRIBUTABLE=1 ;;
+        --notarise) NOTARISE=1 ;;
     esac
 done
+
+# Fail before building, not after several minutes of it.
+if [[ "${NOTARISE}" == "1" && ( -z "${DEVELOPER_ID}" || -z "${NOTARY_PROFILE}" ) ]]; then
+    echo "ERROR: --notarise needs both DEVELOPER_ID and NOTARY_PROFILE (from .env or the environment)." >&2
+    echo "       DEVELOPER_ID: ${DEVELOPER_ID:-<not set>}" >&2
+    echo "       NOTARY_PROFILE: ${NOTARY_PROFILE:-<not set>}" >&2
+    echo "       Run from the primary repo folder, where .env provides them." >&2
+    exit 1
+fi
+if [[ "${REQUIRE_DISTRIBUTABLE}" == "1" && "${NOTARISE}" != "1" ]]; then
+    echo "ERROR: --require-distributable needs --notarise: a build that is not" >&2
+    echo "       notarised can never be distributable." >&2
+    exit 1
+fi
 
 DIST_DIR="dist"
 APP_DIR="${DIST_DIR}/${APP_NAME}.app"
@@ -708,7 +737,7 @@ echo "    CLI --json runs cleanly"
 echo "==> Creating zip"
 ( cd "${DIST_DIR}" && ditto --norsrc -c -k --keepParent "${APP_NAME}.app" "${APP_NAME}.zip" )
 
-if [[ -n "${DEVELOPER_ID}" && -n "${NOTARY_PROFILE}" ]]; then
+if [[ "${NOTARISE}" == "1" ]]; then
     echo "==> Submitting to Apple notarisation (this can take a few minutes)"
     xcrun notarytool submit "${DIST_DIR}/${APP_NAME}.zip" \
         --keychain-profile "${NOTARY_PROFILE}" \
@@ -759,13 +788,11 @@ if [[ -n "${DEVELOPER_ID}" && -n "${NOTARY_PROFILE}" ]]; then
     xcrun notarytool submit "${CLI_ZIP}" \
         --keychain-profile "${NOTARY_PROFILE}" \
         --wait
-elif [[ -n "${DEVELOPER_ID}" ]]; then
-    DISTRIBUTABLE=0
-    echo "==> NOTARY_PROFILE not set, skipping notarisation"
-    echo "    Set it in .env once you've run:"
-    echo "      xcrun notarytool store-credentials \"WhatCable-notary\" --apple-id ... --team-id ... --password ..."
 else
     DISTRIBUTABLE=0
+    echo "==> Notarisation skipped: nothing was sent to Apple."
+    echo "    Pass --notarise to submit (only when ready to ship; needs DEVELOPER_ID"
+    echo "    and NOTARY_PROFILE in .env). Releases and betas pass it for you."
 fi
 
 # Confirm Gatekeeper actually accepts what we built, rather than inferring it
@@ -823,9 +850,16 @@ if [[ "${DISTRIBUTABLE}" == "1" ]]; then
     echo "  Status:  signed, notarised, Gatekeeper accepted. Distributable."
 else
     echo
-    echo "  Status:  NOT DISTRIBUTABLE (unsigned or un-notarised)."
-    echo "           Local testing only. Run from the primary repo folder,"
-    echo "           where .env provides DEVELOPER_ID and NOTARY_PROFILE."
+    if [[ -z "${DEVELOPER_ID}" ]]; then
+        echo "  Status:  NOT DISTRIBUTABLE: ad-hoc signed (no DEVELOPER_ID). Local testing only."
+        echo "           To ship, run from the primary repo folder, where .env provides"
+        echo "           DEVELOPER_ID and NOTARY_PROFILE, with --notarise."
+    elif [[ "${NOTARISE}" != "1" ]]; then
+        echo "  Status:  NOT DISTRIBUTABLE: not notarised. Local testing only."
+        echo "           To ship, rerun with --notarise."
+    else
+        echo "  Status:  NOT DISTRIBUTABLE. See the errors above."
+    fi
     if [[ "${REQUIRE_DISTRIBUTABLE}" == "1" ]]; then
         echo
         echo "ERROR: --require-distributable was passed and this build is not" >&2

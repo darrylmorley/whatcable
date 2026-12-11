@@ -208,7 +208,7 @@ Requires Swift 5.9+ (Xcode 15+). Note: `swift run WhatCable` launches a working 
 ./scripts/smoke-test.sh
 ```
 
-Builds, signs, notarises (if configured), and smoke-tests the app. Produces `dist/WhatCable.app` and `dist/WhatCable.zip`. Safe to run on any branch, any time. Does not touch the Homebrew tap.
+Builds, signs and smoke-tests the app, and notarises it only with `--notarise`. Produces `dist/WhatCable.app` and `dist/WhatCable.zip`. Safe to run on any branch, any time. Does not touch the Homebrew tap.
 
 **Modes:**
 
@@ -216,7 +216,7 @@ Builds, signs, notarises (if configured), and smoke-tests the app. Produces `dis
 | --- | --- |
 | No `.env` | Ad-hoc signed. Works locally; Gatekeeper warns on other Macs. |
 | `.env` with `DEVELOPER_ID` | Developer ID signed + hardened runtime. |
-| `.env` with `DEVELOPER_ID` + `NOTARY_PROFILE` | Full notarisation + stapled ticket. Gatekeeper-clean for everyone. |
+| `.env` with `DEVELOPER_ID` + `NOTARY_PROFILE`, run with `--notarise` | Full notarisation + stapled ticket. Gatekeeper-clean for everyone. Uploads to Apple, so only when ready to ship; releases and betas pass it. |
 
 **Cutting a release:**
 
