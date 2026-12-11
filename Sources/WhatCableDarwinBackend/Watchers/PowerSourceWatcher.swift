@@ -97,6 +97,11 @@ public final class PowerSourceWatcher: ObservableObject {
     /// readings, so a rail that wobbles by millivolts does not redraw the
     /// popover. nil: unknown (desktop, SMC unreadable, nothing read yet).
     @Published public private(set) var chargerHeldOffSignal: Bool?
+
+    /// The system's external adapter as of the last read; nil on battery.
+    /// Views read this rather than calling `SystemPower.currentAdapter()`
+    /// while they render, which ran an IOKit read on every redraw.
+    @Published public private(set) var adapter: AdapterInfo?
     /// Monotonic seconds at the first read of the current unbroken run of
     /// held-off candidates; nil when the last read was anything else.
     private var heldOffCandidateSince: TimeInterval?
@@ -109,6 +114,9 @@ public final class PowerSourceWatcher: ObservableObject {
     private var runningOnBatterySince: TimeInterval?
     /// Monotonic clock for the debounce window. Injected by tests.
     private let clock: () -> TimeInterval
+    /// The adapter read on a power-source change. Injected by tests, so they
+    /// assert on a known value rather than this Mac's live charger.
+    private let readAdapter: () -> AdapterInfo?
 
     /// Bumped on every change to either charger figure, from any path (apply,
     /// the power-source notification, switching the readout off). The hub
@@ -158,9 +166,14 @@ public final class PowerSourceWatcher: ObservableObject {
     /// readout-off majority schedules nothing.
     private var powerSourceRunLoopSource: CFRunLoopSource?
 
-    public init(smcReader: SMCPowerReader? = nil, clock: @escaping () -> TimeInterval = PowerSourceWatcher.monotonicNow) {
+    public init(
+        smcReader: SMCPowerReader? = nil,
+        clock: @escaping () -> TimeInterval = PowerSourceWatcher.monotonicNow,
+        readAdapter: @escaping () -> AdapterInfo? = { SystemPower.currentAdapter() }
+    ) {
         self.smcReader = smcReader ?? SMCPowerReader()
         self.clock = clock
+        self.readAdapter = readAdapter
     }
 
     public func start() {
@@ -209,6 +222,7 @@ public final class PowerSourceWatcher: ObservableObject {
         heldOffCandidateSince = nil
         lastHeldOffCandidate = nil
         if chargerHeldOffSignal != nil { chargerHeldOffSignal = nil }
+        if adapter != nil { adapter = nil }
     }
 
     // MARK: - Charger-in watts notification
@@ -238,9 +252,13 @@ public final class PowerSourceWatcher: ObservableObject {
         powerSourceRunLoopSource = nil
     }
 
-    private func handlePowerSourceNotification() {
+    func handlePowerSourceNotification() {
         guard readsChargerInputWatts else { return }
         refreshChargerInputWatts()
+        // A plug or unplug: publish the adapter now rather than at the next
+        // hub read. Only while the charger-in readout is on, the only time
+        // this notification is registered; otherwise the next read updates it.
+        applyAdapter(readAdapter())
     }
 
     /// The charger-in readout of one read: what the menu bar shows and the
@@ -269,13 +287,18 @@ public final class PowerSourceWatcher: ObservableObject {
         /// `apply(_:)`, for the same reason as `chargeState`: the charger-watts
         /// path re-applies a reading built without it.
         public let chargerHeldOffCandidate: Bool?
+        /// The system's external adapter (`SystemPower.currentAdapter()`) at
+        /// this read; nil on battery. Applied through `applyAdapter(_:)`,
+        /// never `apply(_:)`, for the same reason as `chargeState`.
+        public let adapter: AdapterInfo?
 
         public init(sources: [PowerSource], charger: ChargerWatts?, chargeState: BatteryChargeState? = nil,
-                    chargerHeldOffCandidate: Bool? = nil) {
+                    chargerHeldOffCandidate: Bool? = nil, adapter: AdapterInfo? = nil) {
             self.sources = sources
             self.charger = charger
             self.chargeState = chargeState
             self.chargerHeldOffCandidate = chargerHeldOffCandidate
+            self.adapter = adapter
         }
     }
 
@@ -293,6 +316,12 @@ public final class PowerSourceWatcher: ObservableObject {
         apply(reading)
         applyChargeState(reading.chargeState)
         applyChargerSupply(reading.chargerHeldOffCandidate)
+        applyAdapter(reading.adapter)
+    }
+
+    /// Publish one read's adapter, only on change. Call once per hardware read.
+    public func applyAdapter(_ newAdapter: AdapterInfo?) {
+        if newAdapter != adapter { adapter = newAdapter }
     }
 
     /// Feed one read's held-off candidate through `ChargerHeldOffHold`. Call
@@ -397,11 +426,15 @@ public final class PowerSourceWatcher: ObservableObject {
             }
         }
         let chargeState = readChargeState(smcReader: smcReader)
+        // One adapter read per hub read, shared with the held-off check.
+        let adapter = SystemPower.currentAdapter()
         return Reading(
             sources: rebuilt,
             charger: readCharger ? readChargerWatts(smcReader: smcReader) : nil,
             chargeState: chargeState,
-            chargerHeldOffCandidate: readChargerHeldOffCandidate(smcReader: smcReader, chargeState: chargeState)
+            chargerHeldOffCandidate: readChargerHeldOffCandidate(
+                smcReader: smcReader, chargeState: chargeState, adapterPresent: { adapter != nil }),
+            adapter: adapter
         )
     }
 
@@ -418,7 +451,8 @@ public final class PowerSourceWatcher: ObservableObject {
     /// adapter details, one call; the battery record only when the SMC chain
     /// can't decide or says full.
     nonisolated public static func readChargerHeldOffCandidate(
-        smcReader: SMCPowerReader, chargeState: BatteryChargeState?
+        smcReader: SMCPowerReader, chargeState: BatteryChargeState?,
+        adapterPresent: () -> Bool = { SystemPower.currentAdapter() != nil }
     ) -> Bool? {
         let signals = smcReader.readChargerSupplySignals()
         return ChargerHeldOffHold.candidate(
@@ -426,7 +460,7 @@ public final class PowerSourceWatcher: ObservableObject {
                 dcInputVolts: signals.dcInputVolts, acW: signals.acW),
             chargeState: chargeState,
             batteryIsCharging: { AppleSmartBatteryReader.read().battery?.isCharging },
-            adapterPresent: { SystemPower.currentAdapter() != nil })
+            adapterPresent: adapterPresent)
     }
 
     /// Whether the battery dictionary says the Mac is externally powered, for

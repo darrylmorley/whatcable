@@ -109,7 +109,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
 
     /// Live verification found that landing the parked diff SYNCHRONOUSLY
     /// put both posts in the same millisecond, and macOS presents only the
-    /// LAST of two simultaneous banners: "Charger disconnected" reached
+    /// LAST of two simultaneous banners: "Charger Disconnected" reached
     /// Notification Centre but never showed on screen. So when
     /// `reconcileChargers` actually posts charger content, a parked device
     /// diff must wait out a deliberate presentation gap before landing, not
@@ -123,7 +123,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         sequencer.knownDevices = [:]
         // Seeding a baseline charger means reconcileChargers (which always
         // reads an empty live set here) sees a removal and posts real
-        // content ("Charger disconnected"), not just a landing with nothing
+        // content ("Charger Disconnected"), not just a landing with nothing
         // before it.
         sequencer.knownChargerLabels = ["fake-port-1": "30W negotiated"]
 
@@ -218,7 +218,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
 
         sequencer.deferDeviceDiff([fakeDevice(id: 904)])
 
-        sequencer.reconcileChargers() // A: posts "Charger disconnected", schedules the gap
+        sequencer.reconcileChargers() // A: posts "Charger Disconnected", schedules the gap
         await flush(clock)
         // B: knownChargerLabels is already [:] after A, so the always-empty
         // live set matches it exactly. This posts nothing and, absent the
@@ -272,7 +272,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
 
         sequencer.deferDeviceDiff([fakeDevice(id: 905)])
 
-        // A: posts "Charger disconnected" (removes fake-port-1), schedules a
+        // A: posts "Charger Disconnected" (removes fake-port-1), schedules a
         // SHORT gap. This is the one that must end up cancelled/superseded.
         sequencer.deferredDeviceDiffPresentationGapWindow = .milliseconds(30)
         sequencer.reconcileChargers()
@@ -381,7 +381,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         sequencer.knownChargerLabels = ["fake-port-1": "30W negotiated"]
 
         // Charger settle fires FIRST and finishes reconciling entirely,
-        // posting "Charger disconnected" and recording lastChargerPostTime.
+        // posting "Charger Disconnected" and recording lastChargerPostTime.
         // Nothing is parked afterwards: reconcileChargers's own defer lands
         // nothing because deferDeviceDiff was never called on this path.
         sequencer.reconcileChargers()
@@ -439,7 +439,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         sequencer.deferredDeviceDiffPresentationGapWindow = .milliseconds(200)
 
         // Charger settle fires first and finishes reconciling entirely,
-        // posting "Charger disconnected" and recording lastChargerPostTime
+        // posting "Charger Disconnected" and recording lastChargerPostTime
         // at clock t=0.
         sequencer.reconcileChargers()
 
@@ -677,7 +677,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
     /// Red-proof: hardcode `thunderboltInvolved: false` at the
     /// `deviceNotificationContents` call site in `diffDevices` (instead of
     /// the derived value); this goes red (expects "Thunderbolt devices
-    /// disconnected", gets "USB devices disconnected"), proving the flag
+    /// disconnected", gets "USB Devices Disconnected"), proving the flag
     /// genuinely reaches the content decision through the sequencer, not
     /// just in the pure-function tests.
     func testTBSwitchAppearingAcrossASettleFlipsTheMergedTitleToThunderbolt() async {
@@ -710,7 +710,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(
             posted.entries.first?.1.title,
-            "Thunderbolt devices disconnected",
+            "Thunderbolt Devices Disconnected",
             "a TB switch absent at baseline but present at settle time must flip the merged title"
         )
     }
@@ -763,7 +763,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
     /// Red-proof: revert `landDeferredDeviceDiffNow` to re-read
     /// `currentDownstreamTBSwitchIDs()` at landing instead of using the
     /// captured `deferredDeviceDiffTBSwitchIDs`; this goes red (expects
-    /// "USB devices disconnected", gets "Thunderbolt devices disconnected").
+    /// "USB Devices Disconnected", gets "Thunderbolt Devices Disconnected").
     func testAnUnrelatedTBSwitchChangeDuringTheParkWindowDoesNotRelabelTheBatch() async {
         let clock = ManualClock()
         let posted = PostedLog()
@@ -801,7 +801,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(
             posted.entries.first?.1.title,
-            "USB devices disconnected",
+            "USB Devices Disconnected",
             "a TB switch change during the park window must not relabel an unrelated USB batch"
         )
         await clock.advance(by: .seconds(10))
@@ -815,7 +815,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
     ///
     /// Red-proof: same revert as above (landing-time sampling instead of
     /// the captured snapshot); this goes red (expects "Thunderbolt devices
-    /// disconnected", gets "USB devices disconnected").
+    /// disconnected", gets "USB Devices Disconnected").
     func testATBSwitchDisappearingDuringTheParkWindowDoesNotUndoTheBatchsThunderboltLabel() async {
         let clock = ManualClock()
         let posted = PostedLog()
@@ -849,7 +849,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(
             posted.entries.first?.1.title,
-            "Thunderbolt devices disconnected",
+            "Thunderbolt Devices Disconnected",
             "a TB switch disappearing during the park window must not undo the batch's Thunderbolt label"
         )
         await clock.advance(by: .seconds(10))
@@ -899,7 +899,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
     /// returning the charger source after priming, standing in for the
     /// synthesis path that only exists once `powerWatcher.refresh()` has run.
     /// The subsequent settle must read this as a genuine connect and post
-    /// exactly one "Charger connected".
+    /// exactly one "Charger Connected".
     func testPrimingEmptyThenTheChargerAppearingPostsOneConnectedNotification() async {
         let clock = ManualClock()
         let posted = PostedLog()
@@ -921,7 +921,7 @@ final class DeviceDiffSequencerTests: XCTestCase {
         XCTAssertEqual(posted.entries.first?.0, .charger)
         XCTAssertEqual(
             posted.entries.first?.1.title,
-            "Charger connected",
+            "Charger Connected",
             "an empty baseline followed by the charger appearing on the first live read must post Charger connected"
         )
         await clock.advance(by: .seconds(10))

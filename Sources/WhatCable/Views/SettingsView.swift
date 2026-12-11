@@ -10,6 +10,7 @@ struct SettingsView: View {
     var dismiss: (() -> Void)? = nil
 
     @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.isWindowSurface) private var isWindowSurface
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,16 +26,16 @@ struct SettingsView: View {
         .frame(
             minWidth: 400,
             minHeight: 320,
-            maxHeight: settings.useMenuBarMode ? 640 : .infinity,
-            alignment: settings.useMenuBarMode ? .center : .top
+            maxHeight: isWindowSurface ? .infinity : 640,
+            alignment: isWindowSurface ? .top : .center
         )
     }
 
     private func header(dismiss: @escaping () -> Void) -> some View {
         HStack {
             Image(systemName: "gearshape")
-                .scaledFont(.title2)
-            Text(String(localized: "Settings", bundle: _coreLocalizedBundle)).scaledFont(.headline, weight: .bold)
+                .scaledFont(.title3)
+            Text(String(localized: "Settings", bundle: _coreLocalizedBundle)).wxFont(.title)
             Spacer()
             Button(String(localized: "Done", bundle: _coreLocalizedBundle), action: dismiss)
                 .keyboardShortcut(.defaultAction)
@@ -57,7 +58,7 @@ struct SettingsForm: View {
                 Text(settings.useMenuBarMode
                      ? String(localized: "Lives in the menu bar with no Dock icon.", bundle: _coreLocalizedBundle)
                      : String(localized: "Runs as a regular Dock app with a window.", bundle: _coreLocalizedBundle))
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(.secondary)
             }
 
@@ -68,17 +69,17 @@ struct SettingsForm: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle(String(localized: "Skip deep USB probing", bundle: _coreLocalizedBundle), isOn: $settings.skipDeepUSBProbing)
                     Text(String(localized: "Stops WhatCable reading capability info from USB devices. Turn on if a KVM switch or hub misbehaves (relay clicking, or keyboard and mouse dropping) when WhatCable runs.", bundle: _coreLocalizedBundle))
-                        .scaledFont(.caption)
+                        .wxFont(.small)
                         .foregroundStyle(.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(String(localized: "Font size", bundle: _coreLocalizedBundle))
-                            .scaledFont(.body)
+                            .wxFont(.body)
                         Spacer()
                         Text(verbatim: "\(Int((settings.fontSize * 100).rounded()))%")
-                            .scaledFont(.body, monospacedDigit: true)
+                            .wxFont(.body, monospacedDigit: true)
                             .foregroundStyle(.secondary)
                     }
                     HStack(spacing: 8) {
@@ -95,10 +96,10 @@ struct SettingsForm: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(String(localized: "Opacity", bundle: _coreLocalizedBundle))
-                            .scaledFont(.body)
+                            .wxFont(.body)
                         Spacer()
                         Text(verbatim: "\(Int((settings.uiOpacity * 100).rounded()))%")
-                            .scaledFont(.body, monospacedDigit: true)
+                            .wxFont(.body, monospacedDigit: true)
                             .foregroundStyle(.secondary)
                     }
                     HStack(spacing: 8) {
@@ -159,14 +160,14 @@ struct SettingsForm: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle(String(localized: "Include beta versions", bundle: _coreLocalizedBundle), isOn: $settings.receiveBetaUpdates)
                     Text(String(localized: "Pre-release builds, shipped a few days before a stable release. Expect rough edges.", bundle: _coreLocalizedBundle))
-                        .scaledFont(.caption)
+                        .wxFont(.small)
                         .foregroundStyle(.secondary)
                     Text(String(localized: "Turning this off stops future betas. It does not move you back off a beta you are already running. The next stable release will.", bundle: _coreLocalizedBundle))
-                        .scaledFont(.caption)
+                        .wxFont(.small)
                         .foregroundStyle(.secondary)
                     if UpdateChecker.isHomebrewInstall {
                         Text(String(localized: "You installed WhatCable with Homebrew. Running brew upgrade may replace a beta with the current stable release.", bundle: _coreLocalizedBundle))
-                            .scaledFont(.caption)
+                            .wxFont(.small)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -195,16 +196,18 @@ struct SettingsForm: View {
             }
         }
         .formStyle(.grouped)
-        .scaledFont(.body)
+        .wxFont(.body)
         .toggleStyle(.switch)
     }
 
     /// A section header in the small uppercase grey style, scaled with the
     /// font-size preference. `title` is an English key looked up in Core's
-    /// catalogue, then uppercased (a no-op for non-Latin scripts).
+    /// catalogue, then uppercased (a no-op for non-Latin scripts). The
+    /// string is uppercased here, not only by the caption token, so the
+    /// capitals do not change with the user's region (Turkish dotted I).
     private func sectionHeader(_ title: String) -> some View {
         Text(String(localized: String.LocalizationValue(title), bundle: _coreLocalizedBundle).uppercased())
-            .scaledFont(.caption, weight: .semibold)
+            .wxFont(.caption)
             .foregroundStyle(.secondary)
     }
 }

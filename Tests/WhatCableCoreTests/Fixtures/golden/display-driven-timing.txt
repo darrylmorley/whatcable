@@ -2,7 +2,7 @@
 Connected
 Try a higher-wattage charger to identify the cable.
 
-Display: Display running at full quality
+Display: Display Running at Full Quality
   macOS reports your 27C1U-L at its top mode (3840 x 2160 @ 60Hz) and states it is running uncompressed. The link is carrying it in full; nothing is holding the picture back. Its EDID also lists 3,840 × 2,160 at 60Hz in 4:2:0 only, a mode macOS does not send over the DisplayPort link.
   macOS states: Uncompressed
   Live mode needs about 12.7 Gbps; the link's usable rate is 12.7 Gbps to 13.0 Gbps.

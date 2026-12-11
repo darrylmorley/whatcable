@@ -79,9 +79,9 @@ public final class WatcherHub {
     /// wrongly mark the hub idle while the popover (or another detached window)
     /// is still open. Starts empty: in menu-bar mode (the default) the app
     /// launches with the popover closed, so it begins idle.
-    private var visibleSurfaces: Set<String> = []
+    private var visibleSurfaces = SurfaceVisibility()
     /// Derived: a UI surface is visible when at least one surface is on screen.
-    private var isUIVisible: Bool { !visibleSurfaces.isEmpty }
+    private var isUIVisible: Bool { visibleSurfaces.isVisible }
 
     private convenience init() {
         self.init(read: { HubRead.readAll($0, smcReader: $1) })
@@ -171,13 +171,7 @@ public final class WatcherHub {
     /// data) and goes idle only when the last one disappears.
     public func setSurfaceVisible(_ visible: Bool, surface: String) {
         guard isStarted else { return }
-        let wasVisible = isUIVisible
-        if visible {
-            visibleSurfaces.insert(surface)
-        } else {
-            visibleSurfaces.remove(surface)
-        }
-        guard wasVisible != isUIVisible else { return }
+        guard visibleSurfaces.set(visible, surface: surface) else { return }
         if isUIVisible { refreshAll() }
         startPoll()
     }
@@ -272,6 +266,7 @@ public final class WatcherHub {
         // apply above carries no charge state, so it must not feed the window.
         powerWatcher.applyChargeState(reading.power.chargeState)
         powerWatcher.applyChargerSupply(reading.power.chargerHeldOffCandidate)
+        powerWatcher.applyAdapter(reading.power.adapter)
         if tbWatcher.refreshGeneration == start.tb { tbWatcher.apply(reading.thunderbolt) } else { skipped = true }
         if usb3Watcher.refreshGeneration == start.usb3 { usb3Watcher.apply(reading.usb3) } else { skipped = true }
         if trmWatcher.refreshGeneration == start.trm { trmWatcher.apply(reading.trm) } else { skipped = true }
@@ -330,5 +325,24 @@ public final class WatcherHub {
                 self.refreshAll()
             }
         }
+    }
+}
+
+/// The set of UI surfaces on screen, by token. Pulled out of `WatcherHub` so
+/// the "any surface keeps the hub live" rule can be tested without IOKit.
+struct SurfaceVisibility {
+    private(set) var surfaces: Set<String> = []
+    var isVisible: Bool { !surfaces.isEmpty }
+
+    /// Marks `surface` visible or hidden. Returns true when overall
+    /// visibility flipped (first surface appeared or last one went).
+    mutating func set(_ visible: Bool, surface: String) -> Bool {
+        let was = isVisible
+        if visible {
+            surfaces.insert(surface)
+        } else {
+            surfaces.remove(surface)
+        }
+        return was != isVisible
     }
 }

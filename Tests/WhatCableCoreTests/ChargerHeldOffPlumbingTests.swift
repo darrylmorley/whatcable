@@ -61,7 +61,7 @@ struct ChargerHeldOffPlumbingTests {
         let s = snapshot(voltage: true)
         try requireJoin(s)
         let out = text(s)
-        #expect(out.contains("Charger connected"), "\(out)")
+        #expect(out.contains("Charger Connected"), "\(out)")
         #expect(out.contains("Charger offering up to 94W, not in use"), "\(out)")
         #expect(!out.contains("Connect a charger"), "\(out)")
     }
@@ -71,14 +71,14 @@ struct ChargerHeldOffPlumbingTests {
         let s = snapshot(voltage: true)
         try requireJoin(s)
         let out = try json(s)
-        #expect(out.contains("\"headline\" : \"Charger connected\""), "\(out)")
+        #expect(out.contains("\"headline\" : \"Charger Connected\""), "\(out)")
         #expect(!out.contains("Connect a charger"), "\(out)")
     }
 
     @Test("Widget headline says the charger is connected, with no wattage pill")
     func widgetHeldOff() {
         let w = WidgetSnapshot(from: snapshot(voltage: true))
-        #expect(w.ports.first?.headline == "Charger connected", "\(w.ports.first?.headline ?? "")")
+        #expect(w.ports.first?.headline == "Charger Connected", "\(w.ports.first?.headline ?? "")")
         // The pill reads as power being drawn; nothing is.
         #expect(w.ports.first?.chargerWatts == nil)
     }
@@ -161,9 +161,9 @@ struct ChargerHeldOffPlumbingTests {
     func magSafeHeldOffEveryRenderer() throws {
         let s = magSafeSnapshot(staleUSBCContract: false)
         let (widget, out, j) = try headlines(s)
-        #expect(widget == ["Charger connected", "Connected"], "\(widget)")
-        #expect(out.components(separatedBy: "Charger connected").count == 2, "\(out)")
-        #expect(j.components(separatedBy: "\"headline\" : \"Charger connected\"").count == 2, "\(j)")
+        #expect(widget == ["Charger Connected", "Connected"], "\(widget)")
+        #expect(out.components(separatedBy: "Charger Connected").count == 2, "\(out)")
+        #expect(j.components(separatedBy: "\"headline\" : \"Charger Connected\"").count == 2, "\(j)")
     }
 
     /// The reviewer's case: the supply is real (MagSafe), but a USB-C port also
@@ -176,11 +176,11 @@ struct ChargerHeldOffPlumbingTests {
         let ctx = CableSnapshotContext(snapshot: s)
         try #require(ctx.portContexts.allSatisfy { !$0.portSources.isEmpty }, "fixture sources did not join their ports")
         let (widget, out, j) = try headlines(s)
-        #expect(!widget.contains("Charger connected"), "\(widget)")
+        #expect(!widget.contains("Charger Connected"), "\(widget)")
         #expect(WidgetSnapshot(from: s).ports.last?.subtitle == "Connect a charger to identify the cable.")
-        #expect(!out.contains("Charger connected") && !out.contains("not in use"), "\(out)")
+        #expect(!out.contains("Charger Connected") && !out.contains("not in use"), "\(out)")
         #expect(out.contains("Connect a charger to identify the cable."), "\(out)")
-        #expect(!j.contains("Charger connected") && !j.contains("not in use"), "\(j)")
+        #expect(!j.contains("Charger Connected") && !j.contains("not in use"), "\(j)")
         #expect(j.contains("Connect a charger to identify the cable."), "\(j)")
     }
 
@@ -216,9 +216,9 @@ struct ChargerHeldOffPlumbingTests {
             adapter: nil,
             batteryFullyCharged: false, batteryIsCharging: false, batteryChargeState: .notPluggedIn,
             chargerHeldOffSignal: true)
-        #expect(WidgetSnapshot(from: s).ports.first?.headline == "Charger connected",
+        #expect(WidgetSnapshot(from: s).ports.first?.headline == "Charger Connected",
                 "\(WidgetSnapshot(from: s).ports.map(\.headline))")
-        #expect(text(s).contains("Charger connected"), "\(text(s))")
-        #expect(try json(s).contains("\"headline\" : \"Charger connected\""))
+        #expect(text(s).contains("Charger Connected"), "\(text(s))")
+        #expect(try json(s).contains("\"headline\" : \"Charger Connected\""))
     }
 }

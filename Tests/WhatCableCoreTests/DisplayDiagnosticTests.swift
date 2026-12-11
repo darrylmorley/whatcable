@@ -185,7 +185,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: makeDP(lanes: 4, currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60, Self.g34wAt100])), edid: g34w))
         #expect(diag.bottleneck == .belowMonitorMax)
         #expect(diag.isWarning == true)
-        #expect(diag.summary == "Monitor can do more than it is set to")
+        #expect(diag.summary == "Monitor Can Do More Than It Is Set To")
         #expect(diag.detail.contains("as available on this link, uncompressed"), "\(diag.detail)")
         #expect(diag.detail.contains("is running uncompressed."), "\(diag.detail)")
         #expect(diag.cableAssessment == .unlikelyTheCable, "the statement's reason")
@@ -201,7 +201,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: makeDP(lanes: 2, currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60])), edid: g34w))
         #expect(diag.bottleneck == .belowMonitorMax)
         #expect(diag.isWarning == true)
-        #expect(diag.summary == "Monitor can do more than the link is carrying")
+        #expect(diag.summary == "Monitor Can Do More Than the Link Is Carrying")
         #expect(diag.detail.contains("macOS does not offer your LEN G34w-10's top mode (up to 100Hz) on this link as it is now."), "\(diag.detail)")
         #expect(diag.facts.topModeAvailability == .notOffered)
         #expect(diag.facts.topModeMatch == .pictureOnly)
@@ -435,7 +435,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: fo32))
         #expect(diag.bottleneck == .unknownMode)
         #expect(diag.isWarning == false)
-        #expect(diag.summary == "Display connected")
+        #expect(diag.summary == "Display Connected")
         #expect(diag.detail.contains("could not be matched to your AORUS FO32U2P"), "\(diag.detail)")
         // No "monitor can do more" headline, no "change your resolution" advice.
         #expect(!diag.summary.lowercased().contains("can do more"))
@@ -911,7 +911,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: panel))
         #expect(diag.bottleneck != .adapterLimit)
         #expect(!diag.detail.contains("USB-C"))
-        #expect(!diag.summary.contains("HDMI adapter"))
+        #expect(!diag.summary.lowercased().contains("hdmi adapter"))
     }
 
     @Test("Native HDMI port at HBR3 4/4 lanes without a statement: unknown, not adapter blame")
@@ -1744,7 +1744,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: makeDP(lanes: 2, currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60, Self.g34wAt100])), edid: g34w))
         #expect(diag.bottleneck == .belowMonitorMax)
         #expect(diag.isWarning == true)
-        #expect(diag.summary == "Monitor can do more than it is set to")
+        #expect(diag.summary == "Monitor Can Do More Than It Is Set To")
         #expect(diag.detail.contains("macOS lists your LEN G34w-10's top mode (up to 100Hz) as available on this link, uncompressed."), "\(diag.detail)")
         #expect(diag.detail.contains("macOS states the current mode, 3440 x 1440 @ 60Hz, is running uncompressed."), "\(diag.detail)")
         #expect(diag.detail.contains("The link is carrying about"), "S3 follows")
@@ -1773,7 +1773,7 @@ struct DisplayDiagnosticTests {
     func topNotOffered() throws {
         let lowerRefresh = try #require(DisplayDiagnostic(dp: makeDP(lanes: 2, currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60])), edid: g34w))
         #expect(lowerRefresh.bottleneck == .belowMonitorMax)
-        #expect(lowerRefresh.summary == "Monitor can do more than the link is carrying")
+        #expect(lowerRefresh.summary == "Monitor Can Do More Than the Link Is Carrying")
         #expect(lowerRefresh.detail.contains("macOS does not offer your LEN G34w-10's top mode (up to 100Hz) on this link as it is now."), "\(lowerRefresh.detail)")
         #expect(lowerRefresh.detail.contains("selecting it would retrain the link and show whether it is offered"), "K23: the otherwise wording")
         #expect(lowerRefresh.facts.topModeMatch == .pictureOnly)
@@ -1792,7 +1792,7 @@ struct DisplayDiagnosticTests {
     func topNotOfferedBehindAdapter() throws {
         let branch = try #require(DisplayDiagnostic(dp: makeDP(lanes: 2, dfpType: "HDMI", branchDeviceId: "Dp1.2", currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60])), edid: g34w))
         #expect(branch.bottleneck == .adapterLimit)
-        #expect(branch.summary == "Video is going through a HDMI adapter")
+        #expect(branch.summary == "Video Is Going Through a HDMI Adapter")
         #expect(branch.detail.contains("that reports as DisplayPort 1.2, and macOS does not offer the monitor's top mode (up to 100Hz) on this link as it is now."), "\(branch.detail)")
         let plain = try #require(DisplayDiagnostic(dp: makeDP(lanes: 2, dfpType: "HDMI", currentMode: Self.liveG34w60, drivenTiming: Self.offering([Self.g34wAt60])), edid: g34w))
         #expect(plain.bottleneck == .adapterLimit)
@@ -1836,7 +1836,7 @@ struct DisplayDiagnosticTests {
         #expect(diag.facts.topModeWidth == 3440 && diag.facts.maxRefreshHz == 100, "the declared top stands")
         #expect(diag.bottleneck == .unknownMode, "got \(diag.bottleneck): \(diag.detail)")
         #expect(diag.isWarning == false)
-        #expect(diag.summary == "Display connected")
+        #expect(diag.summary == "Display Connected")
         #expect(diag.detail.contains("has no entry matching its top mode (up to 100Hz)"), "\(diag.detail)")
         #expect(diag.facts.topModeMatch == .notListed)
         #expect(diag.facts.topModeAvailability == .notListed)
@@ -1907,7 +1907,7 @@ struct DisplayDiagnosticTests {
         #expect(diag.facts.topModeMatch == .pictureOnly)
         #expect(diag.facts.topModeAvailability == .notOffered)
         #expect(diag.bottleneck == .belowMonitorMax, "got \(diag.bottleneck): \(diag.detail)")
-        #expect(diag.summary == "Monitor can do more than the link is carrying")
+        #expect(diag.summary == "Monitor Can Do More Than the Link Is Carrying")
         #expect(diag.detail.contains("macOS does not offer your StudioDisplay's top mode (up to 60Hz) on this link as it is now."), "\(diag.detail)")
         #expect(!diag.detail.contains("not the cable or adapter"))
         #expect(diag.cableAssessment == .inconclusive)
@@ -2037,7 +2037,7 @@ struct DisplayDiagnosticTests {
         #expect(diag.facts.topModeMatch == .sameRefresh, "964.8 MHz declared against 936 MHz listed: same picture and refresh, another blanking")
         #expect(diag.facts.topModeAvailability == .offeredUncompressed)
         #expect(diag.bottleneck == .belowMonitorMax)
-        #expect(diag.summary == "Monitor can do more than it is set to")
+        #expect(diag.summary == "Monitor Can Do More Than It Is Set To")
     }
 
     @Test("(c) Every non-virtual mode listed: compressionActive from the statement, no arithmetic (DELL U3225QE, m4pro_macos26.6.1_b)")
@@ -2046,7 +2046,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: dellU2725QE))
         #expect(diag.bottleneck == .compressionActive, "got \(diag.bottleneck): \(diag.detail)")
         #expect(diag.isWarning == false)
-        #expect(diag.summary == "Display running compressed (DSC) to fit through the link")
+        #expect(diag.summary == "Display Running Compressed (DSC) to Fit Through the Link")
         #expect(diag.detail.contains("states that this link needs compression (DSC) to carry it"), "\(diag.detail)")
         #expect(!diag.detail.contains("Apple"))
         #expect(diag.facts.dscReading == .dscOn)
@@ -2062,10 +2062,10 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: studio5K))
         #expect(diag.bottleneck == .compressionActive, "got \(diag.bottleneck): \(diag.detail)")
         #expect(diag.facts.isAppleDisplay == true)
-        #expect(diag.summary == "Display running compressed (DSC)")
+        #expect(diag.summary == "Display Running Compressed (DSC)")
         #expect(diag.detail.contains("Apple displays run compressed whenever the link supports it"), "\(diag.detail)")
         #expect(!diag.detail.contains("needs compression"), "no link blame")
-        #expect(!diag.summary.contains("to fit through the link"))
+        #expect(!diag.summary.lowercased().contains("to fit through the link"))
         #expect(diag.cableAssessment == .unlikelyTheCable)
         // The cross-check is reported beside the statement and decides nothing:
         // 936 MHz x 30 bpp (the live 10-bit depth, RGB) = 28.08 Gbps against a
@@ -2085,7 +2085,7 @@ struct DisplayDiagnosticTests {
         // The injected EDID is the parsed fixture; the raw blob on the monitor only feeds the gate.
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: studio5K))
         #expect(diag.facts.isAppleDisplay == true)
-        #expect(diag.summary == "Display running compressed (DSC)")
+        #expect(diag.summary == "Display Running Compressed (DSC)")
     }
 
     @Test("(d) A proper subset reads unknownMode: the node does not name the live colour mode")
@@ -2096,7 +2096,7 @@ struct DisplayDiagnosticTests {
         let diag = try #require(DisplayDiagnostic(dp: dp, edid: studio5K))
         #expect(diag.bottleneck == .unknownMode)
         #expect(diag.isWarning == false)
-        #expect(diag.summary == "Display connected")
+        #expect(diag.summary == "Display Connected")
         #expect(diag.detail.contains("does not name the colour format in use"), "\(diag.detail)")
         #expect(diag.detail.contains("The link is carrying about"), "the link is still described")
         #expect(diag.facts.dscReading == .unresolved)
@@ -2203,7 +2203,7 @@ struct DisplayDiagnosticTests {
         #expect(plain.facts.dscReading == .uncompressed)
         #expect(plain.bottleneck == .fine, "got \(plain.bottleneck): \(plain.detail)")
         #expect(plain.detail.contains("states it is running uncompressed"), "\(plain.detail)")
-        #expect(!plain.detail.contains("Apple") && !plain.summary.contains("compressed"), "the Apple clause changes attribution only, and only when the list reads DSC on")
+        #expect(!plain.detail.contains("Apple") && !plain.summary.lowercased().contains("compressed"), "the Apple clause changes attribution only, and only when the list reads DSC on")
         // A proper subset on an Apple panel: unknown, K6, no Apple sentence.
         let subset = DisplayTimingLists(colourModes: Self.listsStudio.colourModes, dscRequiredList: [46], unsafeList: [], validPixelEncodings: 0x1b4d,
                                         colourModesComplete: true, dscListComplete: true, unsafeListComplete: true)
@@ -2257,7 +2257,7 @@ struct DisplayDiagnosticTests {
         let usable = try #require(apple.facts.usableGbpsRange)
         #expect(need < usable.lowerBound, "fixture guard: 3.56 Gbps is under the 25.3 Gbps floor")
         #expect(apple.facts.statementContradiction == false)
-        #expect(apple.bottleneck == .compressionActive && apple.summary == "Display running compressed (DSC)")
+        #expect(apple.bottleneck == .compressionActive && apple.summary == "Display Running Compressed (DSC)")
         #expect(!apple.statementReceipts().contains { $0.contains("disagrees with macOS's statement") }, "the receipt follows the flag")
         let nonApple = try #require(DisplayDiagnostic(dp: makeDP(lanes: 4, maxLanes: 4, rateDesc: "8.1 Gbps (HBR3)", currentMode: small, drivenTiming: listed), edid: g34w))
         #expect(nonApple.facts.statementContradiction == true, "unchanged on a non-Apple display")

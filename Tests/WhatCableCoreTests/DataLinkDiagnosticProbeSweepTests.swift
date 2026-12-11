@@ -1048,12 +1048,12 @@ struct DataLinkDiagnosticProbeSweepTests {
 
         // 2. Per-port expectations.
         let macLine = "Connected device: another Mac"
-        let peerSuffix = "\u{00B7} USB link only"
+        let peerSuffix = "\u{00B7} USB Link Only"
         for (folder, port) in [("m4pro_macos26.6.2_d", "Port-USB-C@3"), ("m5pro_macos27.0_d", "Port-USB-C@1"), ("m4_macos26.5.2_g", "Port-USB-C@1")] {
             guard let row = byKey["\(folder)\t\(port)"] else { continue }
             #expect(row.isHostToHost, "\(folder) \(port): predicate should be true")
             #expect(!Self.isDeviceLimit(row.diagnostic), "\(folder) \(port): verdict is \(Self.verdictName(row.diagnostic)), devices [\(row.deviceList)]")
-            #expect(row.diagnostic?.summary.hasPrefix("Linked to another Mac at") == true,
+            #expect(row.diagnostic?.summary.hasPrefix("Linked to Another Mac at") == true,
                 "\(folder) \(port): summary \"\(row.diagnostic?.summary ?? "")\"")
             #expect(row.measuredLines.contains(macLine), "\(folder) \(port): measured lines \(row.measuredLines)")
         }
@@ -1073,7 +1073,7 @@ struct DataLinkDiagnosticProbeSweepTests {
             if case .cableLimit = row.diagnostic?.bottleneck {
                 Issue.record("m1pro_macos26.5.2_q Port-USB-C@1: a peer link must not read as a cable limit")
             }
-            #expect(row.diagnostic?.summary.hasPrefix("Linked to another Mac at") == true,
+            #expect(row.diagnostic?.summary.hasPrefix("Linked to Another Mac at") == true,
                 "m1pro_macos26.5.2_q Port-USB-C@1: summary \"\(row.diagnostic?.summary ?? "")\"")
         }
         if let row = byKey["m5pro_macos27.0_d\tPort-USB-C@1"] {
@@ -1082,13 +1082,13 @@ struct DataLinkDiagnosticProbeSweepTests {
             // is kept.
             #expect(row.diagnostic?.bottleneck == .unknownCable(activeGbps: 40),
                 "m5pro_macos27.0_d Port-USB-C@1: verdict \(Self.verdictName(row.diagnostic))")
-            #expect(row.diagnostic?.summary == "Linked to another Mac at 40 Gbps",
+            #expect(row.diagnostic?.summary == "Linked to Another Mac at 40 Gbps",
                 "m5pro_macos27.0_d Port-USB-C@1: summary \"\(row.diagnostic?.summary ?? "")\"")
         }
         if let row = byKey["m5pro_macos26.5.2_b\tPort-USB-C@3"] {
             #expect(!row.isHostToHost, "Vision Pro is not a Mac: predicate should be false; devices [\(row.deviceList)]")
             #expect(!Self.isDeviceLimit(row.diagnostic), "Vision Pro port: verdict is \(Self.verdictName(row.diagnostic))")
-            #expect(row.diagnostic?.summary.contains("another Mac") == false,
+            #expect(row.diagnostic?.summary.contains("Another Mac") == false,
                 "Vision Pro port: summary \"\(row.diagnostic?.summary ?? "")\"")
         }
         if let row = byKey["m4_macos27.0_k\tPort-USB-C@1"] {

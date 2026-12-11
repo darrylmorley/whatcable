@@ -580,10 +580,10 @@ struct PortSummaryCorpusSweepTests {
             // found in the first version: far more ports were "examined" than
             // reached the decision under test, so a guard on inputs could
             // stay satisfied while the sweep stopped testing anything.
-            if summary(onBattery: false).headline.contains("Plugged in") {
+            if summary(onBattery: false).headline.contains("Plugged In") {
                 reachedTheBranch += 1
                 let onBattery = summary(onBattery: true)
-                if onBattery.status == .charging || onBattery.headline.contains("Plugged in") {
+                if onBattery.status == .charging || onBattery.headline.contains("Plugged In") {
                     violations.append("\(c.folder) \(c.port.serviceName): \(onBattery.headline)")
                 }
             }
@@ -1014,7 +1014,7 @@ struct PortSummaryCorpusSweepTests {
     }
 
     private static func fired(_ s: PortSummary) -> Bool {
-        s.headline == "Charger connected" || s.bullets.contains { $0.hasSuffix("W, not in use") }
+        s.headline == "Charger Connected" || s.bullets.contains { $0.hasSuffix("W, not in use") }
     }
 
     @Test("Issue 672: the SMC supply signal is set on exactly the held-on-battery Macs")
@@ -1077,7 +1077,7 @@ struct PortSummaryCorpusSweepTests {
                 #expect(summary.status != .charging && summary.status != .batteryFull)
                 #expect(!summary.bullets.contains { $0.contains("Currently negotiated") })
                 #expect(summary.bullets.contains { $0.hasSuffix("W, not in use") }, "\(Self.key(c)): \(summary.bullets)")
-                #expect(!summary.headline.contains("Charging") && !summary.headline.contains("Plugged in")
+                #expect(!summary.headline.contains("Charging") && !summary.headline.contains("Plugged In")
                         && summary.subtitle != "Connect a charger to identify the cable.",
                         "\(Self.key(c)): \(summary.headline) / \(summary.subtitle)")
             }
@@ -1109,7 +1109,7 @@ struct PortSummaryCorpusSweepTests {
             port: magSafe.asAppleHPMInterface, type: 17,
             sources: Self.sources(all, type: 17, number: magSafe.portNumber),
             identities: [], cio: nil, power: power)
-        #expect(summary.headline == "Charger connected", "\(summary.headline) / \(summary.bullets)")
+        #expect(summary.headline == "Charger Connected", "\(summary.headline) / \(summary.bullets)")
         #expect(summary.subtitle == "This Mac is running on battery and isn't drawing power from the charger. A charge-limit app can cause this.")
         #expect(summary.bullets.contains("Charger offering up to 60W, not in use"), "\(summary.bullets)")
         var usbC = 0

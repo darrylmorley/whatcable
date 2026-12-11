@@ -100,6 +100,17 @@ struct WhatCableApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate, UNUserNotificationCenterDelegate {
     static let refreshSignal = RefreshSignal.shared
 
+    /// The delegate SwiftUI created, for views that need it (the popover's
+    /// "Open WhatCable" row). Not `NSApp.delegate as? AppDelegate`: under
+    /// `@NSApplicationDelegateAdaptor`, `NSApp.delegate` is SwiftUI's own
+    /// object, so that cast is always nil.
+    private(set) static weak var shared: AppDelegate?
+
+    override init() {
+        super.init()
+        Self.shared = self
+    }
+
     /// Diagnostic-only logging for the notification-click investigation.
     /// `.info` level, `.public` privacy on identifiers/titles/booleans
     /// (device names, not personal data), so `log stream --level info` can
@@ -278,7 +289,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             }
         }
 
-        if AppSettings.shared.needsOnboarding {
+        #if DEBUG
+        let skipWelcome = DebugCapture.isActive
+        #else
+        let skipWelcome = false
+        #endif
+        if AppSettings.shared.needsOnboarding && !skipWelcome {
             showWelcomeWindow()
         } else {
             applyDisplayMode(menuBar: AppSettings.shared.useMenuBarMode)
@@ -392,6 +408,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                 WatcherHub.shared.setUIVisible(popover.isShown && !showSettings)
             }
             .store(in: &cancellables)
+        #if DEBUG
+        DebugCapture.install()
+        #endif
     }
 
     /// Bring WhatCable to the foreground when the user explicitly opened a
@@ -405,6 +424,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// an explicit user request to come forward. Confined to this one helper
     /// so the reasoning lives in a single place rather than scattered.
     private func activateApp() {
+        #if DEBUG
+        // A capture launch never takes focus from the app being typed in.
+        if DebugCapture.isActive { return }
+        #endif
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -413,7 +436,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// state. Used when navigation is triggered from outside the popover.
     private func presentMainSurface() {
         activateApp()
-        if AppSettings.shared.useMenuBarMode {
+        if AppSettings.shared.useMenuBarMode,
+           MenuBarSurfaces.showsInWindow(popoverShown: popover?.isShown == true, windowShowing: mainWindowIsShowing),
+           let window {
+            // The sidebar window is open in menu-bar mode (from the popover's
+            // "Open WhatCable" row) and the popover is closed: the route was
+            // chosen in the window, so show it there rather than popping the
+            // popover open on top of it.
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        } else if AppSettings.shared.useMenuBarMode {
             Self.notificationClickLog.info("presentMainSurface: mode=menuBar popoverExists=\(self.popover != nil, privacy: .public) popoverIsShown=\(self.popover?.isShown ?? false, privacy: .public)")
             if let button = statusItem?.button, let popover, !popover.isShown {
                 togglePopover(from: button)
@@ -554,8 +586,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// the transient welcome window is ignored.
     func windowDidChangeOcclusionState(_ notification: Notification) {
         guard let changed = notification.object as? NSWindow, changed === window else { return }
-        WatcherHub.shared.setUIVisible(changed.occlusionState.contains(.visible))
+        WatcherHub.shared.setSurfaceVisible(changed.occlusionState.contains(.visible), surface: Self.mainWindowSurface)
     }
+
+    /// The main window closing in menu-bar mode: stop counting it as on
+    /// screen, and drop the Dock icon it brought (see `openMainWindow`).
+    /// In window mode closing it quits the app, as before.
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow, closing === window else { return }
+        WatcherHub.shared.setSurfaceVisible(false, surface: Self.mainWindowSurface)
+        if AppSettings.shared.useMenuBarMode {
+            // Release it so its views stop observing the watchers while
+            // closed; "Open WhatCable" builds a fresh one (frame restored).
+            WindowFrameMemory.release(closing)
+            closing.delegate = nil
+            window = nil
+            // Always back to accessory, as menu-bar mode runs today: detached
+            // Pro windows already live without a Dock icon there.
+            NSApp.setActivationPolicy(.accessory)
+            if MenuBarSurfaces.windowCloseResetsNavigation(popoverShown: popover?.isShown == true) {
+                Self.refreshSignal.showSettings = false
+                Self.refreshSignal.showTestKitConsent = false
+            }
+        }
+    }
+
+    /// Opens the sidebar window from the popover's "Open WhatCable" row. In
+    /// menu-bar mode the app runs as an accessory (no Dock icon); while the
+    /// window is open it shows a Dock icon like any other window, and goes
+    /// back to accessory when the window closes. The "Run as" setting is
+    /// neither read for a decision here nor written.
+    func openMainWindow() {
+        if AppSettings.shared.useMenuBarMode {
+            if let popover, popover.isShown { popover.performClose(nil) }
+            NSApp.setActivationPolicy(.regular)
+        }
+        setUpWindowMode()
+        activateApp()
+    }
+
+    /// The status item's popover, for views that react to it opening.
+    var statusPopover: NSPopover? { popover }
+
+    /// The sidebar window is open, on screen or in the Dock.
+    private var mainWindowIsShowing: Bool {
+        guard let window else { return false }
+        return window.isVisible || window.isMiniaturized
+    }
+
+    /// WatcherHub token for the main window. Separate from the popover's
+    /// ("main", via `setUIVisible`) so closing the popover can't idle the
+    /// hub while the window is still open in menu-bar mode.
+    static let mainWindowSurface = "main-window"
 
     // MARK: - Display mode
 
@@ -577,11 +659,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             let p = NSPopover()
             p.behavior = Self.refreshSignal.keepOpen ? .applicationDefined : .transient
             p.animates = true
-            let host = NSHostingController(
+            let host = WholePointHostingController(
                 rootView: ScaledHost {
                     ContentView().environmentObject(Self.refreshSignal)
                 }
             )
+            // Whole-point sizes: see WholePointHostingController.
             host.sizingOptions = [.preferredContentSize]
             p.contentViewController = host
             p.delegate = self
@@ -1023,30 +1106,69 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private func setUpWindowMode() {
         if let window {
             window.makeKeyAndOrderFront(nil)
-            WatcherHub.shared.setUIVisible(true)
+            WatcherHub.shared.setSurfaceVisible(true, surface: Self.mainWindowSurface)
             return
         }
         let host = NSHostingController(
             rootView: ScaledHost {
-                ContentView().environmentObject(Self.refreshSignal)
+                MainWindowView()
+                    .environmentObject(Self.refreshSignal)
+                    .environment(\.isWindowSurface, true)
             }
         )
         let w = NSWindow(contentViewController: host)
         w.title = AppInfo.name
-        w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        w.setContentSize(NSSize(width: 760, height: 540))
+        // Sidebar window look shared with WhatBattery: content runs under a
+        // transparent title bar so the sidebar reaches the top edge.
+        w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        w.titlebarAppearsTransparent = true
+        // The header already names the app; a second "WhatCable" in the
+        // title bar sat directly above it.
+        w.titleVisibility = .hidden
+        w.setContentSize(MainWindowView.defaultContentSize)
         w.center()
         // Bring back the position and size from last time (issue #522), unless
         // it was on a display that is no longer connected; then the centred
         // default above stands.
-        WindowFrameMemory.apply(to: w, autosaveName: Self.mainWindowAutosaveName)
+        #if DEBUG
+        // A capture launch never claims the saved frame, so it can't move,
+        // remove or rewrite it.
+        let captureLaunch = DebugCapture.isActive
+        #else
+        let captureLaunch = false
+        #endif
+        if !captureLaunch {
+            WindowFrameMemory.apply(to: w, autosaveName: Self.mainWindowAutosaveName)
+        }
+        // A frame saved by an older, narrower window would squeeze the
+        // sidebar: widen it on open.
+        let restored = w.contentRect(forFrameRect: w.frame).size
+        let widened = MainWindowView.widenedToMinimum(restored)
+        if widened != restored {
+            // The display it was saved on, read before widening (widening can
+            // tip the overlap onto a neighbouring display).
+            let screens = NSScreen.screens
+            let display = MainWindowView.displayIndex(for: w.frame, among: screens.map(\.frame)).map { screens[$0] }
+            w.setContentSize(widened)
+            // The extra width grows to the right; keep it on that display.
+            if let visible = display?.visibleFrame {
+                w.setFrame(MainWindowView.keptOnScreen(w.frame, in: visible), display: false)
+            }
+        }
         w.delegate = self
         w.isReleasedWhenClosed = false
         window = w
+        #if DEBUG
+        if captureLaunch {
+            if DebugCapture.prepare(w) { w.orderFrontRegardless() }
+            WatcherHub.shared.setSurfaceVisible(true, surface: Self.mainWindowSurface)
+            return
+        }
+        #endif
         w.makeKeyAndOrderFront(nil)
         // Window is on screen: poll at the live cadence. Occlusion changes
         // (miniaturise, fully covered) flip this back via the delegate below.
-        WatcherHub.shared.setUIVisible(true)
+        WatcherHub.shared.setSurfaceVisible(true, surface: Self.mainWindowSurface)
     }
 
     /// Autosave name for the window-mode main window's frame.
@@ -1059,8 +1181,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         window?.delegate = nil
         window?.close()
         window = nil
-        // No surface left in window mode: drop to the idle poll cadence.
-        WatcherHub.shared.setUIVisible(false)
+        // The window is gone: stop counting it as on screen.
+        WatcherHub.shared.setSurfaceVisible(false, surface: Self.mainWindowSurface)
     }
 
     // MARK: - Status item handling (menu bar mode)
@@ -1181,7 +1303,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private func showSettings() {
         activateApp()
         Self.refreshSignal.showSettings = true
-        if AppSettings.shared.useMenuBarMode {
+        if AppSettings.shared.useMenuBarMode,
+           MenuBarSurfaces.showsInWindow(popoverShown: popover?.isShown == true, windowShowing: mainWindowIsShowing),
+           let window {
+            // The sidebar window is open: Settings shows there.
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        } else if AppSettings.shared.useMenuBarMode {
             if let button = statusItem?.button, let popover, !popover.isShown {
                 togglePopover(from: button)
             }
@@ -1305,8 +1433,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             // popover non-nil and correctly drops to idle.
             if self.popover != nil { WatcherHub.shared.setUIVisible(false) }
             Self.refreshSignal.optionHeld = false
-            Self.refreshSignal.showSettings = false
-            Self.refreshSignal.showTestKitConsent = false
+            if MenuBarSurfaces.popoverCloseResetsNavigation(windowShowing: self.mainWindowIsShowing) {
+                Self.refreshSignal.showSettings = false
+                Self.refreshSignal.showTestKitConsent = false
+            }
         }
     }
 

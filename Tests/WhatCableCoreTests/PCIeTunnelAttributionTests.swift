@@ -369,10 +369,10 @@ struct PCIeTunnelAttributionTests {
         // "Other USB devices" fallback section has nothing to show. Its
         // heading ends in a colon; the per-port "Other USB devices on this
         // port" heading is a different section and may appear.
-        #expect(!out.contains("Other USB devices:"), "no flat section when everything is port-scoped")
+        #expect(!out.contains("Other USB Devices:"), "no flat section when everything is port-scoped")
         // The OWC port's hub names nothing, so the CLI prints it under that
         // port's own other-devices heading.
-        #expect(out.contains("Other USB devices on this port"))
+        #expect(out.contains("Other USB Devices on This Port"))
         // The devices sit inside the @2 port section: between the @2 header
         // and the @3 header.
         if let lgSection = out.range(of: "Port-USB-C@2"), let nextSection = out.range(of: "Port-USB-C@3") {

@@ -237,7 +237,7 @@ struct ChargingDiagnosticTests {
         #expect(cableW == nil)
         // The bottleneck stays .macLimit; only the copy reflects battery state.
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Battery full, not charging")
+        #expect(diag!.summary == "Battery Full, Not Charging")
         // The detail quotes the charger ceiling (100W), not the negotiated
         // 30W: with a full battery the low contract is temporary, and quoting
         // it would read as the most this charger can ever deliver.
@@ -260,7 +260,7 @@ struct ChargingDiagnosticTests {
             Issue.record("expected .macLimit, got \(String(describing: diag?.bottleneck))")
             return
         }
-        #expect(diag!.summary == "Battery full, not charging")
+        #expect(diag!.summary == "Battery Full, Not Charging")
     }
 
     @Test("macLimit with charging on hold reports 'charging on hold', not 'Charging at XW'")
@@ -283,7 +283,7 @@ struct ChargingDiagnosticTests {
         }
         #expect(n == 30)
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Plugged in, charging on hold")
+        #expect(diag!.summary == "Plugged In, Charging on Hold")
         #expect(diag!.detail == "Charger and cable are fine. macOS has paused charging for now, usually a battery charge limit or Optimized Battery Charging. The Mac still draws power from the charger.")
     }
 
@@ -304,7 +304,7 @@ struct ChargingDiagnosticTests {
         #expect(n == 30)
         #expect(chargerW == 100)
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Charging at 30W (charger can do up to 100W)")
+        #expect(diag!.summary == "Charging at 30W (Charger Can Do Up to 100W)")
         #expect(diag!.detail == "Both the charger and cable can do more, but the Mac is currently asking for less. This is normal once the battery is mostly full, or when the system is idle.")
     }
 
@@ -321,7 +321,7 @@ struct ChargingDiagnosticTests {
             Issue.record("expected .macLimit, got \(String(describing: diag?.bottleneck))")
             return
         }
-        #expect(diag!.summary == "Charging at 30W (charger can do up to 100W)")
+        #expect(diag!.summary == "Charging at 30W (Charger Can Do Up to 100W)")
     }
 
     @Test("Everything matched")
@@ -357,7 +357,7 @@ struct ChargingDiagnosticTests {
         }
         #expect(n == 96)
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Battery full, not charging")
+        #expect(diag!.summary == "Battery Full, Not Charging")
     }
 
     @Test("Battery not full: still 'charging well'")
@@ -372,7 +372,7 @@ struct ChargingDiagnosticTests {
             Issue.record("expected .fine, got \(String(describing: diag?.bottleneck))")
             return
         }
-        #expect(diag!.summary == "Charging well · up to 96W")
+        #expect(diag!.summary == "Charging Well · Up to 96W")
     }
 
     @Test("No cable e-marker, fine if matched")
@@ -932,7 +932,7 @@ struct ChargingDiagnosticTests {
         }
         #expect(w == 60)
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Charger on standby")
+        #expect(diag!.summary == "Charger on Standby")
     }
 
     // MARK: - #459: FedDetails fallback (M1 Pro/Max/Ultra, no USB-C PowerSource node)
@@ -967,7 +967,7 @@ struct ChargingDiagnosticTests {
             Issue.record("expected .standbyCharger, got \(String(describing: diag?.bottleneck))")
             return
         }
-        #expect(diag!.summary == "Charger on standby")
+        #expect(diag!.summary == "Charger on Standby")
         #expect(diag!.isWarning == false)
     }
 
@@ -1122,7 +1122,7 @@ struct ChargingDiagnosticTests {
         )
         #expect(diag != nil)
         #expect(diag!.isWarning == false)
-        #expect(diag!.summary == "Plugged in, charging on hold")
+        #expect(diag!.summary == "Plugged In, Charging on Hold")
     }
 
     @Test("Charge hold: batteryFullyCharged=true takes precedence over batteryIsCharging=false")
@@ -1137,7 +1137,7 @@ struct ChargingDiagnosticTests {
             batteryIsCharging: false
         )
         #expect(diag != nil)
-        #expect(diag!.summary == "Battery full, not charging")
+        #expect(diag!.summary == "Battery Full, Not Charging")
     }
 
     @Test("Charge hold: batteryIsCharging=nil keeps existing charging-well behaviour")
@@ -1150,7 +1150,7 @@ struct ChargingDiagnosticTests {
             batteryIsCharging: nil
         )
         #expect(diag != nil)
-        #expect(diag!.summary.contains("Charging well"))
+        #expect(diag!.summary.contains("Charging Well"))
     }
 
     @Test("Stale PDO: no diagnostic when the system has no adapter")
@@ -1193,7 +1193,7 @@ struct ChargingDiagnosticTests {
                 port: port, sources: [usbPD(maxW: maxW, winningW: winW)], identities: [],
                 adapter: mains, batteryFullyCharged: false, batteryIsCharging: true,
                 batteryChargeState: .chargeLimitReached)
-            #expect(diag?.summary == "Plugged in, charge limit reached", "\(maxW)/\(winW)")
+            #expect(diag?.summary == "Plugged In, Charge Limit Reached", "\(maxW)/\(winW)")
             #expect(diag?.detail == "Charger and cable are fine. The battery has reached the level macOS is charging it to, so charging has stopped. The Mac still draws power from the charger.")
             #expect(diag?.isWarning == false)
         }
@@ -1206,7 +1206,7 @@ struct ChargingDiagnosticTests {
                 port: port, sources: [usbPD(maxW: maxW, winningW: winW)], identities: [],
                 adapter: mains, batteryFullyCharged: false, batteryIsCharging: true,
                 batteryChargeState: .runningOnBattery)
-            #expect(diag?.summary == "Plugged in, running on battery", "\(maxW)/\(winW)")
+            #expect(diag?.summary == "Plugged In, Running on Battery", "\(maxW)/\(winW)")
             #expect(diag?.detail == "The charger is connected, but the Mac isn't drawing power from it right now, so it's running on its battery.")
         }
     }
@@ -1216,11 +1216,11 @@ struct ChargingDiagnosticTests {
         let charging = ChargingDiagnostic(
             port: port, sources: [usbPD(maxW: 96, winningW: 96)], identities: [cableIdentity(watts: 100)],
             adapter: mains, batteryFullyCharged: false, batteryIsCharging: false, batteryChargeState: .charging)
-        #expect(charging?.summary == "Charging well · up to 96W")
+        #expect(charging?.summary == "Charging Well · Up to 96W")
         let full = ChargingDiagnostic(
             port: port, sources: [usbPD(maxW: 96, winningW: 96)], identities: [cableIdentity(watts: 100)],
             adapter: mains, batteryFullyCharged: false, batteryIsCharging: true, batteryChargeState: .full)
-        #expect(full?.summary == "Battery full, not charging")
+        #expect(full?.summary == "Battery Full, Not Charging")
     }
 
     @Test("notPluggedIn and nil leave today's battery-record path untouched")
@@ -1229,7 +1229,7 @@ struct ChargingDiagnosticTests {
             let diag = ChargingDiagnostic(
                 port: port, sources: [usbPD(maxW: 96, winningW: 96)], identities: [cableIdentity(watts: 100)],
                 adapter: mains, batteryFullyCharged: false, batteryIsCharging: false, batteryChargeState: state)
-            #expect(diag?.summary == "Plugged in, charging on hold")
+            #expect(diag?.summary == "Plugged In, Charging on Hold")
         }
     }
 }

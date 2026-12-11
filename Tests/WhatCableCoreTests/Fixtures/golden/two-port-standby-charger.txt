@@ -1,38 +1,38 @@
 === Port-USB-C@1 (USB-C) ===
-Charging · 100W charger
+Charging · 100W Charger
 Power is flowing. No data connection.
 
-  What the cable's e-marker reports
+  What the Cable's E-Marker Reports
     • Cable speed: USB4 Gen 4 (80 Gbps, Thunderbolt 5 class)
     • Cable rated to 50V / 5 A, delivers up to 240W (USB-PD caps at 48V)
     • Passive (no signal-conditioning electronics)
 
-  What your Mac measured
+  What Your Mac Measured
     • Currently negotiated: 20V @ 5A (100W)
 
-  What WhatCable knows
+  What WhatCable Knows
     • Made by Apple (0x05AC), per our bundled vendor list
 
-  What the charger reports
+  What the Charger Reports
     • Charger advertises up to 100W
 
-Charging: Charging well · up to 100W
+Charging: Charging Well · Up to 100W
   Charger and cable are well-matched. The Mac draws what it needs moment to moment, up to this limit.
 
 === Port-USB-C@2 (USB-C) ===
-Charging · 100W charger
+Charging · 100W Charger
 Power is flowing. No data connection.
 
-  What the cable's e-marker reports
+  What the Cable's E-Marker Reports
     • Cable speed: USB4 Gen 4 (80 Gbps, Thunderbolt 5 class)
     • Cable rated to 50V / 5 A, delivers up to 240W (USB-PD caps at 48V)
     • Passive (no signal-conditioning electronics)
 
-  What WhatCable knows
+  What WhatCable Knows
     • Made by Apple (0x05AC), per our bundled vendor list
 
-  What the charger reports
+  What the Charger Reports
     • Charger advertises up to 100W
 
-Charging: Charger on standby
+Charging: Charger on Standby
   Another charger is powering the Mac right now. macOS draws from one charger at a time, so this charger stays on standby until the other is unplugged.

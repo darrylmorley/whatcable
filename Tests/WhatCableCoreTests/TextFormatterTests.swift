@@ -62,7 +62,7 @@ struct TextFormatterTests {
             ports: [makePort()], sources: [], identities: [], showRaw: false,
             usbDevices: [tunnelledDevice(name: "USB Optical Mouse")]
         )
-        #expect(output.contains("Other USB devices"))
+        #expect(output.contains("Other USB Devices"))
         #expect(output.contains("USB Optical Mouse"))
     }
 
@@ -282,7 +282,7 @@ struct TextFormatterTests {
             showRaw: false, thunderboltSwitches: switches
         )
 
-        #expect(output.contains("Thunderbolt fabric:"), "fabric header missing; got:\n\(output)")
+        #expect(output.contains("Thunderbolt Fabric:"), "fabric header missing; got:\n\(output)")
         // Every device must be named, including the previously-dropped OWC.
         for name in ["CalDigit, Inc. Thunderbolt 4 Pro Dock", "LaCie 1big Dock v2", "Apple Inc. Studio Display", "OWC Express 1M2"] {
             #expect(output.contains(name), "missing \(name) in fabric tree; got:\n\(output)")
@@ -370,7 +370,7 @@ struct TextFormatterTests {
             ports: [port], sources: [], identities: [cable], showRaw: false
         )
         #expect(
-            output.contains("Cable trust signals") == false,
+            output.contains("Cable Trust Signals") == false,
             "Clean cable should not surface a trust-signals section"
         )
     }
@@ -385,8 +385,8 @@ struct TextFormatterTests {
         let output = TextFormatter.render(
             ports: [port], sources: [], identities: [cable], showRaw: false
         )
-        #expect(output.contains("Cable note"))
-        #expect(output.contains("Cable trust signals") == false)
+        #expect(output.contains("Cable Note"))
+        #expect(output.contains("Cable Trust Signals") == false)
         #expect(output.contains(TrustFlag.zeroVendorID(corroborated: true).title))
         #expect(output.contains(TrustFlag.zeroVendorID(corroborated: true).detail))
     }
@@ -563,7 +563,7 @@ struct TextFormatterTests {
         )
 
         #expect(bareFirst == populatedFirst)
-        #expect(bareFirst.contains("Active cable (VDO 2)"))
+        #expect(bareFirst.contains("Active Cable (VDO 2)"))
     }
 
     // MARK: - Active Cable VDO 2 raw view
@@ -589,10 +589,10 @@ struct TextFormatterTests {
         let output = TextFormatter.render(
             ports: [port], sources: [], identities: [active], showRaw: true
         )
-        #expect(output.contains("Active cable (VDO 2)"))
-        #expect(output.contains("Physical connection") && output.contains("Optical"))
-        #expect(output.contains("Active element") && output.contains("Re-timer"))
-        #expect(output.contains("USB4 supported") && output.contains("Yes"))
+        #expect(output.contains("Active Cable (VDO 2)"))
+        #expect(output.contains("Physical Connection") && output.contains("Optical"))
+        #expect(output.contains("Active Element") && output.contains("Re-timer"))
+        #expect(output.contains("USB4 Supported") && output.contains("Yes"))
     }
 
     @Test("Active cable VDO2 section absent without raw flag")
@@ -611,7 +611,7 @@ struct TextFormatterTests {
             ports: [port], sources: [], identities: [active], showRaw: false
         )
         #expect(
-            output.contains("Active cable (VDO 2)") == false,
+            output.contains("Active Cable (VDO 2)") == false,
             "VDO 2 deep view should only render with --raw"
         )
     }
@@ -635,7 +635,7 @@ struct TextFormatterTests {
         let output = TextFormatter.render(
             ports: [port], sources: [], identities: [partner], showRaw: false
         )
-        #expect(output.contains("Cable trust signals") == false)
+        #expect(output.contains("Cable Trust Signals") == false)
     }
 
     // MARK: - Private key redaction
@@ -774,7 +774,7 @@ struct TextFormatterTests {
             isDesktopMac: true,
             usbDevices: [frontPortDevice(name: "PSSD T9")]
         )
-        #expect(output.contains("Built-in USB ports"))
+        #expect(output.contains("Built-in USB Ports"))
         #expect(output.contains("PSSD T9"))
     }
 
@@ -811,7 +811,7 @@ struct TextFormatterTests {
             ]
         )
         // All devices on USB-A nodes: the title itself says USB-A.
-        #expect(output.contains("Built-in USB-A ports"))
+        #expect(output.contains("Built-in USB-A Ports"))
         // One header per physical port, each device under its own port.
         #expect(output.contains("Built-in USB-A port 1"))
         #expect(output.contains("Built-in USB-A port 2"))
@@ -839,8 +839,8 @@ struct TextFormatterTests {
             isDesktopMac: true,
             usbDevices: [namedC]
         )
-        #expect(output.contains("Built-in USB ports"))
-        #expect(!output.contains("Built-in USB-A ports"))
+        #expect(output.contains("Built-in USB Ports"))
+        #expect(!output.contains("Built-in USB-A Ports"))
         #expect(output.contains("Built-in USB-C port 6"))
     }
 
@@ -853,7 +853,7 @@ struct TextFormatterTests {
             isDesktopMac: false,
             usbDevices: [frontPortDevice(name: "PSSD T9")]
         )
-        #expect(!output.contains("Built-in USB ports"))
+        #expect(!output.contains("Built-in USB Ports"))
         #expect(!output.contains("PSSD T9"))
     }
 }

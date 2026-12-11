@@ -23,7 +23,7 @@
       ],
       "className" : "AppleHPMInterfaceType10",
       "connectionActive" : false,
-      "headline" : "Nothing connected",
+      "headline" : "Nothing Connected",
       "name" : "Port-USB-C@1",
       "pdCapable" : false,
       "powerSources" : [
@@ -51,7 +51,7 @@
       "billboardDevicePresent" : false,
       "bulletGroups" : [
         {
-          "header" : "What the cable's e-marker reports",
+          "header" : "What the Cable's E-Marker Reports",
           "lines" : [
             "Cable speed: USB4 Gen 3 (40 Gbps, Thunderbolt 4 class)",
             "Cable rated for 5 A at up to 20V (~100W)",
@@ -61,14 +61,14 @@
           "source" : "emarker"
         },
         {
-          "header" : "What your Mac measured",
+          "header" : "What Your Mac Measured",
           "lines" : [
             "Linked at up to 20 Gb\/s × 2"
           ],
           "source" : "measured"
         },
         {
-          "header" : "What WhatCable knows",
+          "header" : "What WhatCable Knows",
           "lines" : [
             "Made by Apple (0x05AC), per our bundled vendor list"
           ],
@@ -116,7 +116,7 @@
         "cableSignalConflict" : false,
         "detail" : "The Mac can do 80 Gbps, but the cable only carries 40 Gbps. A faster cable would unlock full speed.",
         "isWarning" : true,
-        "summary" : "Cable is limiting data speed"
+        "summary" : "Cable Is Limiting Data Speed"
       },
       "devices" : [
         {
@@ -178,7 +178,7 @@
       "billboardDevicePresent" : false,
       "bulletGroups" : [
         {
-          "header" : "What the cable's e-marker reports",
+          "header" : "What the Cable's E-Marker Reports",
           "lines" : [
 
           ],
@@ -186,7 +186,7 @@
           "state" : "No e-marker response. Cable details aren't available on this connection. Try another device to read it."
         },
         {
-          "header" : "What your Mac measured",
+          "header" : "What Your Mac Measured",
           "lines" : [
             "Thunderbolt \/ USB4 link active"
           ],

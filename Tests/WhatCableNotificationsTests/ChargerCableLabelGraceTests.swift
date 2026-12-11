@@ -227,7 +227,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             "the name arriving must collapse the grace and post right away, not wait out the rest of the window"
         )
         XCTAssertEqual(posted.entries.first?.1, NotificationContent(
-            title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
 
         // Out past the cap: the armed task must have been cancelled, not
@@ -281,7 +281,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             posted.entries.count, 1,
             "the chip answered and produced no name, so there is nothing left to wait for"
         )
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries.first?.1.subtitle, "", "no name resolved, so no subtitle")
 
         await clock.advance(by: graceWindow)
@@ -344,7 +344,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(
             posted.entries.first?.1,
-            NotificationContent(title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"),
+            NotificationContent(title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"),
             "collapsing on the flap would have posted this banner unnamed, 200ms before the name arrived"
         )
         await clock.advance(by: .seconds(10))
@@ -397,7 +397,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             "a name is sufficient on its own: the sequencer must not require the resolved flag alongside it"
         )
         XCTAssertEqual(posted.entries.first?.1, NotificationContent(
-            title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
         await clock.advance(by: .seconds(10))
     }
@@ -431,7 +431,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
 
         await clock.advance(by: .milliseconds(1))
         XCTAssertEqual(posted.entries.count, 1, "the grace is a cap, not a condition: the banner posts regardless")
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries.first?.1.subtitle, "", "no name resolved, so no subtitle")
         await clock.advance(by: .seconds(10))
     }
@@ -467,7 +467,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         sequencer.reconcileChargers()
         await flush(clock)
         XCTAssertEqual(posted.entries.count, 1, "a second reconcile in the same event must post, not wait again")
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
 
         // The first pass's armed task must not wake later and post again.
         await clock.advance(by: graceWindow)
@@ -514,7 +514,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             posted.entries.count, 1,
             "with no saved cables there is nothing to wait for: the banner must post at the settle window"
         )
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         await clock.advance(by: .seconds(10))
     }
 
@@ -557,7 +557,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             posted.entries.count, 1,
             "an already-identified cable will never gain a name, so its charger must not wait for one"
         )
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries.first?.1.subtitle, "")
         await clock.advance(by: .seconds(10))
     }
@@ -598,7 +598,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         await flush(clock)
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(posted.entries.first?.1, NotificationContent(
-            title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
         await clock.advance(by: .seconds(10))
     }
@@ -641,7 +641,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             posted.entries.count, 1,
             "an unavailable feed can never supply a name, so a locked build must not wait for one"
         )
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         await clock.advance(by: .seconds(10))
     }
 
@@ -1088,7 +1088,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
             posted.entries.count, 1,
             "the second pass must still see the port as newly added and post its connect banner"
         )
-        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries.first?.1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(
             sequencer.knownChargerLabels, [magSafeKey: "30W negotiated"],
             "the completed pass, and only the completed pass, absorbs the live set into the baseline"
@@ -1136,7 +1136,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
 
         XCTAssertEqual(posted.entries.count, 1, "the name must collapse the grace even with a UUID resolved")
         XCTAssertEqual(posted.entries.first?.1, NotificationContent(
-            title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
     }
 
@@ -1163,7 +1163,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         await flush(clock)
 
         XCTAssertEqual(posted.entries.count, 1, "the cap must post even when no name ever arrives")
-        XCTAssertEqual(posted.entries.first?.1.title, "Charger connected")
+        XCTAssertEqual(posted.entries.first?.1.title, "Charger Connected")
         XCTAssertEqual(posted.entries.first?.1.body, "30W negotiated")
 
         // And nothing further: a spent budget must not re-arm or double-post.
@@ -1219,7 +1219,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         XCTAssertEqual(
             posted.entries.first?.1,
             NotificationContent(
-                title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+                title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
             ),
             "one physical port must produce one named line through the grace path too"
         )
@@ -1231,7 +1231,7 @@ final class ChargerCableLabelGraceTests: XCTestCase {
     ///
     /// Red-proof: revert the grouping in `chargerLabels(for:)` to
     /// `canonicalJoinKey`. Goes red with 2 posts instead of 0, a
-    /// "Charger disconnected" followed by a "Charger connected" for a charger
+    /// "Charger Disconnected" followed by a "Charger Connected" for a charger
     /// that never moved.
     func testFlickerThroughTheFullDebouncePostsNothing() async {
         let clock = ManualClock()
@@ -1264,6 +1264,6 @@ final class ChargerCableLabelGraceTests: XCTestCase {
         sequencer.reconcileChargers()
         await flush(clock)
         XCTAssertEqual(posted.entries.count, 1)
-        XCTAssertEqual(posted.entries.last?.1.title, "Charger disconnected")
+        XCTAssertEqual(posted.entries.last?.1.title, "Charger Disconnected")
     }
 }

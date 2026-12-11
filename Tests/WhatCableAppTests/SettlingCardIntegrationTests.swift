@@ -539,6 +539,14 @@ struct SettlingCardIntegrationTests {
         #expect(SettlingPortCardHost.snapshotLabel(for: port) == "Port-USB-C@1 (left)")
     }
 
+    /// The placeholder shows the same caption the card reveals with, so the
+    /// wording does not change at the reveal.
+    @Test("Snapshot label prefers the short name the card shows")
+    func snapshotLabelPrefersShortName() {
+        let port = makePort(serviceName: "Port-USB-C@1", portDescription: "Port-USB-C@1 (left)")
+        #expect(SettlingPortCardHost.snapshotLabel(for: port, portName: "USB-C 1") == "USB-C 1")
+    }
+
     @Test("Snapshot label falls back to serviceName when portDescription is nil")
     func snapshotLabelFallsBackToServiceName() {
         let port = makePort(serviceName: "Port-USB-C@2", portDescription: nil)

@@ -1,5 +1,6 @@
 import SwiftUI
 import WhatCableCore
+import WhatCableAppKit
 
 /// Slim port card for a native video output socket (today: the built-in HDMI
 /// 2.1 port on Apple Silicon MacBook Pros, Mac mini Pro, and Mac Studio).
@@ -18,19 +19,19 @@ struct BuiltInDisplayPortCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "display")
-                    .scaledFont(.title2)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 36)
+                WXIconTile(tint: .wxText2) {
+                    Image(systemName: "display")
+                        .scaledFont(.title3)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: port.serviceName)
-                        .scaledFont(.caption)
-                        .foregroundStyle(.secondary)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
                     Text(headline)
-                        .scaledFont(.title3, weight: .bold)
+                        .wxFont(.title)
                     Text(subtitle)
-                        .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
                 }
                 Spacer()
             }
@@ -40,13 +41,12 @@ struct BuiltInDisplayPortCard: View {
             ForEach(Array(port.displays.enumerated()), id: \.offset) { _, displayPort in
                 if let diagnostic = DisplayDiagnostic(dp: displayPort, cable: nil) {
                     DisplayBanner(diagnostic: diagnostic)
-                        .padding(.leading, 48)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .wxCardBackground()
     }
 
     private var headline: String {

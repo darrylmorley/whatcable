@@ -23,22 +23,22 @@ Part of a family: [**WhatBattery**](https://www.whatbattery.app) for battery hea
 
 Per port, in plain English:
 
-- **At-a-glance headline:** Thunderbolt / USB4, USB device, Display connected, Charging only, Slow USB / charge-only cable, Nothing connected
+- **At-a-glance headline:** Thunderbolt / USB4, USB Device, Display Connected, Charging Only, Slow USB Device or Charge-Only Cable, Nothing Connected
 - **Charging diagnostic:** when something's plugged in, a banner identifies the bottleneck:
-  - *"Cable is limiting charging speed"* (cable rated below the charger)
-  - *"Cable may be limiting charging speed"* (an Apple charger is holding back to 3 A because it couldn't confirm the cable is rated for 5 A)
-  - *"Charging at 30W (charger can do up to 96W)"* (Mac is asking for less, e.g. battery near full)
-  - *"Charging well at 96W"* (everything matches)
-  - *"Battery full, not charging"* (plugged in, battery full, so the Mac isn't drawing power)
-  - *"Charger connected"* (the Mac is running on battery and not drawing from the charger, which a charge-limit app can cause)
+  - *"Cable Is Limiting Charging Speed"* (cable rated below the charger)
+  - *"Cable May Be Limiting Charging Speed"* (an Apple charger is holding back to 3 A because it couldn't confirm the cable is rated for 5 A)
+  - *"Charging at 30W (Charger Can Do Up to 96W)"* (Mac is asking for less, e.g. battery near full)
+  - *"Charging Well · Up to 96W"* (everything matches)
+  - *"Battery Full, Not Charging"* (plugged in, battery full, so the Mac isn't drawing power)
+  - *"Charger Connected"* (the Mac is running on battery and not drawing from the charger, which a charge-limit app can cause)
 - **Mid-session fault warnings:** if a cable develops trouble while it's plugged in (a power overcurrent, or the connection dropping and coming back), a banner appears on the port. It reads the port's own fault counters, so it catches faults that only show up once a cable is under load.
-- **Data-speed diagnostic:** a plain-English verdict on what's limiting the link, the Mac port, the cable, or the device. For example *"Cable is limiting data speed"*, *"Device runs at 10 Gbps, this is the fastest it supports, not a cable problem"*, or *"Running slower than expected"* when the link came up degraded. Shown inline, in the CLI, and in JSON.
+- **Data-speed diagnostic:** a plain-English verdict on what's limiting the link, the Mac port, the cable, or the device. For example *"Cable Is Limiting Data Speed"*, *"Device Runs at 10 Gbps"* (the fastest it supports, not a cable problem), or *"Running Slower Than Expected (10 Gbps)"* when the link came up degraded. Shown inline, in the CLI, and in JSON.
 - **Cable e-marker info:** the cable's actual speed (USB 2.0, 5 / 10 / 20 / 40 / 80 Gbps), current rating (3 A / 5 A up to 60W / 100W / 240W), and the chip's vendor
 - **USB-IF certification:** cables that carry a certificate ID (XID) get a "USB-IF certified" line naming the manufacturer. The ID is read off the cable itself and matched against a list of USB-IF certifications bundled with the app, which is where the manufacturer name comes from. Nothing is looked up over the network. A cable advertising an ID that USB-IF doesn't publish gets a neutral "certified but unlisted" line instead. Certification is voluntary and Apple's own cables land there, so it's a fact about the ID, never a verdict on the cable. The raw XID is in the JSON output.
 - **Cable trust signals:** an orange card appears when the e-marker reports values that look unusual against the USB-PD spec, like a zero vendor ID, a reserved bit pattern in the speed / current / cable-latency fields, or a VID that isn't in USB-IF's published list. Wording is hedged on purpose: a flag means "this looks unusual," not "this cable is fake."
 - **Charger PDO list:** every voltage profile the charger advertises (5V / 9V / 12V / 15V / 20V…) with the currently negotiated profile highlighted in real time
 - **Connected device identity:** vendor name and product type, decoded from the PD Discover Identity response
-- **Connected devices:** each device is shown inside the thing it's actually plugged into, so a dock chained off a display reads as a chain instead of a flat pile. Hubs are hidden by default, since they're plumbing and make up about half of a typical list. Any device left sitting behind a hidden hub says "via N hubs" so nothing disappears without explanation, and a **Show N hubs** control brings them back for that port. Devices are grouped by USB controller when a port has more than one, and named by their maker where the name alone wouldn't tell two apart. The CLI still prints everything.
+- **Connected devices:** each device is shown inside the thing it's actually plugged into, so a dock chained off a display reads as a chain instead of a flat pile. Hubs are hidden by default, since they're plumbing and make up about half of a typical list. Any device left sitting behind a hidden hub says "via N hubs" so nothing disappears without explanation, and a **Show N Hubs** control brings them back for that port. Devices are grouped by USB controller when a port has more than one, and named by their maker where the name alone wouldn't tell two apart. The CLI still prints everything.
 - **Thunderbolt fabric:** when a Thunderbolt / USB4 link is active, shows per-lane speed, generation (TB3, TB4, TB5), and the full switch topology for multi-hop connections through docks, plus the active tunnels riding that link so you can see which protocol is going where
 - **Cable identification:** if the cable's e-marker fingerprint matches a known cable in the bundled database, the brand and model are shown alongside the raw specs
 - **Active transports:** USB 2 / USB 3 / Thunderbolt / DisplayPort
@@ -121,12 +121,12 @@ A `whatcable` binary ships alongside the menu bar app, driven by the same diagno
 $ whatcable
 
 USB-C Port 1
-  ✓ Charging well at 96W
+  ✓ Charging Well · Up to 96W
   Cable: 5A, 100W, USB4 40 Gbps
   Charger: 5V / 9V / 15V / 20V PDOs
 
 USB-C Port 2
-  ! Cable is limiting charging speed
+  ! Cable Is Limiting Charging Speed
   Cable: 3A, 60W, USB 2.0
   Device: External SSD, USB 10 Gbps
 ```
@@ -274,7 +274,7 @@ WhatCable can tell you a charger negotiated 60W when your Mac wanted 96W. It can
 
 WhatCable reads USB-C port state directly from IOKit on your Mac. All of that happens locally. Nothing is sent anywhere automatically.
 
-**Cable reports:** If you use the "Report this cable" button on an e-marked cable, WhatCable builds a pre-filled GitHub issue containing the cable's vendor ID, product ID, and capability flags (VDOs). Your browser opens with that data in the issue form. Nothing is submitted until you click the button in GitHub yourself. Once submitted, the issue is public.
+**Cable reports:** If you use the "Report This Cable" button on an e-marked cable, WhatCable builds a pre-filled GitHub issue containing the cable's vendor ID, product ID, and capability flags (VDOs). Your browser opens with that data in the issue form. Nothing is submitted until you click the button in GitHub yourself. Once submitted, the issue is public.
 
 **Update checks:** WhatCable checks the GitHub Releases API for a newer version when it starts, every six hours, and when you open the menu if it hasn't checked in the last 30 minutes. No personal data or hardware info is included in that request.
 
@@ -319,7 +319,7 @@ The single most helpful thing you can do is hit **Contribute Diagnostic Data** i
 
 More device data means better hardware coverage, fewer edge-case bugs, and more accurate diagnostics for everyone. If you have unusual hardware (docks, hubs, TB5 gear, high-wattage chargers), your report is especially valuable.
 
-Cable reports are also very welcome. If you have an e-marked cable, use the "Report this cable" button in the app (or `whatcable --report` from the CLI) to submit its fingerprint. These reports build the bundled cable database so WhatCable can show brand and model info for known cables. Every report you submit helps other users identify their cables at a glance.
+Cable reports are also very welcome. If you have an e-marked cable, use the "Report This Cable" button in the app (or `whatcable --report` from the CLI) to submit its fingerprint. These reports build the bundled cable database so WhatCable can show brand and model info for known cables. Every report you submit helps other users identify their cables at a glance.
 
 ### Research references
 

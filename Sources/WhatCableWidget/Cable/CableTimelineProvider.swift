@@ -282,7 +282,7 @@ struct CableWidgetEntry: TimelineEntry {
                 id: 3,
                 portName: "USB-C Port 3",
                 status: .empty,
-                headline: "Nothing connected",
+                headline: "Nothing Connected",
                 subtitle: "Plug a cable in to see what it can do.",
                 topBullet: nil,
                 iconName: "powerplug",

@@ -50,7 +50,7 @@ struct TestKitSettingsSection: View {
         case .idle:
             if let lastVersion = settings.testKitLastRunVersion {
                 Text(String(localized: "Last run: v\(lastVersion)", bundle: _coreLocalizedBundle))
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(.secondary)
             }
         case .running(let probe, let current, let total):
@@ -58,7 +58,7 @@ struct TestKitSettingsSection: View {
                 ProgressView()
                     .controlSize(.small)
                 Text(verbatim: "\(current)/\(total): \(probe)")
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(.secondary)
             }
         case .done(let passed, let failed, let noOutput, let noOutputProbes):
@@ -71,19 +71,19 @@ struct TestKitSettingsSection: View {
 
             if noOutputProbes.isEmpty {
                 Text(label)
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(failed > 0 ? .orange : .green)
             } else {
                 // Subtle: same caption styling, just an extra hover tooltip
                 // naming which probes produced nothing, no separate line.
                 Text(label)
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(.orange)
                     .help(String(localized: "No output: \(noOutputProbes.joined(separator: ", "))", bundle: _coreLocalizedBundle))
             }
         case .error(let message):
             Text(message)
-                .scaledFont(.caption)
+                .wxFont(.small)
                 .foregroundStyle(.red)
         }
     }
@@ -126,7 +126,7 @@ struct TestKitConsentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Label(String(localized: "Contribute Diagnostic Data", bundle: _coreLocalizedBundle), systemImage: "waveform.path.ecg")
-                .scaledFont(.headline, weight: .bold)
+                .wxFont(.heading)
 
             VStack(alignment: .leading, spacing: 12) {
                 infoRow(
@@ -165,7 +165,7 @@ struct TestKitConsentView: View {
                     .buttonStyle(.borderedProminent)
             }
         }
-        .scaledFont(.body)
+        .wxFont(.body)
         .padding(20)
         .frame(width: 420 * fontScale)
     }
@@ -178,9 +178,9 @@ struct TestKitConsentView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .scaledFont(.body, weight: .semibold)
+                    .wxFont(.heading)
                 Text(detail)
-                    .scaledFont(.caption)
+                    .wxFont(.small)
                     .foregroundStyle(.secondary)
             }
         }

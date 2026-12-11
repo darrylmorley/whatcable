@@ -917,3 +917,7 @@
 "This %lldW charger is only offering up to %lldW. Chargers do that when they can't confirm the cable is rated for 5A. Try a cable rated for 5A, 100W or more." = "Ce chargeur de %1$lld W ne propose que %2$lld W au maximum. Les chargeurs font cela lorsqu'ils ne peuvent pas confirmer que le câble est prévu pour 5 A. Essayez un câble prévu pour 5 A, 100 W ou plus.";
 /* --raw note (issue #627): %@ = the port name macOS publishes, e.g. Port-USB-A@2. The card shows the corrected name. */
 "macOS names this port %@; corrected for this Mac model" = "macOS nomme ce port %@ ; corrigé pour ce modèle de Mac";
+"Tools" = "Outils";
+"All ports" = "Tous les ports";
+"Open %@" = "Ouvrir %@";
+"Details" = "Détails";

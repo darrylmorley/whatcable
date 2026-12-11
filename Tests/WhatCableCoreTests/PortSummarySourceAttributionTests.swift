@@ -218,7 +218,7 @@ struct PortSummarySourceAttributionTests {
         )
         #expect(out.contains("not read on this connection"),
                 "the CLI must print the read state, got: \(out)")
-        #expect(out.contains("What the cable's e-marker reports"),
+        #expect(out.contains("What the Cable's E-Marker Reports"),
                 "the CLI must print the group headers, got: \(out)")
     }
 

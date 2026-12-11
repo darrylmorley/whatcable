@@ -302,7 +302,7 @@ final class UpdateChecker: ObservableObject {
     /// `postNotification` had drifted back to depending on notifyOnChanges.
     var notificationSink: (AvailableUpdate) -> Void = { update in
         let content = UNMutableNotificationContent()
-        content.title = "WhatCable \(update.version) available"
+        content.title = "WhatCable \(update.version) Available"
         // Deliberately unlocalised, matching the rest of this file. Clicking
         // lands on the update banner in the popover, not release notes
         // directly (issue #567): the banner has its own "View release"
@@ -391,7 +391,7 @@ final class UpdateChecker: ObservableObject {
         NSApp.activate()
 
         let alert = NSAlert()
-        alert.messageText = "WhatCable \(update.version) is available"
+        alert.messageText = "WhatCable \(update.version) Is Available"
         alert.informativeText = "You're on \(AppInfo.version). Open the release page to read the notes and download."
         alert.window.level = .floating
         let hasDownload = update.downloadURL != nil

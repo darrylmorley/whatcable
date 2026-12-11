@@ -311,7 +311,7 @@ struct BlockedDataCorpusSweepTests {
                 "\(p.folder) port \(p.number): withheld \(p.unauthorized) while active \(p.active), but the card said: \(summary.subtitle)"
             )
             #expect(
-                summary.headline.contains("data blocked"),
+                summary.headline.contains("Data Blocked"),
                 "\(p.folder) port \(p.number): withheld \(p.unauthorized), expected a blocked headline, got: \(summary.headline)"
             )
         }
@@ -326,7 +326,7 @@ struct BlockedDataCorpusSweepTests {
                 let summary = Self.makeSummary(p)
                 checked += 1
                 #expect(
-                    !summary.headline.contains("data blocked"),
+                    !summary.headline.contains("Data Blocked"),
                     "\(folder) port \(p.number): nothing withheld (active \(p.active)) but the card said: \(summary.headline)"
                 )
             }
@@ -344,7 +344,7 @@ struct BlockedDataCorpusSweepTests {
         for p in cases {
             let summary = Self.makeSummary(p)
             #expect(
-                !summary.headline.contains("data blocked"),
+                !summary.headline.contains("Data Blocked"),
                 "\(p.folder) port \(p.number): withheld \(p.unauthorized) but active \(p.active) still carries a link, got: \(summary.headline)"
             )
         }

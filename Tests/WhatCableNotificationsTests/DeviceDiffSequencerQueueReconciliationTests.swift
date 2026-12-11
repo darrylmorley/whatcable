@@ -505,7 +505,7 @@ final class DeviceDiffSequencerQueueReconciliationTests: XCTestCase {
         await flush(clock)
 
         XCTAssertEqual(posted.entries.count, 1)
-        XCTAssertEqual(posted.entries[0].1.title, "USB devices connected")
+        XCTAssertEqual(posted.entries[0].1.title, "USB Devices Connected")
         for root in roots {
             XCTAssertTrue(posted.entries[0].1.body.contains(root.productName!), "\(root.productName!) must survive the burst, uncapped")
         }
@@ -635,7 +635,7 @@ final class DeviceDiffSequencerQueueReconciliationTests: XCTestCase {
 
         XCTAssertEqual(posted.entries.count, 3)
         XCTAssertEqual(posted.entries[1].1.title, "Connected: Keyboard")
-        XCTAssertEqual(posted.entries[2].1.title, "USB devices connected", "coalesced: merged multi-root title, no cable label anywhere")
+        XCTAssertEqual(posted.entries[2].1.title, "USB Devices Connected", "coalesced: merged multi-root title, no cable label anywhere")
         XCTAssertFalse(posted.entries[2].1.title.contains("Cable A"), "the tail's own captured label must not survive the merge")
         XCTAssertEqual(posted.entries[2].1.subtitle, "", "coalesced merge drops the label entirely: the subtitle must be empty, not just absent from the title")
     }

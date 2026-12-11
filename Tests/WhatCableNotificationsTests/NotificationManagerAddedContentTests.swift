@@ -74,7 +74,7 @@ final class NotificationManagerAddedContentTests: XCTestCase {
         // root and member in group order, root before its own members: same
         // shape as the removal-path merge (issue #556).
         XCTAssertEqual(contents.count, 1)
-        XCTAssertEqual(contents.first?.title, "USB devices connected")
+        XCTAssertEqual(contents.first?.title, "USB Devices Connected")
         XCTAssertEqual(
             contents.first?.body,
             "USB3 Hub\nCard Reader\nUSB2 Hub\nPD Device\nCharger Port"

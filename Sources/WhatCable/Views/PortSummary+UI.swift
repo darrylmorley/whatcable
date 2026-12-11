@@ -1,5 +1,6 @@
 import SwiftUI
 import WhatCableCore
+import WhatCableAppKit
 
 extension PortSummary {
     var icon: String {
@@ -16,13 +17,25 @@ extension PortSummary {
 
     var iconColor: Color {
         switch status {
-        case .empty: return .secondary
+        case .empty: return .wxText2
         case .charging: return .yellow
-        case .batteryFull: return .green
-        case .dataDevice: return .blue
-        case .thunderboltCable: return .purple
+        case .batteryFull: return .wxGreen
+        case .dataDevice: return .wxBlue
+        case .thunderboltCable: return .wxPurple
         case .displayCable: return .teal
-        case .unknown: return .orange
+        case .unknown: return .wxOrange
+        }
+    }
+
+    /// Palette tint behind the port icon tile. Nil (charging yellow, display
+    /// teal, empty) falls back to the icon colour at 16%.
+    var iconFill: Color? {
+        switch status {
+        case .batteryFull: return .wxGreenTint
+        case .dataDevice: return .wxBlueTint
+        case .thunderboltCable: return .wxPurpleTint
+        case .unknown: return .wxOrangeTint
+        case .empty, .charging, .displayCable: return nil
         }
     }
 }

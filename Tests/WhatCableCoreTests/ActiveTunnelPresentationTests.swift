@@ -116,9 +116,9 @@ struct ActiveTunnelPresentationTests {
         let tunnels = ThunderboltTopology.tunnels(from: root, in: [root, dock])
         let lines = ActiveTunnelPresentation.lines(tunnels: tunnels, switches: [root, dock], bundle: _coreLocalizedBundle)
         try #require(lines.count == 3)
-        #expect(lines[0] == "Video \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} adapter 5")
-        #expect(lines[1] == "USB data \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} adapter 6")
-        #expect(lines[2] == "PCIe data \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} adapter 7")
+        #expect(lines[0] == "Video \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} Adapter 5")
+        #expect(lines[1] == "USB Data \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} Adapter 6")
+        #expect(lines[2] == "PCIe Data \u{2192} Ugreen Group Limited TBT5 Docking Station \u{00B7} Adapter 7")
     }
 
     @Test("Host-internal tunnel (terminal = host root, depth 0) is filtered out")
@@ -207,8 +207,8 @@ struct ActiveTunnelPresentationTests {
         let lines = ActiveTunnelPresentation.lines(tunnels: tunnels, switches: [root, dock], bundle: _coreLocalizedBundle)
         try #require(lines.count == 3)
         #expect(lines[0].hasPrefix("Video"))
-        #expect(lines[1].hasPrefix("USB data"))
-        #expect(lines[2].hasPrefix("PCIe data"))
+        #expect(lines[1].hasPrefix("USB Data"))
+        #expect(lines[2].hasPrefix("PCIe Data"))
     }
 
     @Test("Empty tunnels input: lines returns []")

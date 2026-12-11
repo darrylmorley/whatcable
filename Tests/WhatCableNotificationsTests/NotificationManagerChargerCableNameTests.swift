@@ -83,7 +83,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
 
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(posted.entries[0].1, NotificationContent(
-            title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
     }
 
@@ -113,7 +113,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
 
         XCTAssertEqual(posted.entries.count, 2)
         XCTAssertEqual(posted.entries[1].1, NotificationContent(
-            title: "Charger disconnected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Disconnected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
     }
 
@@ -141,7 +141,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         // wait for, so the banner posts on this pass.
         XCTAssertEqual(posted.entries.count, 1)
         XCTAssertEqual(posted.entries[0].1, NotificationContent(
-            title: "Charger connected",
+            title: "Charger Connected",
             body: "30W negotiated (Kitchen MagSafe)\n65W negotiated"
         ))
     }
@@ -164,7 +164,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         await clock.settle()
 
         XCTAssertEqual(posted.entries.count, 1)
-        XCTAssertEqual(posted.entries[0].1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries[0].1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries[0].1.subtitle, "")
     }
 
@@ -193,9 +193,9 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         await clock.settle()
 
         XCTAssertEqual(posted.entries.count, 2)
-        XCTAssertEqual(posted.entries[0].1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries[0].1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries[1].1, NotificationContent(
-            title: "Charger disconnected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
+            title: "Charger Disconnected", subtitle: "Kitchen MagSafe", body: "30W negotiated"
         ))
     }
 
@@ -230,7 +230,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         await clock.settle()
 
         XCTAssertEqual(posted.entries.count, 3)
-        XCTAssertEqual(posted.entries[2].1, NotificationContent(title: "Charger connected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries[2].1, NotificationContent(title: "Charger Connected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries[2].1.subtitle, "")
 
         // The real risk isn't the connect banner above (added lines always
@@ -245,7 +245,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         await clock.settle()
 
         XCTAssertEqual(posted.entries.count, 4)
-        XCTAssertEqual(posted.entries[3].1, NotificationContent(title: "Charger disconnected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries[3].1, NotificationContent(title: "Charger Disconnected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries[3].1.subtitle, "")
     }
 
@@ -280,7 +280,7 @@ final class NotificationManagerChargerCableNameTests: XCTestCase {
         await clock.settle()
 
         XCTAssertEqual(posted.entries.count, 2)
-        XCTAssertEqual(posted.entries[1].1, NotificationContent(title: "Charger disconnected", body: "30W negotiated"))
+        XCTAssertEqual(posted.entries[1].1, NotificationContent(title: "Charger Disconnected", body: "30W negotiated"))
         XCTAssertEqual(posted.entries[1].1.subtitle, "")
     }
 }

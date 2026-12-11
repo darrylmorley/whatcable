@@ -29,7 +29,7 @@ struct WelcomeView: View {
                 .frame(width: 64, height: 64)
 
             Text(String(localized: "Welcome to WhatCable", bundle: _coreLocalizedBundle))
-                .scaledFont(.title, weight: .bold)
+                .wxFont(.largeTitle)
 
             Text(String(localized: "See what your USB-C cables, chargers, and devices can actually do.", bundle: _coreLocalizedBundle))
                 .foregroundStyle(.secondary)
@@ -42,7 +42,7 @@ struct WelcomeView: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 Text(String(localized: "How would you like to use WhatCable?", bundle: _coreLocalizedBundle))
-                    .scaledFont(.headline)
+                    .wxFont(.heading)
                     // Same reason as the subtitle above. Without it this
                     // headline is held to one line and truncated with an
                     // ellipsis whenever the translation is wider than the
@@ -70,7 +70,7 @@ struct WelcomeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(String(localized: "You can change this any time in Settings.", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption)
+                .wxFont(.small)
                 .foregroundStyle(.secondary)
 
             Button(String(localized: "Get Started", bundle: _coreLocalizedBundle)) {
@@ -117,11 +117,10 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Image(systemName: icon)
-                        Text(title).fontWeight(.medium)
+                        Text(title).wxFont(.body, weight: .medium)
                         if let badge {
                             Text(badge)
-                                .scaledFont(.caption2)
-                                .fontWeight(.medium)
+                                .wxFont(.small, weight: .semibold)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Color.accentColor.opacity(0.15))
@@ -130,7 +129,7 @@ struct WelcomeView: View {
                         }
                     }
                     Text(description)
-                        .scaledFont(.caption)
+                        .wxFont(.detail)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

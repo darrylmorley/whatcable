@@ -222,7 +222,7 @@ struct ChargerCableHintTests {
         // "Charger 96 W" beside "This 96W charger".
         #expect(diag?.chargerW == 96)
         #expect(diag?.cableW == nil)
-        #expect(diag?.summary == "Cable may be limiting charging speed")
+        #expect(diag?.summary == "Cable May Be Limiting Charging Speed")
         #expect(diag?.detail == "This 96W charger is only offering up to 60W. Chargers do that when they can't confirm the cable is rated for 5A. Try a cable rated for 5A, 100W or more.")
     }
 
@@ -334,7 +334,7 @@ struct ChargerCableHintTests {
             identities: [], showRaw: false,
             adapter: adapter(name: nil),
             accessoryIdentities: [uvdm("96W USB-C Power Adapter")])
-        #expect(out.contains("Cable may be limiting charging speed"))
+        #expect(out.contains("Cable May Be Limiting Charging Speed"))
     }
 
     // MARK: - Tightened gates (review round 2)

@@ -55,6 +55,18 @@ public struct DataLinkDiagnostic {
     public let summary: String
     public let detail: String
 
+    /// One of the three parts a data link runs through.
+    public enum Party: String, Hashable, Sendable {
+        case host, cable, device
+    }
+
+    /// For `.cableLimit` and `.hostLimit`: the other parts that resolved
+    /// measurably faster than the limiting one, the ones the detail names
+    /// ("The cable and device can do X…" is `[.cable, .device]`). The
+    /// verdict's `capableGbps` is the slowest of these. Empty for every
+    /// other verdict. Read-only: exposes what the verdict already computed.
+    public private(set) var fasterParties: Set<Party> = []
+
     /// True for the cases worth flagging in the inline one-line verdict.
     /// `deviceLimit` and `unknownCable` are informational, not faults, so
     /// they do not warn (a USB 2.0 keyboard or an e-marker-less cable is
@@ -655,6 +667,12 @@ extension DataLinkDiagnostic {
         // than it), so for "cable" this is host and/or device, and for
         // "host" it's cable and/or device.
         let fasterParties = Set(fasterOthers.map(\.party))
+        // Exposed for the culprits whose detail names the faster parties.
+        if culprit == "cable" || culprit == "host" {
+            let parties = Set(fasterParties.compactMap(Party.init(rawValue:)))
+            assert(parties.count == fasterParties.count, "a party name in `caps` has no Party case")
+            self.fasterParties = parties
+        }
 
         switch culprit {
         case "cable":
@@ -1021,7 +1039,7 @@ extension DataLinkDiagnostic {
     }
 
     /// Human-readable speed: sub-1-Gbps as Mbps, whole numbers without ".0".
-    static func label(_ gbps: Double) -> String {
+    public static func label(_ gbps: Double) -> String {
         if gbps < 1 {
             return "\(Int((gbps * 1000).rounded())) Mbps"
         }

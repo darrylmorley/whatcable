@@ -134,7 +134,7 @@ final class ChargerBannerWattageTests: XCTestCase {
             adapter: adapter(watts: 15)
         )
 
-        XCTAssertEqual(content?.title, "Charger connected")
+        XCTAssertEqual(content?.title, "Charger Connected")
         XCTAssertEqual(content?.body, "System reports charger at 15W")
     }
 
@@ -142,7 +142,7 @@ final class ChargerBannerWattageTests: XCTestCase {
     func testWinningContractStillLabelsAsNegotiated() async {
         let content = await connectBanner(sources: [negotiatedSource()])
 
-        XCTAssertEqual(content?.title, "Charger connected")
+        XCTAssertEqual(content?.title, "Charger Connected")
         XCTAssertEqual(content?.body, "30W negotiated")
     }
 
@@ -176,7 +176,7 @@ final class ChargerBannerWattageTests: XCTestCase {
 
         let content = await connectBanner(sources: [bare])
 
-        XCTAssertEqual(content?.title, "Charger connected")
+        XCTAssertEqual(content?.title, "Charger Connected")
         XCTAssertEqual(content?.body, "Wattage not reported")
     }
 
@@ -220,7 +220,7 @@ final class ChargerBannerWattageTests: XCTestCase {
 
         let content = await connectBanner(sources: [midNegotiation])
 
-        XCTAssertEqual(content?.title, "Charger connected")
+        XCTAssertEqual(content?.title, "Charger Connected")
         XCTAssertEqual(content?.body, "Wattage not reported")
     }
 
@@ -261,7 +261,7 @@ final class ChargerBannerWattageTests: XCTestCase {
         )
 
         XCTAssertEqual(contents, [
-            NotificationContent(title: "Charger connected", body: "30W negotiated")
+            NotificationContent(title: "Charger Connected", body: "30W negotiated")
         ])
     }
 }

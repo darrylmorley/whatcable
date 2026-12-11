@@ -808,7 +808,7 @@ struct JSONFormatterTests {
         let port = (obj["ports"] as? [[String: Any]])?.first ?? [:]
         #expect(port["connectionActive"] as? Bool == false)
         #expect(port["status"] as? String == "empty")
-        #expect(port["headline"] as? String == "Nothing connected")
+        #expect(port["headline"] as? String == "Nothing Connected")
     }
 
     // MARK: - Thunderbolt fabric

@@ -558,7 +558,7 @@ func mostInteresting(_ ports: [WidgetSnapshot.PortEntry]) -> WidgetSnapshot.Port
         id: 0,
         portName: "USB-C",
         status: .empty,
-        headline: "Nothing connected",
+        headline: "Nothing Connected",
         subtitle: "Plug a cable in to see what it can do.",
         topBullet: nil,
         iconName: "powerplug",

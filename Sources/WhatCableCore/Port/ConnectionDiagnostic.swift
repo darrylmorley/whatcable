@@ -164,7 +164,7 @@ public struct ConnectionDiagnostic: Equatable {
         if delta.overcurrents >= 1 {
             self.fault = .overcurrent(count: delta.overcurrents)
             self.severity = .warning
-            self.summary = "Cable triggered overcurrent protection"
+            self.summary = "Cable Triggered Overcurrent Protection"
             self.detail = "The port cut power to protect itself during this connection. Disconnect the cable and inspect both the cable and the port for damage or debris before reusing them."
         } else if delta.plugEvents >= Self.eventThreshold && !isMagSafe {
             self.fault = .repeatedConnectionEvents(count: delta.plugEvents)
@@ -180,7 +180,7 @@ public struct ConnectionDiagnostic: Equatable {
             // would translate the raw count into a number of interruptions we
             // cannot stand behind: the same mistake, one layer down. The detail
             // gives the number and says plainly what it counts.
-            self.summary = "Repeated connection events"
+            self.summary = "Repeated Connection Events"
             self.detail = "The port logged \(delta.plugEvents) connection events \(window). Anything being unplugged or moved counts, and so does a damaged plug, debris in the port, or a marginal cable. If it keeps happening, try reseating the cable, or a different port or cable."
         } else {
             // Clean session, a handful of events below the bar (one ordinary

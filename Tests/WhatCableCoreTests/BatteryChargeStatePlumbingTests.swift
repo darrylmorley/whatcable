@@ -47,7 +47,7 @@ struct BatteryChargeStatePlumbingTests {
             ports: s.ports, sources: s.powerSources, identities: s.identities, showRaw: false,
             adapter: s.adapter, batteryFullyCharged: s.batteryFullyCharged,
             batteryIsCharging: s.batteryIsCharging, batteryChargeState: s.batteryChargeState)
-        #expect(out.contains("Plugged in, running on battery"), "\(out)")
+        #expect(out.contains("Plugged In, Running on Battery"), "\(out)")
     }
 
     @Test("CLI JSON shows the SMC state")
@@ -58,14 +58,14 @@ struct BatteryChargeStatePlumbingTests {
             ports: s.ports, sources: s.powerSources, identities: s.identities, showRaw: false,
             adapter: s.adapter, batteryFullyCharged: s.batteryFullyCharged,
             batteryIsCharging: s.batteryIsCharging, batteryChargeState: s.batteryChargeState)
-        #expect(out.contains("Plugged in, running on battery"), "\(out)")
+        #expect(out.contains("Plugged In, Running on Battery"), "\(out)")
     }
 
     @Test("Widget headline and power state use the SMC state")
     func widget() {
         let w = WidgetSnapshot(from: snapshot())
         let headline = w.ports.first?.headline ?? ""
-        #expect(headline.hasPrefix("Plugged in"), "\(headline)")
+        #expect(headline.hasPrefix("Plugged In"), "\(headline)")
         #expect(w.powerState?.isCharging == false)
         #expect(w.batteryChargeState == .runningOnBattery)
     }

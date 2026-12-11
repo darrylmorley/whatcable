@@ -4,8 +4,8 @@ import WhatCableNotifications
 
 /// Issue #570 part 1: when the settle window's batch involves a Thunderbolt
 /// device (a downstream TB fabric switch appeared or disappeared alongside
-/// the USB diff), the MERGED titles read "Thunderbolt devices connected" /
-/// "Thunderbolt devices disconnected" instead of "USB devices ...". Two
+/// the USB diff), the MERGED titles read "Thunderbolt Devices Connected" /
+/// "Thunderbolt Devices Disconnected" instead of "USB devices ...". Two
 /// halves are covered here: the pure `thunderboltInvolved` derivation
 /// (this file's first section) and the content-decision wiring that swaps
 /// the title (second section). `DeviceDiffSequencerTests` covers the third
@@ -64,12 +64,12 @@ final class NotificationManagerThunderboltInvolvedTests: XCTestCase {
 
     /// Three added groups (mirrors the existing merge test's dock fixture),
     /// `thunderboltInvolved: true`, must read "Thunderbolt devices
-    /// connected" in place of "USB devices connected". Body composition is
+    /// connected" in place of "USB Devices Connected". Body composition is
     /// untouched.
     ///
     /// Red-proof: delete the `thunderboltInvolved ? ... : ...` ternary in
     /// `addedNotificationContents` and always use the USB string; this goes
-    /// red (expects "Thunderbolt devices connected", gets "USB devices
+    /// red (expects "Thunderbolt Devices Connected", gets "USB devices
     /// connected").
     func testMergedAddedTitleFlipsToThunderboltWhenInvolved() {
         let current = [
@@ -83,11 +83,11 @@ final class NotificationManagerThunderboltInvolvedTests: XCTestCase {
         let contents = NotificationDecision.addedNotificationContents(groups: added, thunderboltInvolved: true) { _ in nil }
 
         XCTAssertEqual(contents.count, 1)
-        XCTAssertEqual(contents.first?.title, "Thunderbolt devices connected")
+        XCTAssertEqual(contents.first?.title, "Thunderbolt Devices Connected")
     }
 
-    /// Same fixture, removed side: "Thunderbolt devices disconnected" in
-    /// place of "USB devices disconnected".
+    /// Same fixture, removed side: "Thunderbolt Devices Disconnected" in
+    /// place of "USB Devices Disconnected".
     ///
     /// Red-proof: same ternary deletion in `removedNotificationContents`
     /// goes red (expects the Thunderbolt string, gets the USB one).
@@ -103,7 +103,7 @@ final class NotificationManagerThunderboltInvolvedTests: XCTestCase {
         let contents = NotificationDecision.removedNotificationContents(groups: removed, thunderboltInvolved: true)
 
         XCTAssertEqual(contents.count, 1)
-        XCTAssertEqual(contents.first?.title, "Thunderbolt devices disconnected")
+        XCTAssertEqual(contents.first?.title, "Thunderbolt Devices Disconnected")
     }
 
     /// `thunderboltInvolved: false` (the default) must produce a
@@ -114,7 +114,7 @@ final class NotificationManagerThunderboltInvolvedTests: XCTestCase {
     ///
     /// Red-proof: hardcode the Thunderbolt string unconditionally in
     /// `addedNotificationContents`; this goes red (expects "USB devices
-    /// connected", gets "Thunderbolt devices connected").
+    /// connected", gets "Thunderbolt Devices Connected").
     func testFlagFalseKeepsTodaysMergedTitleByteIdentical() {
         let current = [
             snapshot(id: 1, locationID: 0x01100000, name: "USB3 Hub"),
@@ -125,7 +125,7 @@ final class NotificationManagerThunderboltInvolvedTests: XCTestCase {
 
         let contents = NotificationDecision.addedNotificationContents(groups: added) { _ in nil }
 
-        XCTAssertEqual(contents.first?.title, "USB devices connected")
+        XCTAssertEqual(contents.first?.title, "USB Devices Connected")
     }
 
     /// A single-group add (no merge) must keep "Connected: <name>" even with

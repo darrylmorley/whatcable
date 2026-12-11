@@ -114,7 +114,7 @@ struct PortSummaryTests {
     func nothingConnectedHeadline() {
         let summary = PortSummary(port: makePort(connected: false))
         #expect(summary.status == .empty)
-        #expect(summary.headline == "Nothing connected")
+        #expect(summary.headline == "Nothing Connected")
         #expect(summary.bullets.isEmpty)
     }
 
@@ -125,7 +125,7 @@ struct PortSummaryTests {
         let port = makePort(connected: true, active: [], supported: ["USB2"])
         let summary = PortSummary(port: port, sources: [usbPD(maxW: 96, winningW: 60)])
         #expect(summary.status == .charging)
-        #expect(summary.headline == "Charging · 96W charger")
+        #expect(summary.headline == "Charging · 96W Charger")
     }
 
     @Test("Charging only without PDO options omits wattage")
@@ -134,7 +134,7 @@ struct PortSummaryTests {
         let port = makePort(connected: true, active: [], supported: ["USB2"])
         let summary = PortSummary(port: port)
         #expect(summary.status == .charging)
-        #expect(summary.headline == "Charging only")
+        #expect(summary.headline == "Charging Only")
     }
 
     @Test("MagSafe Brick ID source counts as charging power")
@@ -142,7 +142,7 @@ struct PortSummaryTests {
         let port = makePort(connected: true, active: [], supported: [])
         let summary = PortSummary(port: port, sources: [brickID(maxW: 140, winningW: 140)])
         #expect(summary.status == .charging)
-        #expect(summary.headline == "Charging · 140W charger")
+        #expect(summary.headline == "Charging · 140W Charger")
     }
 
     // MARK: - Battery full (issue #154)
@@ -156,7 +156,7 @@ struct PortSummaryTests {
             batteryFullyCharged: true
         )
         #expect(summary.status == .batteryFull)
-        #expect(summary.headline == "Plugged in · battery full")
+        #expect(summary.headline == "Plugged In · Battery Full")
         // Subtitle is now empty: the battery-full explanation lives in the
         // charging banner instead, so the two don't repeat each other.
         #expect(summary.subtitle.isEmpty)
@@ -168,7 +168,7 @@ struct PortSummaryTests {
         let port = makePort(connected: true, active: [], supported: ["USB2"])
         let summary = PortSummary(port: port, batteryFullyCharged: true)
         #expect(summary.status == .batteryFull)
-        #expect(summary.headline == "Plugged in · battery full")
+        #expect(summary.headline == "Plugged In · Battery Full")
     }
 
     @Test("Battery not full still shows charging wattage")
@@ -181,11 +181,11 @@ struct PortSummaryTests {
             batteryFullyCharged: false
         )
         #expect(chargingFalse.status == .charging)
-        #expect(chargingFalse.headline == "Charging · 96W charger")
+        #expect(chargingFalse.headline == "Charging · 96W Charger")
 
         let chargingNil = PortSummary(port: port, sources: [usbPD(maxW: 96, winningW: 60)])
         #expect(chargingNil.status == .charging)
-        #expect(chargingNil.headline == "Charging · 96W charger")
+        #expect(chargingNil.headline == "Charging · 96W Charger")
     }
 
     @Test("Battery full does not relabel a data connection")
@@ -197,7 +197,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["USB3"], supported: ["USB2", "USB3"], superSpeed: true)
         let summary = PortSummary(port: port, usb3Transports: [corroboratingUSB3Transport()], batteryFullyCharged: true)
         #expect(summary.status == .dataDevice)
-        #expect(summary.headline.hasPrefix("USB device"), "got: \(summary.headline)")
+        #expect(summary.headline.hasPrefix("USB Device"), "got: \(summary.headline)")
     }
 
     // MARK: - USB
@@ -208,7 +208,7 @@ struct PortSummaryTests {
         let summary = PortSummary(port: port)
         #expect(summary.status == .dataDevice)
         #expect(
-            summary.headline.hasPrefix("Slow USB device or charge-only cable"),
+            summary.headline.hasPrefix("Slow USB Device or Charge-Only Cable"),
             "got: \(summary.headline)"
         )
     }
@@ -220,7 +220,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["USB3"], supported: ["USB2", "USB3"], superSpeed: true)
         let summary = PortSummary(port: port, usb3Transports: [corroboratingUSB3Transport()])
         #expect(summary.status == .dataDevice)
-        #expect(summary.headline.hasPrefix("USB device"), "got: \(summary.headline)")
+        #expect(summary.headline.hasPrefix("USB Device"), "got: \(summary.headline)")
     }
 
     // MARK: - Thunderbolt and Display
@@ -230,7 +230,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["CIO", "USB3"], supported: ["CIO", "USB3"])
         let summary = PortSummary(port: port, sources: [usbPD(maxW: 96, winningW: 60)])
         #expect(summary.status == .thunderboltCable)
-        #expect(summary.headline == "Thunderbolt / USB4 · 96W charger")
+        #expect(summary.headline == "Thunderbolt / USB4 · 96W Charger")
     }
 
     @Test("USB-C with video")
@@ -240,7 +240,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["USB3", "DisplayPort"], superSpeed: true)
         let summary = PortSummary(port: port, usb3Transports: [corroboratingUSB3Transport()])
         #expect(summary.status == .displayCable)
-        #expect(summary.headline == "USB-C with video")
+        #expect(summary.headline == "USB-C With Video")
     }
 
     @Test("Display only")
@@ -248,7 +248,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["DisplayPort"])
         let summary = PortSummary(port: port)
         #expect(summary.status == .displayCable)
-        #expect(summary.headline == "Display connected")
+        #expect(summary.headline == "Display Connected")
     }
 
     // MARK: - Bullets
@@ -743,7 +743,7 @@ struct PortSummaryTests {
             identities: [cableIdentity(currentBits: 1)],
             devices: [corroboratingDevice()]
         )
-        #expect(summary.headline == "USB device · 96W charger · 60W cable")
+        #expect(summary.headline == "USB Device · 96W Charger · 60W Cable")
     }
 
     @Test("Cable limit suffix absent when cable matches charger")
@@ -755,7 +755,7 @@ struct PortSummaryTests {
             sources: [usbPD(maxW: 96, winningW: 60)],
             identities: [cableIdentity(currentBits: 2)]
         )
-        #expect(summary.headline == "Thunderbolt / USB4 · 96W charger")
+        #expect(summary.headline == "Thunderbolt / USB4 · 96W Charger")
     }
 
     @Test("Cable limit suffix absent when no charger")
@@ -768,7 +768,7 @@ struct PortSummaryTests {
             port: port, identities: [cableIdentity(currentBits: 1)],
             devices: [corroboratingDevice()]
         )
-        #expect(summary.headline == "USB device")
+        #expect(summary.headline == "USB Device")
     }
 
     @Test("Cable limit suffix absent when no cable")
@@ -781,7 +781,7 @@ struct PortSummaryTests {
             port: port, sources: [usbPD(maxW: 96, winningW: 60)],
             devices: [corroboratingDevice()]
         )
-        #expect(summary.headline == "USB device · 96W charger")
+        #expect(summary.headline == "USB Device · 96W Charger")
     }
 
     @Test("Cable limit suffix on charging only headline")
@@ -793,7 +793,7 @@ struct PortSummaryTests {
             sources: [usbPD(maxW: 96, winningW: 60)],
             identities: [cableIdentity(currentBits: 1)]
         )
-        #expect(summary.headline == "Charging · 96W charger · 60W cable")
+        #expect(summary.headline == "Charging · 96W Charger · 60W Cable")
     }
 
     // MARK: - Bullet ordering / grouping
@@ -1092,7 +1092,7 @@ struct PortSummaryTests {
             batteryFullyCharged: true
         )
         #expect(summary.status == .batteryFull)
-        #expect(summary.headline == "Plugged in · battery full")
+        #expect(summary.headline == "Plugged In · Battery Full")
         #expect(
             !summary.subtitle.contains("higher-wattage"),
             "Should not nag for a higher-wattage charger when one is known, got: \(summary.subtitle)"
@@ -1121,7 +1121,7 @@ struct PortSummaryTests {
             batteryFullyCharged: false
         )
         #expect(summary.status == .charging)
-        #expect(summary.headline == "Charging · 100W charger")
+        #expect(summary.headline == "Charging · 100W Charger")
     }
 
     @Test("Empty active + USB2 + resolved wattage shows charger, not 'Charging only' (issue #278)")
@@ -1137,7 +1137,7 @@ struct PortSummaryTests {
             batteryFullyCharged: false
         )
         #expect(charging.status == .charging)
-        #expect(charging.headline == "Charging · 60W charger")
+        #expect(charging.headline == "Charging · 60W Charger")
         #expect(charging.bullets.contains("System reports charger at 60W"))
 
         let full = PortSummary(
@@ -1146,7 +1146,7 @@ struct PortSummaryTests {
             batteryFullyCharged: true
         )
         #expect(full.status == .batteryFull)
-        #expect(full.headline == "Plugged in · battery full")
+        #expect(full.headline == "Plugged In · Battery Full")
         #expect(full.bullets.contains("System reports charger at 60W"))
     }
 
@@ -1157,7 +1157,7 @@ struct PortSummaryTests {
         let port = makePort(connected: true, active: [], supported: ["USB2"])
         let summary = PortSummary(port: port)
         #expect(summary.status == .charging)
-        #expect(summary.headline == "Charging only")
+        #expect(summary.headline == "Charging Only")
     }
 
     @Test("CC active with no resolved wattage stays unknown (issue #278 guard)")
@@ -1248,7 +1248,7 @@ struct PortSummaryTests {
         // generic charger that doesn't answer Discover Identity still counts.
         let port = makePort(connected: true, active: ["CC"], supported: ["CC"])
         let summary = PortSummary(port: port, federatedIdentities: [fed(portIndex: 1, vid: 0)])
-        #expect(summary.headline == "Plugged in")
+        #expect(summary.headline == "Plugged In")
         #expect(summary.subtitle == "")
         #expect(!summary.subtitle.contains("higher-wattage"))
     }
@@ -1339,7 +1339,7 @@ struct PortSummaryTests {
             port: port, devices: [device],
             usb3Transports: [exactUnrestricted, weakerRestricted]
         )
-        #expect(summary.headline == "USB device", "got: \(summary.headline)")
+        #expect(summary.headline == "USB Device", "got: \(summary.headline)")
         #expect(summary.subtitle == "SuperSpeed data link is active.", "got: \(summary.subtitle)")
         #expect(summary.headline.contains("blocked") == false, "must not contradict the fine speed label, got: \(summary.headline)")
     }
@@ -1941,7 +1941,7 @@ struct PortSummaryTests {
         )
         #expect(summary.status != .charging,
                 "must not report charging on battery, got \(summary.status)")
-        #expect(!summary.headline.contains("Plugged in"),
+        #expect(!summary.headline.contains("Plugged In"),
                 "must not claim plugged in on battery, got: \(summary.headline)")
         // Pin the whole message, not just what it must NOT say. Suppressing
         // the wrong claim is only half the job: the catch-all this now falls
@@ -1970,7 +1970,7 @@ struct PortSummaryTests {
             adapter: adapter(watts: 96)
         )
         #expect(summary.status == .charging)
-        #expect(summary.headline.contains("Plugged in"),
+        #expect(summary.headline.contains("Plugged In"),
                 "expected the #459 branch to still fire, got: \(summary.headline)")
     }
 
@@ -2199,7 +2199,7 @@ struct PortSummaryTests {
             adapter: adapter()
         )
         #expect(summary.status == .charging)
-        #expect(summary.headline.hasPrefix("Plugged in"))
+        #expect(summary.headline.hasPrefix("Plugged In"))
         #expect(summary.headline.contains("96W"))
     }
 
@@ -2268,7 +2268,7 @@ struct PortSummaryTests {
             adapter: adapter()
         )
         #expect(summary.status == .batteryFull)
-        #expect(summary.headline == "Plugged in · battery full")
+        #expect(summary.headline == "Plugged In · Battery Full")
     }
 
     @Test("Charge hold: headline shows 'Plugged in' without wattage when no chargerW")
@@ -2330,7 +2330,7 @@ struct PortSummaryTests {
             transportRestricted: true
         )
         let summary = PortSummary(port: port, usb3Transports: [transport])
-        #expect(summary.headline == "USB device, data blocked")
+        #expect(summary.headline == "USB Device, Data Blocked")
         #expect(
             !summary.subtitle.contains("is active"),
             "must not claim a live link while macOS withholds it, got: \(summary.subtitle)"
@@ -2387,7 +2387,7 @@ struct PortSummaryTests {
             rawProperties: [:]
         )
         let summary = PortSummary(port: port, devices: [device], usb3Transports: [transport])
-        #expect(summary.headline == "USB device")
+        #expect(summary.headline == "USB Device")
         #expect(summary.subtitle == "SuperSpeed data link is active.")
     }
 
@@ -2402,7 +2402,7 @@ struct PortSummaryTests {
             transportRestricted: true
         )
         let summary = PortSummary(port: port, usb3Transports: [transport])
-        #expect(summary.headline == "USB-C with video")
+        #expect(summary.headline == "USB-C With Video")
         #expect(summary.subtitle == "Video is working. macOS is holding data back until you approve the accessory.")
     }
 
@@ -2413,7 +2413,7 @@ struct PortSummaryTests {
         // Only USB 2.0 is active" while macOS withheld the data.
         let port = makePort(active: ["CC", "USB2"], supported: ["CC", "USB2", "USB3"])
         let summary = PortSummary(port: port, trmTransports: [trm("USB2", restricted: true)])
-        #expect(summary.headline == "USB device, data blocked")
+        #expect(summary.headline == "USB Device, Data Blocked")
         #expect(summary.subtitle == "macOS is holding data back until you approve the accessory.")
     }
 
@@ -2421,7 +2421,7 @@ struct PortSummaryTests {
     func unrestrictedUSB2KeepsSlowDeviceWording() {
         let port = makePort(active: ["CC", "USB2"], supported: ["CC", "USB2", "USB3"])
         let summary = PortSummary(port: port, trmTransports: [trm("USB2", restricted: false)])
-        #expect(summary.headline == "Slow USB device or charge-only cable")
+        #expect(summary.headline == "Slow USB Device or Charge-Only Cable")
     }
 
     @Test("Thunderbolt port ignores the withheld verdict (deliberate, documented gap)")
@@ -2440,7 +2440,7 @@ struct PortSummaryTests {
         let summary = PortSummary(port: port, trmTransports: [trm("CIO", restricted: true)])
         #expect(summary.status == .thunderboltCable)
         #expect(
-            !summary.headline.contains("data blocked"),
+            !summary.headline.contains("Data Blocked"),
             "Thunderbolt coverage is deliberately out of scope; if this now fails, see the note above"
         )
     }
@@ -2464,7 +2464,7 @@ struct PortSummaryTests {
             trmTransports: [trm("USB2", restricted: false)]
         )
         #expect(
-            !summary.headline.contains("data blocked"),
+            !summary.headline.contains("Data Blocked"),
             "USB2 is still carrying data, got: \(summary.headline)"
         )
     }
@@ -2483,7 +2483,7 @@ struct PortSummaryTests {
         )
         let summary = PortSummary(port: port, usb3Transports: [tunnelledTransport])
         #expect(
-            !summary.headline.contains("data blocked"),
+            !summary.headline.contains("Data Blocked"),
             "a tunnelled entry belongs to the dock, not this port, got: \(summary.headline)"
         )
     }
@@ -2497,7 +2497,7 @@ struct PortSummaryTests {
         let port = makePort(active: ["CC", "USB2"], supported: ["CC", "USB2"])
         let summary = PortSummary(port: port, trmTransports: [trm("USB2", restricted: true, tunnelled: true)])
         #expect(
-            !summary.headline.contains("data blocked"),
+            !summary.headline.contains("Data Blocked"),
             "a tunnelled entry belongs to the dock, not this port, got: \(summary.headline)"
         )
     }
@@ -2765,13 +2765,13 @@ struct PortSummaryTests {
             chargerWattageSource: .systemAdapterFallback(watts: 67)
         )
         #expect(summary.status == .dataDevice)
-        #expect(summary.headline == "USB accessory (audio or adapter)",
+        #expect(summary.headline == "USB Accessory (Audio or Adapter)",
                 "got: \(summary.headline)")
-        #expect(!summary.headline.contains("charge-only cable"),
+        #expect(!summary.headline.contains("Charge-Only Cable"),
                 "the charge-only wording must not survive, got: \(summary.headline)")
         #expect(!summary.headline.contains("67W"),
                 "a machine-wide charger figure must not sit beside the accessory, got: \(summary.headline)")
-        #expect(!summary.headline.contains("W cable"),
+        #expect(!summary.headline.contains("W Cable"),
                 "no cable rating suffix belongs on a VPD, got: \(summary.headline)")
         #expect(summary.subtitle == "This accessory has its own USB-C plug. It is not a cable and does not charge.",
                 "got: \(summary.subtitle)")
@@ -2789,7 +2789,7 @@ struct PortSummaryTests {
             chargerWattageSource: .systemAdapterFallback(watts: 67)
         )
         #expect(summary.status == .dataDevice)
-        #expect(summary.headline == "Slow USB device or charge-only cable · 67W charger",
+        #expect(summary.headline == "Slow USB Device or Charge-Only Cable · 67W Charger",
                 "got: \(summary.headline)")
     }
 
@@ -2803,7 +2803,7 @@ struct PortSummaryTests {
             chargerWattageSource: .systemAdapterFallback(watts: 67)
         )
         #expect(summary.status == .dataDevice)
-        #expect(summary.headline == "Slow USB device or charge-only cable · 67W charger",
+        #expect(summary.headline == "Slow USB Device or Charge-Only Cable · 67W Charger",
                 "got: \(summary.headline)")
     }
 
@@ -2842,7 +2842,7 @@ struct PortSummaryTests {
     func vpdIsNeverACableLimit() {
         // VDO[3] = 0x11000000 decoded as a cable VDO looked like a 60 W
         // cable, which put a 67 W charger into `.cableLimit` and printed
-        // "Cable is limiting charging speed" against a pair of earphones.
+        // "Cable Is Limiting Charging Speed" against a pair of earphones.
         let diagnostic = ChargingDiagnostic(
             port: vpdPort(),
             sources: [usbPD(maxW: 67, winningW: 67)],
@@ -2871,7 +2871,7 @@ struct PortSummaryTests {
             identities: [vpdIdentity()]
         )
         #expect(summary.status == .charging, "got: \(summary.status)")
-        #expect(summary.headline == "Charging · 67W charger", "got: \(summary.headline)")
+        #expect(summary.headline == "Charging · 67W Charger", "got: \(summary.headline)")
         #expect(!summary.subtitle.contains("does not charge"),
                 "must not claim a charging port does not charge, got: \(summary.subtitle)")
     }
@@ -3185,7 +3185,7 @@ struct PortSummaryTests {
                 batteryFullyCharged: false, batteryIsCharging: true, batteryChargeState: state,
                 adapter: adapter())
             #expect(summary.status == .charging)
-            #expect(summary.headline.hasPrefix("Plugged in"), "\(state): \(summary.headline)")
+            #expect(summary.headline.hasPrefix("Plugged In"), "\(state): \(summary.headline)")
             #expect(summary.headline.contains("96W"))
         }
     }
@@ -3229,12 +3229,12 @@ struct PortSummaryTests {
     @Test("Held on battery with a charger supplying voltage: says the charger is connected, not to connect one")
     func heldOnBatterySaysChargerConnected() {
         let summary = heldOffSummary(chargerHeldOffSignal: true)
-        #expect(summary.headline == "Charger connected", "got: \(summary.headline)")
+        #expect(summary.headline == "Charger Connected", "got: \(summary.headline)")
         #expect(summary.subtitle == "This Mac is running on battery and isn't drawing power from the charger. A charge-limit app can cause this.",
                 "got: \(summary.subtitle)")
         // Never a charging claim: the Mac is not taking power.
         #expect(summary.status != .charging && summary.status != .batteryFull, "got: \(summary.status)")
-        #expect(!summary.headline.contains("Charging") && !summary.headline.contains("Plugged in"))
+        #expect(!summary.headline.contains("Charging") && !summary.headline.contains("Plugged In"))
         #expect(!summary.subtitle.contains("Power is flowing"))
         #expect(!summary.bullets.contains { $0.contains("Currently negotiated") },
                 "the contract is not in use, so no negotiated line, got: \(summary.bullets)")
@@ -3252,7 +3252,7 @@ struct PortSummaryTests {
             vdos: [(3 << 27), 0, 0, (0b10 << 5) | 0b011 | (1 << 13)], specRevision: 3
         )
         let summary = heldOffSummary(chargerHeldOffSignal: true, identities: [cable])
-        #expect(summary.headline == "Charger connected", "got: \(summary.headline)")
+        #expect(summary.headline == "Charger Connected", "got: \(summary.headline)")
         #expect(!summary.subtitle.contains("No data link or charger detected"), "got: \(summary.subtitle)")
     }
 
@@ -3286,7 +3286,7 @@ struct PortSummaryTests {
         #expect(withVoltage.headline == without.headline, "\(withVoltage.headline) vs \(without.headline)")
         #expect(withVoltage.subtitle == without.subtitle)
         #expect(withVoltage.bullets == without.bullets)
-        #expect(withVoltage.headline.hasPrefix("Plugged in"), "got: \(withVoltage.headline)")
+        #expect(withVoltage.headline.hasPrefix("Plugged In"), "got: \(withVoltage.headline)")
     }
 
     @Test("chargerHeldOff needs every signal, including no other live port")
@@ -3379,7 +3379,7 @@ struct PortSummaryTests {
             adapter: nil,
             chargerHeldOffSignal: true
         )
-        #expect(summary.headline == "Charger connected", "got: \(summary.headline)")
+        #expect(summary.headline == "Charger Connected", "got: \(summary.headline)")
         #expect(summary.subtitle == "This Mac is running on battery and isn't drawing power from the charger. A charge-limit app can cause this.")
         #expect(summary.status != .charging && summary.status != .batteryFull)
         #expect(summary.bullets.contains("Charger offering up to 60W, not in use"), "got: \(summary.bullets)")
@@ -3394,6 +3394,6 @@ struct PortSummaryTests {
         let before = PortSummary(port: magSafePort(), sources: [magSafeSource()],
                                  batteryFullyCharged: false, batteryIsCharging: false, adapter: nil)
         #expect(held.headline == before.headline && held.subtitle == before.subtitle && held.bullets == before.bullets)
-        #expect(held.headline != "Charger connected")
+        #expect(held.headline != "Charger Connected")
     }
 }

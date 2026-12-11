@@ -21,7 +21,7 @@ struct LocalisationTests {
     func englishSourceStringsResolveToThemselves() {
         let bundle = Bundle.module
         let sample = String(localized: "Nothing connected", bundle: bundle)
-        #expect(sample == "Nothing connected")
+        #expect(sample == "Nothing Connected")
     }
 
     @Test("Interpolated strings resolve")

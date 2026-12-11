@@ -254,7 +254,7 @@ struct ConnectedDeviceTreeTests {
             label: "Ugreen Group Limited TBT5 Docking Station 10-in-1 - Thunderbolt link active at 40 Gbps",
             depth: 0
         ))
-        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0))
+        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0))
         #expect(rows[2].depth == 1 && rows[2].label.hasPrefix("USB3 HUB"))
         #expect(rows[3].depth == 2 && rows[3].label.hasPrefix("USB 10_100_1000 LAN"))
     }
@@ -393,7 +393,7 @@ struct ConnectedDeviceTreeTests {
         )
         try #require(rows.count == 5)
         #expect(rows[1] == ConnectedDeviceTree.Row(label: "Display: LEN G34w-10", depth: 1))
-        #expect(rows[2] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0), "the unplaced USB devices follow the display, under their own heading")
+        #expect(rows[2] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0), "the unplaced USB devices follow the display, under their own heading")
         #expect(rows[3].label.hasPrefix("USB3 HUB"))
     }
 
@@ -442,7 +442,7 @@ struct ConnectedDeviceTreeTests {
         )
         try #require(rows.count == 2)
         #expect(rows[1] == ConnectedDeviceTree.Row(
-            label: "Display: LEN G34w-10 \u{00B7} video output 5",
+            label: "Display: LEN G34w-10 \u{00B7} Video Output 5",
             depth: 1
         ))
     }
@@ -604,11 +604,11 @@ struct ConnectedDeviceTreeTests {
             thunderboltSwitches: [], displayPorts: []
         )
         let labels = rows.map { $0.label }
-        #expect(labels.contains("USB bus 0x20"))
-        #expect(labels.contains("USB bus 0x21"))
+        #expect(labels.contains("USB Bus 0x20"))
+        #expect(labels.contains("USB Bus 0x21"))
 
         // Headers sit at depth 0 with their devices indented one level under.
-        let header20 = try #require(rows.firstIndex { $0.label == "USB bus 0x20" })
+        let header20 = try #require(rows.firstIndex { $0.label == "USB Bus 0x20" })
         #expect(rows[header20].depth == 0)
         #expect(rows[header20 + 1].depth == 1)
         #expect(rows[header20 + 1].label.hasPrefix("Audio"))
@@ -630,7 +630,7 @@ struct ConnectedDeviceTreeTests {
             devices: devices, port: makePort(),
             thunderboltSwitches: [], displayPorts: []
         )
-        #expect(!rows.contains { $0.label.hasPrefix("USB bus") })
+        #expect(!rows.contains { $0.label.hasPrefix("USB Bus") })
         #expect(rows.count == 2)
     }
 
@@ -648,7 +648,7 @@ struct ConnectedDeviceTreeTests {
             devices: devices, port: makePort(),
             thunderboltSwitches: [], displayPorts: []
         )
-        #expect(!rows.contains { $0.label.hasPrefix("USB bus") })
+        #expect(!rows.contains { $0.label.hasPrefix("USB Bus") })
         #expect(rows.count == 3)
     }
 
@@ -674,7 +674,7 @@ struct ConnectedDeviceTreeTests {
         let root = try #require(rows.first)
         #expect(root.device == nil, "the Thunderbolt root row is not a USB device")
 
-        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0), "unplaced devices sit under the other-devices heading")
+        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0), "unplaced devices sit under the other-devices heading")
         let deviceRows = rows.filter { $0.device != nil }
         try #require(deviceRows.count == 2)
         #expect(deviceRows.allSatisfy { $0.device != nil })
@@ -704,16 +704,16 @@ struct ConnectedDeviceTreeTests {
         // heading, with the hub's child one level deeper again than the hub.
         #expect(rows[0].depth == 0)
         #expect(rows[0].device == nil, "the root is the dock, not a USB device")
-        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0))
+        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0))
 
-        #expect(rows[2].label.hasPrefix("USB bus"))
+        #expect(rows[2].label.hasPrefix("USB Bus"))
         #expect(rows[2].depth == 1)
         #expect(rows[3].label.hasPrefix("USB3 HUB"))
         #expect(rows[3].depth == 2)
         #expect(rows[4].label.hasPrefix("LAN"))
         #expect(rows[4].depth == 3, "hub child keeps its extra level under both shifts")
 
-        #expect(rows[5].label.hasPrefix("USB bus"))
+        #expect(rows[5].label.hasPrefix("USB Bus"))
         #expect(rows[5].depth == 1, "second header sits at the same level as the first")
         #expect(rows[6].label.hasPrefix("Shure MV7"))
         #expect(rows[6].depth == 2)
@@ -809,7 +809,7 @@ struct ConnectedDeviceTreeTests {
             devices: devices, port: makePort(),
             thunderboltSwitches: [], displayPorts: []
         )
-        let header = try #require(rows.first { $0.label.hasPrefix("USB bus") })
+        let header = try #require(rows.first { $0.label.hasPrefix("USB Bus") })
         #expect(header.device == nil)
     }
 
@@ -824,7 +824,7 @@ struct ConnectedDeviceTreeTests {
             thunderboltSwitches: [], displayPorts: []
         )
         // A lone header would add indentation and no information.
-        #expect(!rows.contains { $0.label.hasPrefix("USB bus") })
+        #expect(!rows.contains { $0.label.hasPrefix("USB Bus") })
         #expect(rows.count == 2)
         #expect(rows.allSatisfy { $0.depth == 0 })
     }
@@ -873,7 +873,7 @@ struct ConnectedDeviceTreeTests {
             displayPorts: [],
             cioCapability: hostToHostCIO()
         )
-        let suffixed = rows.filter { $0.label.hasSuffix("\u{00B7} USB link only") }
+        let suffixed = rows.filter { $0.label.hasSuffix("\u{00B7} USB Link Only") }
         try #require(suffixed.count == 1, "got: \(rows.map(\.label))")
         #expect(suffixed[0].device?.device.id == peer.id)
         #expect(suffixed[0].label.hasPrefix("Macbook Air"))
@@ -896,7 +896,7 @@ struct ConnectedDeviceTreeTests {
             thunderboltSwitches: [hostRoot()],
             displayPorts: []
         )
-        #expect(!rows.contains { $0.label.contains("USB link only") }, "got: \(rows.map(\.label))")
+        #expect(!rows.contains { $0.label.contains("USB Link Only") }, "got: \(rows.map(\.label))")
     }
 
     @Test("Vision Pro shares the CIO signature: no suffix")
@@ -909,7 +909,7 @@ struct ConnectedDeviceTreeTests {
             displayPorts: [],
             cioCapability: hostToHostCIO()
         )
-        #expect(!rows.contains { $0.label.contains("USB link only") }, "got: \(rows.map(\.label))")
+        #expect(!rows.contains { $0.label.contains("USB Link Only") }, "got: \(rows.map(\.label))")
     }
 }
 
@@ -1020,7 +1020,7 @@ struct ConnectedDeviceTreeCorpusTests {
             )
             if devices.allSatisfy({ $0.busIndex != nil }) { withBusIndex += 1 }
             let expected = Self.expectedRows(devices)
-            if expected.contains(where: { $0.depth == 0 && $0.label.hasPrefix("USB bus") }) { grouped += 1 }
+            if expected.contains(where: { $0.depth == 0 && $0.label.hasPrefix("USB Bus") }) { grouped += 1 }
 
             // Validates that ConnectedDeviceTree reproduces the expected tree on
             // every real topology (same devices, order, depth, routing, and bus

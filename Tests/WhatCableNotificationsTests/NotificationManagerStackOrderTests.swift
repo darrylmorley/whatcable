@@ -71,7 +71,7 @@ final class NotificationManagerStackOrderTests: XCTestCase {
     // Live verification found that landing a parked device diff SYNCHRONOUSLY
     // inside reconcileChargers's defer put both posts in the same
     // millisecond, and macOS only presents the LAST of two simultaneous
-    // banners: "Charger disconnected" reached Notification Centre but never
+    // banners: "Charger Disconnected" reached Notification Centre but never
     // showed on screen. This rule decides whether a landing on the
     // reconcile-completion path needs a deliberate presentation gap first.
 

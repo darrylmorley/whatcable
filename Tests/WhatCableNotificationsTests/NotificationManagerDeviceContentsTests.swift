@@ -48,7 +48,7 @@ final class NotificationManagerDeviceContentsTests: XCTestCase {
     /// individually match on port and name, must NOT reconnect-pair: the
     /// gate is EXACTLY one removed and EXACTLY one added, no more. Falls
     /// back to the existing multi-group merge (one "USB devices
-    /// disconnected" content, one "USB devices connected" content).
+    /// disconnected" content, one "USB Devices Connected" content).
     func testTwoRemovedAndTwoAddedNeverReconnectsEvenWhenNamesAndPortsMatch() {
         let snapshots = [
             snapshot(id: 1, locationID: 0x01100000, name: "SSD Enclosure"),
@@ -68,8 +68,8 @@ final class NotificationManagerDeviceContentsTests: XCTestCase {
         ) { _ in nil }
 
         XCTAssertEqual(contents.count, 2)
-        XCTAssertEqual(contents[0].title, "USB devices disconnected")
-        XCTAssertEqual(contents[1].title, "USB devices connected")
+        XCTAssertEqual(contents[0].title, "USB Devices Disconnected")
+        XCTAssertEqual(contents[1].title, "USB Devices Connected")
         XCTAssertFalse(contents.contains { $0.title.hasPrefix("Reconnected") })
     }
 

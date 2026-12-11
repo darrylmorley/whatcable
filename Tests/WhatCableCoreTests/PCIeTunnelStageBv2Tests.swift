@@ -141,7 +141,7 @@ struct PCIeTunnelStageBv2Tests {
             let occurrences = textOut.components(separatedBy: name).count - 1
             #expect(occurrences == 1, "\(name) must render exactly once, saw \(occurrences)")
         }
-        #expect(!textOut.contains("Other USB devices"), "no flat section when everything is port-scoped")
+        #expect(!textOut.contains("Other USB Devices"), "no flat section when everything is port-scoped")
 
         let jsonOut = try JSONFormatter.render(
             ports: [port], sources: [], identities: [], showRaw: false,
@@ -1098,7 +1098,7 @@ struct PCIeTunnelStageBv2Tests {
                 if let device = row.device {
                     counts[device.device.id, default: 0] += 1
                     sectionOf[device.device.id] = section
-                } else if !row.label.hasPrefix("Display:"), !row.label.hasPrefix("USB bus") {
+                } else if !row.label.hasPrefix("Display:"), !row.label.hasPrefix("USB Bus") {
                     section = row.label
                 }
             }

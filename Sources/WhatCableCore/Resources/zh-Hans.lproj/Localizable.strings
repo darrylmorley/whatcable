@@ -917,3 +917,7 @@
 "This %lldW charger is only offering up to %lldW. Chargers do that when they can't confirm the cable is rated for 5A. Try a cable rated for 5A, 100W or more." = "这个 %1$lldW 充电器最高只提供 %2$lldW。充电器无法确认线缆支持 5A 时就会这样。请换一条支持 5A、100W 或以上的线缆试试。";
 /* --raw note (issue #627): %@ = the port name macOS publishes, e.g. Port-USB-A@2. The card shows the corrected name. */
 "macOS names this port %@; corrected for this Mac model" = "macOS 将此端口命名为 %@；已针对此 Mac 机型更正";
+"Tools" = "工具";
+"All ports" = "所有端口";
+"Open %@" = "打开 %@";
+"Details" = "详细信息";

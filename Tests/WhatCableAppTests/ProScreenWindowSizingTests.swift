@@ -78,6 +78,123 @@ final class ProScreenWindowSizingTests: XCTestCase {
         }
     }
 
+    // MARK: - Sidebar window
+
+    /// The real window root (sidebar plus ContentView): the screens keep
+    /// their own height floor and top-pinned header, and the window cannot be
+    /// narrower than the widest sidebar plus detail minimum.
+    @MainActor
+    func testSidebarWindowKeepsWidthFloorAndScreenHeightFloors() {
+        _ = NSApplication.shared
+        withScratchAppSettingsDefaults {
+            AppSettings.shared.useMenuBarMode = false
+            for screen in proScreens + [overview] {
+                registerIfMissing(screen)
+                RefreshSignal.shared.activeProScreen = ProScreenRoute(id: screen.id)
+                defer { RefreshSignal.shared.activeProScreen = nil }
+                let window = makeSidebarWindow()
+                // No header-position scan: its corner sample lands on the
+                // sidebar, not the detail. The in-place tests above cover the
+                // pinned header on the same ContentView.
+                assertSizing(of: window, name: "sidebar window \(screen.id)", minHeight: screen.minHeight, scansHeader: false)
+                XCTAssertGreaterThanOrEqual(
+                    window.contentMinSize.width, MainWindowView.minWidth,
+                    "sidebar window \(screen.id): can shrink to \(window.contentMinSize.width)pt wide"
+                )
+            }
+        }
+    }
+
+    /// The sidebar column honours MainWindowView's 190 minimum (AppKit's
+    /// default is 140) and opens at least that wide. A modifier placed after
+    /// `.navigationSplitViewColumnWidth` (`.toolbar(removing:)`) once reset
+    /// it to the default, so the sidebar opened at 144pt.
+    @MainActor
+    func testSidebarColumnKeepsItsWidth() {
+        _ = NSApplication.shared
+        withScratchAppSettingsDefaults {
+            let window = makeSidebarWindow()
+            window.isReleasedWhenClosed = false
+            window.alphaValue = 0
+            window.orderFrontRegardless()
+            defer { window.close() }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            func splitView(in view: NSView) -> NSSplitView? {
+                (view as? NSSplitView) ?? view.subviews.lazy.compactMap(splitView(in:)).first
+            }
+            guard let split = splitView(in: window.contentView!),
+                  let item = (split.delegate as? NSSplitViewController)?.splitViewItems.first else {
+                return XCTFail("no split view in the sidebar window")
+            }
+            XCTAssertEqual(item.minimumThickness, MainWindowView.sidebarMinWidth, "sidebar minimum")
+            guard let sidebarView = split.arrangedSubviews.first else {
+                return XCTFail("split view has no columns yet")
+            }
+            XCTAssertGreaterThanOrEqual(sidebarView.frame.width, MainWindowView.sidebarMinWidth, "sidebar opening width")
+        }
+    }
+
+    /// The sidebar opens wide enough for every English tool name on one line
+    /// at text size 1.0, with a PRO badge beside it (a free user's sidebar).
+    /// A name cut off at the default size is a fault. This guards the
+    /// constant's arithmetic only: the badge and row-chrome figures were
+    /// measured on screen, and the names mirror `registerSidebarTools` in
+    /// Sources/WhatCablePlugins/Core/Bootstrap.swift, so a new or renamed
+    /// tool belongs here too.
+    func testSidebarIdealWidthFitsEveryToolName() {
+        let font = NSFont.systemFont(ofSize: WXType.body.size)
+        let names = ["Power Monitor", "Negotiation Diagnostics", "Display Diagnostics", "Saved Cables"]
+        let longest = names.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max()!
+        XCTAssertGreaterThan(longest, 140, "fixture guard: Negotiation Diagnostics measures about 145 pt")
+        let badge: CGFloat = 42     // ProBadge plus the HStack spacing and spacer
+        let rowChrome: CGFloat = 71 // icon, list insets and padding, measured on screen
+        let room: CGFloat = 8
+        XCTAssertGreaterThanOrEqual(MainWindowView.sidebarIdealWidth, (longest + badge + rowChrome + room).rounded(.up))
+        XCTAssertGreaterThanOrEqual(MainWindowView.sidebarMaxWidth, MainWindowView.sidebarIdealWidth)
+    }
+
+    /// A content size saved by the old, narrower window is widened on open;
+    /// a wide enough one is kept, and height is never touched.
+    func testRestoredNarrowFrameIsWidened() {
+        XCTAssertEqual(MainWindowView.minWidth, 881)
+        XCTAssertEqual(MainWindowView.widenedToMinimum(NSSize(width: 760, height: 500)), NSSize(width: 881, height: 500))
+        XCTAssertEqual(MainWindowView.widenedToMinimum(NSSize(width: 1000, height: 300)), NSSize(width: 1000, height: 300))
+        XCTAssertGreaterThanOrEqual(MainWindowView.defaultContentSize.width, MainWindowView.minWidth)
+    }
+
+    /// A widened frame keeps its right edge on its display.
+    func testWidenedFrameStaysOnScreen() {
+        let visible = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        // Inside: unchanged.
+        let inside = NSRect(x: 100, y: 100, width: 751, height: 600)
+        XCTAssertEqual(MainWindowView.keptOnScreen(inside, in: visible), inside)
+        // Right edge exactly at the display edge: unchanged.
+        let flush = NSRect(x: 689, y: 100, width: 751, height: 600)
+        XCTAssertEqual(MainWindowView.keptOnScreen(flush, in: visible), flush)
+        // Overhangs by 51: shifted left by 51.
+        let over = NSRect(x: 740, y: 100, width: 751, height: 600)
+        XCTAssertEqual(MainWindowView.keptOnScreen(over, in: visible), NSRect(x: 689, y: 100, width: 751, height: 600))
+        // Wider than the display: pinned to its left edge.
+        let wide = NSRect(x: 50, y: 100, width: 1600, height: 600)
+        XCTAssertEqual(MainWindowView.keptOnScreen(wide, in: visible).origin.x, 0)
+        // A second display to the right (origin 1440): shifts within it.
+        let right = NSRect(x: 1440, y: 0, width: 1440, height: 900)
+        let overRight = NSRect(x: 2700, y: 100, width: 751, height: 600)
+        XCTAssertEqual(MainWindowView.keptOnScreen(overRight, in: right), NSRect(x: 2129, y: 100, width: 751, height: 600))
+    }
+
+    /// The display a restored frame belongs to is the one it mostly covers,
+    /// not the first it touches (the primary is listed first).
+    func testDisplayChoiceUsesLargestOverlap() {
+        let primary = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let secondary = NSRect(x: 1440, y: 0, width: 1920, height: 1080)
+        // 100pt on the primary, 600pt on the secondary.
+        let straddling = NSRect(x: 1340, y: 100, width: 700, height: 600)
+        XCTAssertEqual(MainWindowView.displayIndex(for: straddling, among: [primary, secondary]), 1)
+        XCTAssertEqual(MainWindowView.displayIndex(for: NSRect(x: 10, y: 10, width: 700, height: 600), among: [primary, secondary]), 0)
+        XCTAssertNil(MainWindowView.displayIndex(for: NSRect(x: 5000, y: 5000, width: 700, height: 600), among: [primary, secondary]))
+    }
+
     // MARK: - Detached ("open in a separate window")
 
     @MainActor
@@ -119,12 +236,34 @@ final class ProScreenWindowSizingTests: XCTestCase {
     private func makeMainWindow() -> NSWindow {
         let host = NSHostingController(
             rootView: ScaledHost {
-                ContentView().environmentObject(RefreshSignal.shared)
+                // The window's root sets this (AppDelegate.setUpWindowMode,
+                // MainWindowView); the layout keys on it, not "Run as".
+                ContentView()
+                    .environmentObject(RefreshSignal.shared)
+                    .environment(\.isWindowSurface, true)
             }
         )
         let window = NSWindow(contentViewController: host)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 760, height: 540))
+        return window
+    }
+
+    /// Same root as `AppDelegate.setUpWindowMode` builds for the window.
+    @MainActor
+    private func makeSidebarWindow() -> NSWindow {
+        let host = NSHostingController(
+            rootView: ScaledHost {
+                MainWindowView()
+                    .environmentObject(RefreshSignal.shared)
+                    .environment(\.isWindowSurface, true)
+            }
+        )
+        let window = NSWindow(contentViewController: host)
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.setContentSize(NSSize(width: 980, height: 540))
         return window
     }
 
@@ -138,6 +277,7 @@ final class ProScreenWindowSizingTests: XCTestCase {
 
     @MainActor
     private func assertSizing(of window: NSWindow, name: String, minHeight: CGFloat,
+                              scansHeader: Bool = true,
                               file: StaticString = #filePath, line: UInt = #line) {
         window.isReleasedWhenClosed = false
         window.alphaValue = 0
@@ -157,6 +297,7 @@ final class ProScreenWindowSizingTests: XCTestCase {
             file: file, line: line
         )
 
+        guard scansHeader else { return }
         window.setContentSize(NSSize(width: 760, height: tallHeight))
         window.layoutIfNeeded()
         guard let view = window.contentView else {

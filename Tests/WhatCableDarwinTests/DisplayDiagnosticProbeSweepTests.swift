@@ -1083,7 +1083,7 @@ struct DisplayDiagnosticProbeSweepTests {
         #expect(diag.facts.isAppleDisplay == false)
         #expect(diag.bottleneck == .compressionActive, "got \(diag.bottleneck): \(diag.detail)")
         #expect(diag.isWarning == false)
-        #expect(diag.summary == "Display running compressed (DSC) to fit through the link")
+        #expect(diag.summary == "Display Running Compressed (DSC) to Fit Through the Link")
         #expect(diag.detail.contains("states that this link needs compression (DSC)"), Comment(rawValue: diag.detail))
         #expect(diag.cableAssessment == .unlikelyTheCable)
         #expect(diag.facts.liveNeededGbps == nil, "8 and 10 bit on one timing and no NSScreen depth in a probe: no cross-check figure")
@@ -1104,7 +1104,7 @@ struct DisplayDiagnosticProbeSweepTests {
         #expect(diag.facts.dscReading == .dscOn)
         #expect(diag.facts.isAppleDisplay == true)
         #expect(diag.bottleneck == .compressionActive, "got \(diag.bottleneck): \(diag.detail)")
-        #expect(diag.summary == "Display running compressed (DSC)")
+        #expect(diag.summary == "Display Running Compressed (DSC)")
         #expect(diag.detail.contains("Apple displays run compressed whenever the link supports it"), Comment(rawValue: diag.detail))
         #expect(!diag.detail.contains("needs compression"), "no link blame")
         #expect(diag.facts.lanes == 4 && diag.facts.rateDescription == "8.1 Gbps (HBR3)")
@@ -1139,7 +1139,7 @@ struct DisplayDiagnosticProbeSweepTests {
         #expect(diag.facts.dscReading == .dscOn)
         #expect(diag.facts.isAppleDisplay == true)
         #expect(diag.bottleneck == .compressionActive, "got \(diag.bottleneck): \(diag.detail)")
-        #expect(diag.summary == "Display running compressed (DSC)")
+        #expect(diag.summary == "Display Running Compressed (DSC)")
         #expect(diag.detail.contains("Apple displays run compressed whenever the link supports it"), Comment(rawValue: diag.detail))
         #expect(!diag.detail.contains("needs compression"), "no link blame")
         #expect(diag.facts.lanes == 4 && diag.facts.rateDescription == "5.4 Gbps (HBR2)" && diag.facts.currentMode?.pixelClockHz == 936_000_000)
@@ -1438,7 +1438,7 @@ struct DisplayDiagnosticProbeSweepTests {
             case .offeredUncompressed, .offeredWithDSC, .offeredUnresolved:
                 offered.append(tag)
                 if diag.bottleneck != .belowMonitorMax || diag.cableAssessment != .unlikelyTheCable
-                    || diag.summary != "Monitor can do more than it is set to" || !diag.detail.contains("as available on this link") {
+                    || diag.summary != "Monitor Can Do More Than It Is Set To" || !diag.detail.contains("as available on this link") {
                     mismatches.append("\(tag): offered, expected belowMonitorMax with the cable cleared and K18 to K20: \(diag.summary) / \(diag.detail)")
                 }
             case .notOffered:

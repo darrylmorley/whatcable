@@ -148,6 +148,46 @@ import Testing
         #expect(w.chargerHeldOffSignal == nil)
     }
 
+    @MainActor @Test func adapterIsPublishedAndSurvivesTheChargerPath() {
+        let w = PowerSourceWatcher(smcReader: SMCPowerReader())
+        let brick = AdapterInfo(watts: 96, isCharging: true, source: "AC")
+        w.refresh(using: .init(sources: [], charger: nil, adapter: brick))
+        #expect(w.adapter == brick)
+        // The charger-watts path re-applies a reading without the adapter.
+        w.apply(.init(sources: [], charger: .init(input: 0, rated: 0)))
+        #expect(w.adapter == brick)
+        // Unplugged: the next read clears it.
+        w.refresh(using: .init(sources: [], charger: nil, adapter: nil))
+        #expect(w.adapter == nil)
+        w.stop()
+    }
+
+    @MainActor @Test func powerSourceChangeRefreshesTheAdapterAndStopClearsIt() {
+        // A plug or unplug arrives as the power-source notification, between
+        // hub reads. The published adapter must follow it at once, not wait
+        // for the next tick. Only the adapter read is injected, so the
+        // asserted values never come from this Mac's charger; the charger-in
+        // readout the notification also refreshes still reads the hardware,
+        // and nothing here asserts on it.
+        final class Plug { var adapter: AdapterInfo? }
+        let plug = Plug()
+        let w = PowerSourceWatcher(smcReader: SMCPowerReader(), readAdapter: { plug.adapter })
+        w.readsChargerInputWatts = true
+        let old = AdapterInfo(watts: 30, isCharging: true, source: "AC")
+        let new = AdapterInfo(watts: 96, isCharging: true, source: "AC")
+        w.refresh(using: .init(sources: [], charger: nil, adapter: old))
+        #expect(w.adapter == old)
+        plug.adapter = new
+        w.handlePowerSourceNotification()
+        #expect(w.adapter == new)
+        plug.adapter = nil
+        w.handlePowerSourceNotification()
+        #expect(w.adapter == nil, "unplugged")
+        w.refresh(using: .init(sources: [], charger: nil, adapter: old))
+        w.stop()
+        #expect(w.adapter == nil, "stop() clears per-read state, the adapter included")
+    }
+
     @Test func acWDecodesAsASignedByte() {
         // AC-W is si8: raw 0xff is -1, "no adapter" (issue 672).
         #expect(SMCPowerReader.decodeSignedByte([0xff]) == -1)

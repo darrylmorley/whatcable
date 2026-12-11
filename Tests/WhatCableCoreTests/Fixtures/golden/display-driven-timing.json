@@ -500,7 +500,7 @@
           "neededGbps" : 12.6684,
           "rate" : "8.1 Gbps (HBR3)",
           "sinkType" : "HDMI",
-          "summary" : "Display running at full quality",
+          "summary" : "Display Running at Full Quality",
           "topMode" : {
             "height" : 2160,
             "pixelClockHz" : 527850000,

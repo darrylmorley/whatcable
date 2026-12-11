@@ -182,7 +182,7 @@ struct PowerMediumView: View {
                             .lineLimit(1)
                     }
                     if let sysW = power.systemPowerInWatts {
-                        let drawFormat = String(localized: "%@W draw", bundle: _coreLocalizedBundle)
+                        let drawFormat = String(localized: "%@W Draw", bundle: _coreLocalizedBundle)
                         Text(String(format: drawFormat, String(format: "%.1f", locale: .current, sysW)))
                             .font(.caption2)
                             .monospacedDigit()
@@ -321,7 +321,7 @@ struct PowerEmptyStateView: View {
             Image(systemName: "bolt.slash")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
-            Text(String(localized: "No power data", bundle: _coreLocalizedBundle))
+            Text(String(localized: "No Power Data", bundle: _coreLocalizedBundle))
                 .font(.headline)
             Text(String(localized: "Open WhatCable to start monitoring.", bundle: _coreLocalizedBundle))
                 .font(.caption)

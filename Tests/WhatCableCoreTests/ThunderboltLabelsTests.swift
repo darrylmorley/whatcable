@@ -114,7 +114,7 @@ struct ThunderboltLabelsTests {
     @Test("Device name missing fields falls back")
     func deviceNameMissingFieldsFallsBack() {
         let sw = makeSwitch(uid: 1, vendor: "", model: "")
-        #expect(ThunderboltLabels.deviceName(for: sw) == "Unknown device")
+        #expect(ThunderboltLabels.deviceName(for: sw) == "Unknown Device")
     }
 
     @Test("Device name does not double a brand the model already carries")

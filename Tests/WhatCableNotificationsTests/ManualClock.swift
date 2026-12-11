@@ -79,6 +79,27 @@ final class ManualClock: Clock, @unchecked Sendable {
     /// forward on real new work has no such blind spot. Guarded by `lock`.
     private var registrationGeneration = 0
 
+    /// Waiters `advance(by:)` has resumed whose task has not yet run past
+    /// the wait. A resumed task reaches the main actor through its own
+    /// scheduling hop, which an empty barrier task can overtake, so
+    /// `settle()` cannot treat "no new registration" alone as "nothing left
+    /// in flight": a woken task that only posts (registers nothing) would
+    /// still be pending. Guarded by `lock`.
+    private var wokenIDs = Set<UUID>()
+
+    /// How many resumed waits have not yet run past their wait.
+    var pendingWakeCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return wokenIDs.count
+    }
+
+    private func wakeRan(_ id: UUID) {
+        lock.lock()
+        wokenIDs.remove(id)
+        lock.unlock()
+    }
+
     /// Waits that registered on a thread other than the main thread. The
     /// sequencer's waits must all go through `sequencerSleep(for:)`, which
     /// registers on the main actor; one that registers elsewhere can land
@@ -184,6 +205,7 @@ final class ManualClock: Clock, @unchecked Sendable {
         } onCancel: {
             self.cancelWaiter(id: id)
         }
+        wakeRan(id)
     }
 
     /// Moves `now` forward by `duration`, resumes every waiter whose
@@ -199,6 +221,7 @@ final class ManualClock: Clock, @unchecked Sendable {
             .filter { $0.deadline <= deadline }
             .sorted { $0.deadline < $1.deadline }
         waiters.removeAll { $0.deadline <= deadline }
+        for waiter in ready { wokenIDs.insert(waiter.id) }
         lock.unlock()
         for waiter in ready {
             waiter.continuation.resume(returning: ())
@@ -237,13 +260,29 @@ final class ManualClock: Clock, @unchecked Sendable {
     ///
     /// Then reports any off-main registration since the last report, at the
     /// caller's line (see `_unreportedOffMainRegistrations`).
+    ///
+    /// No new registration is not enough on its own: a task `advance(by:)`
+    /// woke reaches the main actor through its own hop, which a barrier can
+    /// overtake, and a woken task that only posts registers nothing. So the
+    /// loop also waits until every woken task has run past its wait, and
+    /// then runs one more barrier: one whose wake has just been recorded may
+    /// still be running on the main actor, and that barrier lands after it.
+    ///
+    /// That last step holds for `sequencerSleep(for:)`, where the wake is
+    /// recorded on the main actor in the same run as the caller's code after
+    /// it. A main-actor caller of the nonisolated `sleep(until:)` records its
+    /// wake on the pool and hops back afterwards, so its post-wake code is
+    /// not covered; only the registration race tests use that path.
     func settle(file: StaticString = #filePath, line: UInt = #line) async {
         var previousGeneration = currentRegistrationGeneration()
+        var previousPending = pendingWakeCount
         while true {
             await Task { @MainActor in }.value
             let currentGeneration = currentRegistrationGeneration()
-            if currentGeneration == previousGeneration { break }
+            let currentPending = pendingWakeCount
+            if currentGeneration == previousGeneration, previousPending == 0, currentPending == 0 { break }
             previousGeneration = currentGeneration
+            previousPending = currentPending
         }
         let unreported = takeUnreportedOffMainRegistrations()
         if unreported > 0 {
@@ -285,5 +324,6 @@ extension ManualClock: SequencerClock {
         } onCancel: {
             self.cancelWaiter(id: id)
         }
+        wakeRan(id)
     }
 }

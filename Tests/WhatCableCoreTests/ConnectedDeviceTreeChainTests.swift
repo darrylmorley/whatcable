@@ -196,7 +196,7 @@ struct ConnectedDeviceTreeChainTests {
         #expect(rows[2].depth == 1)
         #expect(rows[2].label == "Ugreen Group Limited TBT5 Docking Station 10-in-1 - Thunderbolt link active at 40 Gbps")
 
-        #expect(rows[3] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0))
+        #expect(rows[3] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0))
         #expect(rows[4].depth == 1, "Under the heading, not inside the dock")
         #expect(rows[4].label == "USB 10/100/1000 LAN (Realtek) - Super Speed (5 Gbps) \u{00B7} via 4 hubs")
         #expect(rows[4].device?.device.id == 11)
@@ -221,7 +221,7 @@ struct ConnectedDeviceTreeChainTests {
         let collapsed = referenceRows(hubs: .endpointsOnly)
         let expanded = referenceRows(hubs: .all)
 
-        let headerRow = try #require(expanded.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0)))
+        let headerRow = try #require(expanded.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0)))
         let lanRow = try #require(expanded.firstIndex { $0.device?.device.id == 11 })
         try #require(lanRow > headerRow, "The adapter must be rendered under the heading")
         // Nothing between the heading and the adapter may close the section.
@@ -229,7 +229,7 @@ struct ConnectedDeviceTreeChainTests {
             #expect(row.depth > 0, "Row '\(row.label)' closed the section before the adapter")
         }
 
-        let collapsedHeader = try #require(collapsed.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0)))
+        let collapsedHeader = try #require(collapsed.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0)))
         let collapsedLAN = try #require(collapsed.firstIndex { $0.device?.device.id == 11 })
         #expect(collapsedLAN > collapsedHeader)
         #expect(collapsed[collapsedLAN].depth == 1)
@@ -262,7 +262,7 @@ struct ConnectedDeviceTreeChainTests {
         // says how far away the device is. Rows inside a box never carry it
         // (the private chain-step fixtures pin that on a placed adapter).
         let rows = referenceRows(hubs: .endpointsOnly)
-        let header = try #require(rows.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0)))
+        let header = try #require(rows.firstIndex(of: ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0)))
         #expect(!rows[..<header].contains { $0.label.contains("via") },
             "Rows above the heading should not claim a hop count: \(rows.map(\.label))")
         #expect(rows[(header + 1)...].contains { $0.label.contains("via 4 hubs") })
@@ -289,7 +289,7 @@ struct ConnectedDeviceTreeChainTests {
         try #require(rows.count == 3)
         #expect(rows[0].depth == 0)
         #expect(rows[0].label == "CalDigit, Inc. TS3 Plus - Thunderbolt link active at 40 Gbps")
-        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0))
+        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0))
         #expect(rows[2].depth == 1)
         #expect(rows[2].label.contains("via 1 hub"), "The old layout's hop count still applies: \(rows[2].label)")
     }
@@ -315,7 +315,7 @@ struct ConnectedDeviceTreeChainTests {
             devices: twoBusDevices, port: makePort(),
             thunderboltSwitches: switches, displayPorts: [], hubs: .endpointsOnly
         )
-        #expect(rows.filter { $0.label.hasPrefix("USB bus") }.count == 2,
+        #expect(rows.filter { $0.label.hasPrefix("USB Bus") }.count == 2,
             "The gate must leave the old layout's bus grouping in place: \(rows.map(\.label))")
     }
 
@@ -334,7 +334,7 @@ struct ConnectedDeviceTreeChainTests {
             devices: twoBusDevices, port: makePort(),
             thunderboltSwitches: switches, displayPorts: [], hubs: .endpointsOnly
         )
-        #expect(!rows.contains { $0.label.hasPrefix("USB bus") },
+        #expect(!rows.contains { $0.label.hasPrefix("USB Bus") },
             "The chain layout groups by device, not by controller: \(rows.map(\.label))")
         #expect(rows.compactMap { $0.device?.device.id }.sorted() == [2, 4])
     }
@@ -380,7 +380,7 @@ struct ConnectedDeviceTreeChainTests {
         // adapter behind it have no evidence.
         try #require(rows.count == 3)
         #expect(rows[0].label.contains("TBT5 Docking Station"))
-        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0))
+        #expect(rows[1] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0))
         #expect(rows[2].device?.device.id == 3)
         #expect(rows[2].depth == 1)
         #expect(!rows.contains { $0.device?.device.id == 2 })
@@ -408,7 +408,7 @@ struct ConnectedDeviceTreeChainTests {
         try #require(rows.count == 4)
         #expect(rows[0].depth == 0 && rows[0].label.contains("TS3 Plus"))
         #expect(rows[1].depth == 1 && rows[1].label.contains("Drive Dock"))
-        #expect(rows[2] == ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0), "An unplaceable device is not drawn inside any box")
+        #expect(rows[2] == ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0), "An unplaceable device is not drawn inside any box")
         #expect(rows[3].depth == 1)
         #expect(rows[3].device?.device.id == 2)
         #expect(rows[3].label.contains("via 1 hub"))
@@ -459,9 +459,9 @@ struct ConnectedDeviceTreeChainTests {
             devices: devices, port: makePort(),
             thunderboltSwitches: switches, displayPorts: [], hubs: .endpointsOnly
         )
-        let boxRows = rows.filter { $0.depth == 0 && $0 != ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0) }
+        let boxRows = rows.filter { $0.depth == 0 && $0 != ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0) }
         #expect(boxRows.count == 1, "Only one box row may sit at depth 0: \(rows.map(\.label))")
-        #expect(rows.contains(ConnectedDeviceTree.Row(label: "Other USB devices on this port", depth: 0)), "the devices sit under the other-devices heading")
+        #expect(rows.contains(ConnectedDeviceTree.Row(label: "Other USB Devices on This Port", depth: 0)), "the devices sit under the other-devices heading")
         // And the identity endpoint is NOT absorbed here, because the old layout
         // knows nothing about attribution.
         #expect(rows.contains { $0.device?.device.id == 2 })

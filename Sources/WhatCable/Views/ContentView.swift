@@ -17,6 +17,14 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var updates = UpdateChecker.shared
+    @Environment(\.isWindowSurface) private var isWindowSurface
+    /// When set, only this port (`serviceName`) is listed: the sidebar
+    /// window's per-port rows. Nil lists everything, as the popover does.
+    var portFilter: String? = nil
+
+    private var surfaceLayout: SurfaceLayout {
+        SurfaceLayout.make(isWindowSurface: isWindowSurface, maxPopoverHeight: refresh.maxPopoverHeight)
+    }
     /// Whether this Mac has no internal battery (desktop). A hardware fact that
     /// can't change during a session, so it's resolved once at launch and used
     /// as the initial state. Resolving it here rather than in `.onAppear` means
@@ -51,7 +59,7 @@ struct ContentView: View {
         if let route = refresh.activeProScreen,
            let screen = PluginRegistry.shared.proScreen(id: route.id, portCard: route.portCard) {
             ProScreenContainer(
-                isMenuBarMode: settings.useMenuBarMode,
+                isMenuBarMode: surfaceLayout.showsPopoverControls,
                 isPinned: refresh.keepOpen,
                 onTogglePin: { refresh.keepOpen.toggle() },
                 onBack: { refresh.activeProScreen = nil },
@@ -76,15 +84,18 @@ struct ContentView: View {
     /// crop the header (issue #600). The popover keeps the outer frame's min.
     @ViewBuilder
     private var flooredRootContent: some View {
-        if settings.useMenuBarMode {
-            rootContent
-        } else {
+        if surfaceLayout.appliesWindowFloor {
             rootContent.minimumFloor(height: 200)
+        } else {
+            rootContent
         }
     }
 
     var body: some View {
         flooredRootContent
+            // Every number in the popover and window uses monospaced
+            // digits, so values line up and don't shift as they change.
+            .monospacedDigit()
         // Width: wide enough for the widest Pro screen's own minWidth
         // (Negotiation 560, Power Monitor 520, Cable Diagnostics 500) so
         // content never overflows and clips.
@@ -108,19 +119,19 @@ struct ContentView: View {
         .frame(
             minWidth: 560,
             idealWidth: 560,
-            maxWidth: settings.useMenuBarMode ? 760 : .infinity,
-            minHeight: settings.useMenuBarMode ? 200 : nil,
+            maxWidth: surfaceLayout.maxWidth,
+            minHeight: surfaceLayout.minHeight,
             // Height cap comes from the app, which recomputes it from the
             // status item's screen on each open (issue #454): the fixed 760
             // used to exceed the usable height on small or heavily scaled
             // displays, so the popover grew off the top of the screen and the
             // header (with the settings gear) went out of reach. Larger screens
             // still get the full 760 since the app never raises the cap above it.
-            maxHeight: settings.useMenuBarMode ? refresh.maxPopoverHeight : .infinity,
+            maxHeight: surfaceLayout.maxHeight,
             // In a window taller than the screen, pin the screen to the top.
             // The default centring floated the header mid-window (issue #600).
             // The popover keeps its old alignment.
-            alignment: settings.useMenuBarMode ? .center : .top
+            alignment: surfaceLayout.topAligned ? .top : .center
         )
         // Opt-in solid popover background (issue #562). The popover's default
         // backdrop is translucent and picks up a bright desktop behind it;
@@ -131,11 +142,18 @@ struct ContentView: View {
         // AppKit outside it and stays translucent. Window mode already has a
         // solid background, so this is gated to menu-bar mode.
         .background {
-            if settings.useMenuBarMode && settings.solidMenuBarBackground {
+            if surfaceLayout.showsPopoverControls && settings.solidMenuBarBackground {
                 Color(nsColor: .windowBackgroundColor)
+                    .ignoresSafeArea()
+            } else {
+                // The design's surface: bright glass over the popover
+                // material, or the window's own background.
+                (surfaceLayout.showsPopoverControls ? Color.wxPopoverSurface : Color.wxWindowBackground)
                     .ignoresSafeArea()
             }
         }
+        // Primary text in the design's colour on both surfaces.
+        .foregroundStyle(Color.wxText)
         // `\.fontScale` is now injected at the NSHostingController root by
         // `ScaledHost`, which observes `FontScaleStore` so every SwiftUI
         // surface (popover, dock window, detached Pro windows, welcome,
@@ -331,14 +349,13 @@ struct ContentView: View {
             if let update = updates.available {
                 UpdateBanner(update: update)
             }
-            Divider()
             if isDesktopMac {
                 HStack(spacing: 4) {
                     Image(systemName: "info.circle")
                     Text(String(localized: "Desktop Mac: charger identity (FedDetails) is not available.", bundle: _coreLocalizedBundle))
                 }
-                .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .wxFont(.small)
+                .foregroundStyle(Color.wxText2)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
             }
@@ -366,8 +383,11 @@ struct ContentView: View {
             // fading-aware tracker) rather than raw `isPortLive`, so a
             // charger-only port whose power attribution flaps away for a
             // moment stays in the list instead of popping in and out (#536).
-            let visiblePorts = settings.hideEmptyPorts
-                ? portWatcher.ports.filter { port in
+            let candidatePorts = portFilter.map { name in portWatcher.ports.filter { $0.serviceName == name } }
+                ?? portWatcher.ports
+            // A port picked in the sidebar always shows, idle or not.
+            let visiblePorts = settings.hideEmptyPorts && portFilter == nil
+                ? candidatePorts.filter { port in
                     switch portVisibilityStates[port.serviceName] {
                     case .hidden: return false
                     case .live, .fading: return true
@@ -379,12 +399,14 @@ struct ContentView: View {
                         return isPortLive(port, structurallyScopedDevices: structurallyScopedByPort[port.serviceName] ?? [])
                     }
                 }
-                : portWatcher.ports
+                : candidatePorts
             // Native HDMI / built-in display ports come from a parallel source.
             // They only exist when a display is plugged in (the IOKit transport
             // node has no idle representation), so the list is empty whenever
             // the user has no HDMI display connected. Issue #352.
-            let builtInDisplayPorts = displayWatcher.builtInDisplayPorts
+            // A single-port view (sidebar port row) shows only that port.
+            let showsWholeMac = portFilter == nil
+            let builtInDisplayPorts = showsWholeMac ? displayWatcher.builtInDisplayPorts : []
             // Devices behind a Thunderbolt dock or display match no port
             // (issue #274). Group once: nest under the single connected
             // Thunderbolt port when unambiguous, else show a flat card.
@@ -416,9 +438,9 @@ struct ContentView: View {
                 isDesktopMac: isDesktopMac,
                 structurallyScoped: structurallyScopedIDsOnVisiblePorts
             )
-            let hasOffPortUSBContent = !tunnelledGroup.devices.isEmpty
+            let hasOffPortUSBContent = showsWholeMac && (!tunnelledGroup.devices.isEmpty
                 || !tunnelledGroup.internalHubDevices.isEmpty
-                || !structurallyScopedIDs.isEmpty
+                || !structurallyScopedIDs.isEmpty)
             if visiblePorts.isEmpty && builtInDisplayPorts.isEmpty && !hasOffPortUSBContent {
                 if portWatcher.ports.isEmpty {
                     noPortsState
@@ -429,7 +451,7 @@ struct ContentView: View {
                 let activePortCount = portWatcher.ports.filter { $0.connectionActive == true }.count
                 let chargerSourceCount = ChargerWattageSource.chargerSourceCount(
                     ports: portWatcher.ports, sources: powerWatcher.sources)
-                let adapter = SystemPower.currentAdapter()
+                let adapter = powerWatcher.adapter
                 // One AppleSmartBattery read per body pass, not three: the
                 // battery-full / is-charging / FedDetails values all come from
                 // the same registry entry, and `SystemPower.batteryFullyCharged()`
@@ -451,9 +473,31 @@ struct ContentView: View {
                 // here can't surface a charging claim.
                 let chargingPortKeys = PowerSource.portKeysWithLiveContract(
                     ports: portWatcher.ports, sources: powerWatcher.sources)
+                // Idle ports (nothing connected, nothing settling, no fault)
+                // are single lines in one grouped card below the others.
+                // Every other port keeps its full card and settling machine.
+                // Liveness once per port, shared by the grouping and the
+                // cards below (each call reads several watchers). Keyed by
+                // `port.id`, the key the ForEach uses; never traps on a
+                // repeated key.
+                let liveByPort = EmptyPortGrouping.livenessByID(visiblePorts) { port in
+                    isPortLive(port, structurallyScopedDevices: structurallyScopedByPort[port.serviceName] ?? [])
+                }
+                let idlePortIDs = Set(visiblePorts.filter { port in
+                    let live = liveByPort[port.id] ?? false
+                    return EmptyPortGrouping.isIdleRow(
+                        visibility: SettlingCardVisibilityResolver.resolveAtMount(
+                            portVisibilityStates[port.serviceName], isPortLiveNow: live),
+                        isLive: live,
+                        hasConnectionFault: faultTracker.diagnostic(for: port.portKey) != nil,
+                        isSidebarPick: portFilter != nil
+                    )
+                }.map(\.id))
+                let cardPorts = visiblePorts.filter { !idlePortIDs.contains($0.id) }
+                let idlePorts = visiblePorts.filter { idlePortIDs.contains($0.id) }
                 ScrollView {
-                    VStack(spacing: 12) {
-                        ForEach(visiblePorts) { port in
+                    VStack(spacing: 8) {
+                        ForEach(cardPorts) { port in
                             let portSources = powerWatcher.sources(for: port)
                             let wattageSource = ChargerWattageSource.resolve(
                                 portSources: portSources,
@@ -464,13 +508,14 @@ struct ContentView: View {
                             )
                             let generation = portWatcher.connectionSessionGeneration(for: port.id)
                             let structurallyScopedDevices = structurallyScopedByPort[port.serviceName] ?? []
-                            // Computed once and reused for both `isLive` and
-                            // the visibility resolution below (issue #585,
-                            // task 3), instead of calling `isPortLive` twice
-                            // per row.
-                            let portIsLive = isPortLive(port, structurallyScopedDevices: structurallyScopedDevices)
+                            // From `liveByPort` above (every card port is in
+                            // it), reused for both `isLive` and the visibility
+                            // resolution below (issue #585, task 3), instead of
+                            // calling `isPortLive` again per row.
+                            let portIsLive = liveByPort[port.id] ?? false
                             SettlingPortCardHost(
                                 port: port,
+                                portName: MainWindowView.shortName(for: port, among: portWatcher.ports),
                                 devices: matchingDevices(for: port),
                                 tunnelledDevices: port.serviceName == tunnelledGroup.hostPortServiceName ? tunnelledGroup.devices : [],
                                 structuralTunnelledDevices: structurallyScopedDevices,
@@ -543,6 +588,10 @@ struct ContentView: View {
                             // content past its dimmed value). Nothing left to
                             // apply here.
                         }
+                        if !idlePorts.isEmpty {
+                            EmptyPortsCard(ports: idlePorts, allPorts: portWatcher.ports)
+                                .transition(CardMotion.exit(reduceMotion: reduceMotion))
+                        }
                         // Tunnelled devices normally nest inside their host
                         // port's card (above). Fall back to a flat card when the
                         // host port can't show them: either it's unknown
@@ -553,13 +602,13 @@ struct ContentView: View {
                         let hostPortVisible = tunnelledGroup.hostPortServiceName.map { name in
                             visiblePorts.contains { $0.serviceName == name }
                         } ?? false
-                        if !hostPortVisible, !tunnelledGroup.devices.isEmpty {
+                        if showsWholeMac, !hostPortVisible, !tunnelledGroup.devices.isEmpty {
                             OtherUSBDevicesCard(devices: tunnelledGroup.devices, kind: .thunderboltTunnelled)
                         }
                         // internalHubDevices is already desktop-gated by group(),
                         // so it is empty on a laptop and this card renders only
                         // on Mac mini / Studio / Pro (issue #348).
-                        if !tunnelledGroup.internalHubDevices.isEmpty {
+                        if showsWholeMac, !tunnelledGroup.internalHubDevices.isEmpty {
                             OtherUSBDevicesCard(devices: tunnelledGroup.internalHubDevices, kind: .builtInUSBPort)
                         }
                         // Native HDMI ports render after the USB-C / MagSafe
@@ -570,57 +619,84 @@ struct ContentView: View {
                             BuiltInDisplayPortCard(port: hdmiPort)
                         }
                     }
-                    .padding(12)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 10)
+                    // The popover's footer card follows at the 8 pt card gap.
+                    .padding(.bottom, surfaceLayout.showsPopoverControls ? 8 : 10)
                 }
             }
-            Divider()
             footer
         }
     }
 
     private var header: some View {
-        HStack {
-            Image(systemName: "cable.connector.horizontal")
-                .scaledFont(.title2)
-            Text(AppInfo.name).scaledFont(.headline, weight: .bold)
-            Spacer()
-            ForEach(Array(PluginRegistry.shared.headerButtonBuilders.enumerated()), id: \.offset) { _, builder in
-                builder()
+        HStack(spacing: 11) {
+            WXAppIconTile(systemName: "cable.connector.horizontal")
+            VStack(alignment: .leading, spacing: 1) {
+                Text(AppInfo.name).wxFont(.title)
+                // Moved up from the footer: the one-line status under the
+                // app name in the shared WhatX header.
+                Text(String(localized: "\(deviceWatcher.devices.count) USB devices", bundle: _coreLocalizedBundle))
+                    .wxFont(.detail)
+                    .foregroundStyle(Color.wxText2)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
-            if settings.useMenuBarMode {
+            Spacer()
+            HStack(spacing: 2) {
+                // The window's sidebar lists the Pro tools, so its header
+                // leaves their buttons out.
+                let toolButtons = PluginRegistry.headerButtons(
+                    PluginRegistry.shared.headerButtons,
+                    sidebarTools: PluginRegistry.shared.sidebarTools,
+                    isWindowSurface: isWindowSurface
+                )
+                ForEach(Array(toolButtons.enumerated()), id: \.offset) { _, button in
+                    button.build()
+                }
+                // A thin divider between the tools and the app's own
+                // controls, only when there are tools to divide off.
+                if !toolButtons.isEmpty {
+                    WXCapsuleDivider()
+                }
+                if surfaceLayout.showsPopoverControls {
+                    Button {
+                        refresh.keepOpen.toggle()
+                    } label: {
+                        Image(systemName: refresh.keepOpen ? "pin.fill" : "pin")
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.wxIcon)
+                    .help(refresh.keepOpen
+                        ? String(localized: "Unpin (popover closes when you click away)", bundle: _coreLocalizedBundle)
+                        : String(localized: "Keep window open", bundle: _coreLocalizedBundle))
+                }
                 Button {
-                    refresh.keepOpen.toggle()
+                    refresh.bump()
                 } label: {
-                    Image(systemName: refresh.keepOpen ? "pin.fill" : "pin")
+                    Image(systemName: "arrow.clockwise")
+                        .frame(width: 20, height: 20)
+                        .contentShape(Rectangle())
+                        .rotationEffect(.degrees(refreshIconRotation))
+                }
+                .buttonStyle(.wxIcon)
+                .help(String(localized: "Refresh", bundle: _coreLocalizedBundle))
+                Button {
+                    refresh.showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.borderless)
-                .help(refresh.keepOpen
-                    ? String(localized: "Unpin (popover closes when you click away)", bundle: _coreLocalizedBundle)
-                    : String(localized: "Keep window open", bundle: _coreLocalizedBundle))
+                .buttonStyle(.wxIcon)
+                .help(String(localized: "Settings", bundle: _coreLocalizedBundle))
             }
-            Button {
-                refresh.bump()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .frame(width: 20, height: 20)
-                    .contentShape(Rectangle())
-                    .rotationEffect(.degrees(refreshIconRotation))
-            }
-            .buttonStyle(.borderless)
-            .help(String(localized: "Refresh", bundle: _coreLocalizedBundle))
-            Button {
-                refresh.showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .frame(width: 20, height: 20)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .help(String(localized: "Settings", bundle: _coreLocalizedBundle))
+            .wxToolbarCapsule()
         }
-        .padding(12)
+        .padding(.horizontal, 14)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
         .background(
             Button("") {
                 refresh.showSettings = true
@@ -631,53 +707,115 @@ struct ContentView: View {
         )
     }
 
+    /// In the popover, the footer rows sit in one card like the other areas:
+    /// the shared card fill and radius, the row separator between rows, and
+    /// a 4 pt inset so each row's hover fill stays inside the card's corners
+    /// (4 + the row's own 10 puts the labels 14 in, as in the other cards).
+    /// The window keeps its footer bar under a separator line.
+    @ViewBuilder
     private var footer: some View {
-        HStack {
-            Toggle(String(localized: "Show technical details", bundle: _coreLocalizedBundle), isOn: $settings.showTechnicalDetails)
+        if surfaceLayout.showsPopoverControls {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(footerRows.enumerated()), id: \.offset) { index, row in
+                    row
+                        .padding(.horizontal, 4)
+                        .overlay(alignment: .top) {
+                            if index > 0 {
+                                Rectangle().fill(Color.wxSeparator).frame(height: 0.5)
+                            }
+                        }
+                }
+            }
+            .padding(.vertical, 4)
+            .wxCardBackground()
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(footerRows.enumerated()), id: \.offset) { _, row in row }
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 6)
+            .padding(.bottom, 6)
+            .wxSeparatorAbove()
+        }
+    }
+
+    /// Each footer row, in order. A row is drawn only when this surface
+    /// shows it.
+    private var footerRows: [AnyView] {
+        var rows: [AnyView] = []
+        rows.append(AnyView(
+            // The technical-details switch keeps its own line: a switch
+            // doesn't fit the icon-label-trailing row.
+            HStack(spacing: 10) {
+                WXRowIcon(systemName: "wrench.and.screwdriver")
+                Toggle(isOn: $settings.showTechnicalDetails) {
+                    Text(String(localized: "Show technical details", bundle: _coreLocalizedBundle))
+                        .wxFont(.body)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 .toggleStyle(.switch)
                 .controlSize(.mini)
-                .scaledFont(.caption)
-            Spacer()
-            Text(String(localized: "\(deviceWatcher.devices.count) USB devices", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption)
-                .foregroundStyle(.secondary)
-            Text(verbatim: "·").scaledFont(.caption).foregroundStyle(.secondary)
-            Button {
-                NSWorkspace.shared.open(AppInfo.releaseURL)
-            } label: {
-                Text(verbatim: "v\(AppInfo.version)")
-                    .scaledFont(.caption)
-                    .underline()
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.tint)
-            Text(verbatim: "· \(AppInfo.credit)")
-                .scaledFont(.caption)
-                .foregroundStyle(.tertiary)
-            Text(verbatim: "·").scaledFont(.caption).foregroundStyle(.secondary)
-            ForEach(Array(PluginRegistry.shared.footerButtonBuilders.enumerated()), id: \.offset) { _, builder in
-                builder()
-            }
-            Button(String(localized: "Quit", bundle: _coreLocalizedBundle)) { NSApplication.shared.terminate(nil) }
-                .buttonStyle(.borderless)
-                .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+            .wxRow()
+        ))
+        // Popover only: the window has no need to open itself.
+        if surfaceLayout.showsPopoverControls {
+            rows.append(AnyView(
+                Button {
+                    AppDelegate.shared?.openMainWindow()
+                } label: {
+                    HStack(spacing: 10) {
+                        WXRowIcon(systemName: "macwindow")
+                        Text(String(localized: "Open \(AppInfo.name)", bundle: _coreLocalizedBundle))
+                            .wxFont(.body)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.wxPressable)
+                .wxRow()
+            ))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        if surfaceLayout.showsQuitInFooter {
+            rows.append(AnyView(
+                HStack(spacing: 10) {
+                    QuitAppButton()
+                    ForEach(Array(PluginRegistry.shared.footerButtonBuilders.enumerated()), id: \.offset) { _, builder in
+                        builder()
+                    }
+                    AppVersionButton()
+                }
+                .wxRow()
+            ))
+        } else if !PluginRegistry.shared.footerButtonBuilders.isEmpty {
+            rows.append(AnyView(
+                // The window's sidebar holds Quit and the version; any
+                // plugin footer buttons keep their row here.
+                HStack(spacing: 10) {
+                    Spacer(minLength: 0)
+                    ForEach(Array(PluginRegistry.shared.footerButtonBuilders.enumerated()), id: \.offset) { _, builder in
+                        builder()
+                    }
+                }
+                .wxRow()
+            ))
+        }
+        return rows
     }
 
     private var noPortsState: some View {
         VStack(spacing: 8) {
             Image(systemName: "powerplug")
                 .scaledFont(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.wxText2)
             Text(String(localized: "No USB-C ports detected", bundle: _coreLocalizedBundle))
-                .scaledFont(.headline, weight: .bold)
+                .wxFont(.heading)
             Text(String(localized: "This Mac doesn't seem to expose its port-controller services. Hit refresh, or check System Information > USB.", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption)
+                .wxFont(.body)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.wxText2)
                 .padding(.horizontal, 32)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -688,13 +826,13 @@ struct ContentView: View {
         VStack(spacing: 8) {
             Image(systemName: "cable.connector.slash")
                 .scaledFont(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.wxText2)
             Text(String(localized: "Nothing connected", bundle: _coreLocalizedBundle))
-                .scaledFont(.headline, weight: .bold)
+                .wxFont(.heading)
             Text(emptyPortsSummary)
-                .scaledFont(.caption)
+                .wxFont(.body)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.wxText2)
                 .padding(.horizontal, 32)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -743,7 +881,7 @@ struct ContentView: View {
     /// adapter, which clears on unplug, so a lingering `connectionActive` can't
     /// keep the port live.
     private var chargerAttached: Bool {
-        (SystemPower.currentAdapter()?.watts ?? 0) > 0
+        (powerWatcher.adapter?.watts ?? 0) > 0
     }
 
     /// Match USB devices to their physical port. The IOKit relationship
@@ -791,6 +929,39 @@ struct ContentView: View {
     }
 }
 
+/// "Quit WhatCable": the popover's footer row and the window's sidebar.
+struct QuitAppButton: View {
+    var body: some View {
+        Button {
+            NSApplication.shared.terminate(nil)
+        } label: {
+            HStack(spacing: 10) {
+                WXRowIcon(systemName: "power")
+                Text(String(localized: "Quit \(AppInfo.name)", bundle: _coreLocalizedBundle))
+                    .wxFont(.body)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.wxPressable)
+    }
+}
+
+/// The version, opening the release notes.
+struct AppVersionButton: View {
+    var body: some View {
+        Button {
+            NSWorkspace.shared.open(AppInfo.releaseURL)
+        } label: {
+            Text(verbatim: "v\(AppInfo.version)")
+                .wxFont(.detail, monospacedDigit: true)
+                .foregroundStyle(Color.wxText2)
+                .fixedSize()
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct UpdateBanner: View {
     let update: AvailableUpdate
     @ObservedObject private var installer = Installer.shared
@@ -801,9 +972,9 @@ struct UpdateBanner: View {
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "WhatCable \(update.version) is available", bundle: _coreLocalizedBundle))
-                    .scaledFont(.callout, weight: .bold)
+                    .wxFont(.heading)
                 statusLine
-                    .scaledFont(.caption).foregroundStyle(.secondary)
+                    .wxFont(.small).foregroundStyle(Color.wxText2)
             }
             Spacer()
             actionButtons
@@ -836,7 +1007,7 @@ struct UpdateBanner: View {
         case .failed(let message):
             Text(String(localized: "Install failed: \(message)", bundle: _coreLocalizedBundle)).foregroundStyle(.red)
         case .blocked(let message):
-            Text(message).foregroundStyle(.orange)
+            Text(message).foregroundStyle(Color.wxOrange)
         }
     }
 
@@ -924,9 +1095,9 @@ struct OtherUSBDevicesCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "cable.connector.horizontal")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.wxText2)
                 Text(title)
-                    .scaledFont(.headline, weight: .semibold)
+                    .wxFont(.heading)
             }
             if kind == .builtInUSBPort {
                 // One tree per physical port, with a header naming the
@@ -936,8 +1107,8 @@ struct OtherUSBDevicesCard: View {
                 ForEach(builtInGroups, id: \.portNodeName) { group in
                     if let connector = group.connector, let number = group.portNumber {
                         Text(String(localized: "Built-in \(connector) port \(number)", bundle: _coreLocalizedBundle))
-                            .scaledFont(.caption, weight: .semibold)
-                            .foregroundStyle(.secondary)
+                            .wxFont(.small, weight: .semibold)
+                            .foregroundStyle(Color.wxText2)
                             .padding(.top, 2)
                         // Flat tree, no bus sub-headers: a USB-A port's USB2
                         // and USB3 personas sit on different buses, and
@@ -955,12 +1126,12 @@ struct OtherUSBDevicesCard: View {
                 GroupedUSBDeviceList(devices: devices)
             }
             Text(footer)
-                .scaledFont(.caption)
-                .foregroundStyle(.secondary)
+                .wxFont(.small)
+                .foregroundStyle(Color.wxText2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .wxCardBackground()
     }
 }
 
@@ -985,8 +1156,8 @@ struct GroupedUSBDeviceList: View {
         if let groups = USBDeviceNode.groupedByBus(from: devices) {
             ForEach(groups, id: \.bus) { group in
                 Text(verbatim: USBDeviceNode.busLabel(group.bus))
-                    .scaledFont(.caption, weight: .semibold)
-                    .foregroundStyle(.secondary)
+                    .wxFont(.small, weight: .semibold)
+                    .foregroundStyle(Color.wxText2)
                     .padding(.top, 2)
                 ForEach(USBDeviceNode.flatten(group.roots)) { node in
                     USBDeviceRow(node: node)
@@ -1071,13 +1242,16 @@ struct USBDeviceRow: View {
         // under a dock still gets its connector.
         let prefix = depth > 0 ? "\u{21B3} " : ""
         Text(verbatim: "\(prefix)\(text)")
-            .scaledFont(.callout)
+            .wxFont(.body)
             .padding(.leading, CGFloat(depth) * 16)
     }
 }
 
 struct PortCard: View {
     let port: AppleHPMInterface
+    /// The sidebar's short name ("USB-C 2"); nil falls back to the port's
+    /// own description.
+    var portName: String? = nil
     let devices: [USBDevice]
     /// USB devices reached over a Thunderbolt tunnel that belong behind this
     /// port's dock or display (issue #274), for devices with NO structural
@@ -1119,7 +1293,8 @@ struct PortCard: View {
     let batteryIsCharging: Bool?
     /// Live SMC charge state (nil: use the two battery-record flags).
     let batteryChargeState: BatteryChargeState?
-    /// System-wide adapter info from `SystemPower.currentAdapter()`.
+    /// System-wide adapter info: `SystemPower.currentAdapter()` as of the
+    /// power watcher's last read.
     /// Threaded through so the "Charger: <Manufacturer> <Name>" bullet
     /// can fire on the active charging port.
     let adapter: AdapterInfo?
@@ -1167,6 +1342,24 @@ struct PortCard: View {
     /// deliberately: a user inspecting one dock should not have every other
     /// card expand with it.
     @State private var showHubs = false
+    /// The popover's Details row. Nil means "not touched since the popover
+    /// opened": the facts then start closed, or open when a fact line warns
+    /// (`FactsDisclosure.startsExpanded`).
+    @State private var factsExpandedChoice: Bool?
+    @Environment(\.isWindowSurface) private var isWindowSurface
+
+    private var factsStartExpanded: Bool {
+        FactsDisclosure.startsExpanded(
+            classification: cableEmarker.flatMap { CableClassification.resolve(identity: $0, port: port) }
+        )
+    }
+
+    private var factsExpanded: Binding<Bool> {
+        Binding(
+            get: { factsExpandedChoice ?? factsStartExpanded },
+            set: { factsExpandedChoice = $0 }
+        )
+    }
 
     var summary: PortSummary {
         PortSummary(
@@ -1271,19 +1464,24 @@ struct PortCard: View {
     /// app disagreed with the CLI on the most common setup there is.
     @ViewBuilder
     private func deviceTree(_ devices: [USBDevice], title: String, note: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .scaledFont(.subheadline, weight: .semibold)
-                .foregroundStyle(.secondary)
-            GroupedUSBDeviceList(devices: devices)
+        // A fact card like the ones above. The list is shared with the
+        // standalone "Other USB devices" card, so it stays one block here
+        // rather than one card row per device.
+        VStack(alignment: .leading, spacing: 0) {
+            FactCardHeader(title: title)
+            VStack(alignment: .leading, spacing: 4) {
+                GroupedUSBDeviceList(devices: devices)
+            }
+            .wxFactRow()
             if let note {
                 Text(note)
-                    .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .wxFont(.small)
+                    .foregroundStyle(Color.wxText2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .wxFactRow()
             }
         }
-        .padding(.leading, 48)
-        .padding(.top, 4)
+        .wxFactCard()
     }
 
     /// The "Connected devices" list built from pre-labelled rows
@@ -1292,10 +1490,9 @@ struct PortCard: View {
     /// monitors and USB devices indented under it.
     @ViewBuilder
     private func rowTree(_ rows: [ConnectedDeviceTree.Row], title: String, hiddenHubs: Int = 0) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .scaledFont(.subheadline, weight: .semibold)
-                .foregroundStyle(.secondary)
+        // A fact card like the ones above: one row per device.
+        VStack(alignment: .leading, spacing: 0) {
+            FactCardHeader(title: title)
             // Device rows key on the IOKit entry ID so USBDeviceRow's expanded
             // state follows its device across a replug that reorders the list.
             // Offset-keying them would migrate the state to whichever device
@@ -1318,11 +1515,14 @@ struct PortCard: View {
                     // connector from the same value, which dropped the "↳" from
                     // any device rooting its own subtree.
                     USBDeviceRow(node: node, displayDepth: row.depth, label: row.label)
+                        .wxFactRow()
                 } else {
                     let prefix = row.depth > 0 ? "\u{21B3} " : "\u{2022} "
                     Text(verbatim: "\(prefix)\(row.label)")
-                        .scaledFont(.callout)
+                        .wxFont(.body)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, CGFloat(row.depth) * 16)
+                        .wxFactRow()
                 }
             }
             if hiddenHubs > 0 || showHubs {
@@ -1336,15 +1536,14 @@ struct PortCard: View {
                     Text(showHubs
                          ? String(localized: "Hide hubs", bundle: _coreLocalizedBundle)
                          : String(localized: "Show \(hiddenHubs) hubs", bundle: _coreLocalizedBundle))
-                        .scaledFont(.caption)
+                        .wxFont(.detail)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color.accentColor)
-                .padding(.top, 2)
+                .wxFactRow()
             }
         }
-        .padding(.leading, 48)
-        .padding(.top, 4)
+        .wxFactCard()
     }
 
     private var cableEmarker: USBPDSOP? {
@@ -1359,10 +1558,10 @@ struct PortCard: View {
         let summary = self.summary
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: summary.icon)
-                    .scaledFont(.title2)
-                    .foregroundStyle(summary.iconColor)
-                    .frame(width: 36)
+                WXIconTile(tint: summary.iconColor, fill: summary.iconFill) {
+                    Image(systemName: summary.icon)
+                        .scaledFont(.title3)
+                }
                 // Split into three rows instead of one HStack (issue #584):
                 // trailing labels (the Diagnostics button, cable-tracking
                 // control) used to share a row with the headline/subtitle,
@@ -1372,41 +1571,15 @@ struct PortCard: View {
                 // own row means they can never constrain the headline or
                 // subtitle width, which now each get the full card width.
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .top, spacing: 12) {
-                        Text(port.portDescription ?? port.serviceName)
-                            .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
-                            .layoutPriority(1)
-                        Spacer()
-                        // Diagnostics (and any other trailing plugin button) only
-                        // makes sense once a cable is actually connected (owner
-                        // ruling, issue #585, task 2: "no need for diagnostics to
-                        // show until there is a cable connected"). Gating on `isLive`
-                        // hides it on every disconnected card, launch-time empty
-                        // ports included, not just the `.retained` steady state task
-                        // 1 fixes above.
-                        if isLive {
-                            let ctx = PortCardContext(
-                                portKey: port.portKey,
-                                portNumber: port.portNumber,
-                                serviceName: port.serviceName,
-                                portTypeDescription: port.portTypeDescription,
-                                pinConfiguration: port.pinConfiguration,
-                                plugOrientation: port.plugOrientation
-                            )
-                            ForEach(Array(PluginRegistry.shared.portCardTrailingBuilders.enumerated()), id: \.offset) { _, builder in
-                                if let view = builder(ctx) {
-                                    view
-                                }
-                            }
-                        }
-                    }
+                    Text(verbatim: portName ?? port.portDescription ?? port.serviceName)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
                     Text(summary.headline)
-                        .scaledFont(.title3, weight: .bold)
+                        .wxFont(.title)
                     if !summary.subtitle.isEmpty {
                         Text(summary.subtitle)
-                            .scaledFont(.callout)
-                            .foregroundStyle(.secondary)
+                            .wxFont(.detail)
+                            .foregroundStyle(Color.wxText2)
                     }
                 }
             }
@@ -1415,24 +1588,38 @@ struct PortCard: View {
             // most urgent thing on the card, so it leads the callout group.
             if let connectionDiagnostic {
                 ConnectionBanner(diagnostic: connectionDiagnostic)
-                    .padding(.leading, 48)
             }
 
-            if let diag = ChargingDiagnostic(port: port, sources: powerSources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, accessoryIdentity: accessoryIdentity) {
-                DiagnosticBanner(diagnostic: diag)
-                    .padding(.leading, 48)
-            }
+            let chargingDiag = ChargingDiagnostic(port: port, sources: powerSources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, accessoryIdentity: accessoryIdentity)
 
-            if let dataDiag = DataLinkDiagnostic(
+            let dataDiag = DataLinkDiagnostic(
                 port: port,
                 identities: identities,
                 devices: devices,
                 usb3Transports: usb3Transports,
                 cio: cioCapability,
                 thunderboltSwitches: thunderboltSwitches
-            ) {
+            )
+
+            // At most one step chain, only when an existing verdict names the
+            // limit: the data verdict's first, else the charging one's. Each
+            // sits directly above the callout that states its verdict.
+            let chains = PortChain.chains(data: dataDiag, charging: chargingDiag?.bottleneck)
+
+            if let chain = chains.charging {
+                PortChainView(chain: chain)
+                    .padding(.top, 2)
+            }
+            if let diag = chargingDiag {
+                DiagnosticBanner(diagnostic: diag)
+            }
+
+            if let chain = chains.data {
+                PortChainView(chain: chain)
+                    .padding(.top, 2)
+            }
+            if let dataDiag {
                 DataLinkBanner(diagnostic: dataDiag)
-                    .padding(.leading, 48)
             }
 
             // One banner per connected monitor (a dock can drive several
@@ -1442,7 +1629,6 @@ struct PortCard: View {
             ForEach(Array(displayPorts.enumerated()), id: \.offset) { _, displayPort in
                 if let displayDiag = DisplayDiagnostic(dp: displayPort, cable: cableEmarker, port: port) {
                     DisplayBanner(diagnostic: displayDiag)
-                        .padding(.leading, 48)
                 }
             }
 
@@ -1453,7 +1639,6 @@ struct PortCard: View {
                 let trust = CableTrustReport(identity: cable, partner: cablePartner)
                 if !trust.isEmpty {
                     TrustFlagsCard(flags: trust.flags)
-                        .padding(.leading, 48)
                 }
             }
 
@@ -1463,48 +1648,22 @@ struct PortCard: View {
             // degraded link.
             if let billboard = port.billboardDevice(among: devices) {
                 HStack(alignment: .top, spacing: 6) {
-                    Text(verbatim: "•").foregroundStyle(.secondary)
+                    Text(verbatim: "•").foregroundStyle(Color.wxText2)
                     Text(billboard.billboardPresenceLabel(bundle: _coreLocalizedBundle))
-                        .scaledFont(.callout)
+                        .wxFont(.body)
                     Spacer()
                 }
-                .padding(.leading, 48)
             }
 
-            if !summary.groups.isEmpty {
-                // One subheading per source, replacing the old single "Cable
-                // details" heading. The card's facts come from four places
-                // with four different reliabilities (the cable's e-marker and
-                // the charger both make claims; the Mac measures; our database
-                // is our own records), and a flat list of equal-weight bullets
-                // let a claim read as a fact. The extra top gap still marks the
-                // break from the callout verdicts above.
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(summary.groups, id: \.kind) { group in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(group.header)
-                                .scaledFont(.subheadline, weight: .semibold)
-                                .foregroundStyle(.secondary)
-                            // The group's state, e.g. "not read on this
-                            // connection". Deliberately not a bullet: it is not
-                            // one of the facts, it is why there are none.
-                            if let subtitle = group.subtitle, !subtitle.isEmpty {
-                                Text(subtitle)
-                                    .scaledFont(.callout)
-                                    .foregroundStyle(.secondary)
-                            }
-                            ForEach(group.lines, id: \.self) { line in
-                                HStack(alignment: .top, spacing: 6) {
-                                    Text(verbatim: "•").foregroundStyle(.secondary)
-                                    Text(line).scaledFont(.callout)
-                                    Spacer()
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.leading, 48)
-                .padding(.top, 4)
+            let detailsExpanded = factsExpanded.wrappedValue
+            let shows = { (section: FactsDisclosure.Section) in
+                FactsDisclosure.shows(section, isWindowSurface: isWindowSurface, expanded: detailsExpanded)
+            }
+            // A missing-cable-details hint stays out from behind the row.
+            if let hint = FactsDisclosure.visibleHint(
+                summary, isWindowSurface: isWindowSurface, expanded: detailsExpanded
+            ) {
+                FactGroupSubtitle(text: hint)
             }
 
             let connectedRows = ConnectedDeviceTree.rows(
@@ -1516,45 +1675,67 @@ struct PortCard: View {
                 cioCapability: cioCapability,
                 hubs: showHubs ? .all : .endpointsOnly
             )
-            if !connectedRows.isEmpty {
-                // Count what is ACTUALLY hidden by diffing the two views, not by
-                // counting hubs. Those differ on the all-hub fallback path,
-                // where collapsing would leave an empty section so the full
-                // tree is shown instead: counting hubs there produced a
-                // "Show 9 hubs" button next to nine visible hubs, and clicking
-                // it changed the caption without changing a single row.
-                let shownIDs = Set(connectedRows.compactMap { $0.device?.id })
-                let allRows = ConnectedDeviceTree.rows(
-                    devices: devices,
-                    tunnelledDevices: structuralTunnelledDevices,
-                    port: port,
-                    thunderboltSwitches: thunderboltSwitches,
-                    displayPorts: displayPorts,
-                    cioCapability: cioCapability,
-                    hubs: .all
-                )
-                let hiddenHubs = allRows.compactMap { $0.device?.id }
-                    .filter { !shownIDs.contains($0) }
-                    .count
-                rowTree(
-                    connectedRows,
-                    title: String(localized: "Connected devices", bundle: _coreLocalizedBundle),
-                    hiddenHubs: hiddenHubs
-                )
-            }
+            let showsFactCards = (!summary.groups.isEmpty && shows(.factGroups))
+                || (!connectedRows.isEmpty && shows(.connectedDevices))
+                || (!tunnelledDevices.isEmpty && shows(.tunnelledDevices))
+                || (!powerSources.isEmpty && isLive && shows(.powerProfiles))
+            if showsFactCards {
+                // The fact cards, connected devices and power profiles in one
+                // stack, so every card sits the same 8 pt from the next.
+                VStack(alignment: .leading, spacing: 8) {
+                    if !summary.groups.isEmpty, shows(.factGroups) {
+                        // One card per source, replacing the old single "Cable
+                        // details" heading. The card's facts come from four places
+                        // with four different reliabilities (the cable's e-marker and
+                        // the charger both make claims; the Mac measures; our database
+                        // is our own records), and a flat list of equal-weight bullets
+                        // let a claim read as a fact. Each line is one existing
+                        // localised sentence, shown whole on its own row.
+                        ForEach(summary.groups, id: \.kind) { group in
+                            FactGroupCard(group: group)
+                        }
+                    }
 
-            if !tunnelledDevices.isEmpty {
-                deviceTree(
-                    tunnelledDevices,
-                    title: String(localized: "Connected over Thunderbolt", bundle: _coreLocalizedBundle),
-                    note: String(localized: "Reached through a Thunderbolt dock or display, so there's no cable, power, or Thunderbolt data for them.", bundle: _coreLocalizedBundle)
-                )
-            }
+                    if !connectedRows.isEmpty, shows(.connectedDevices) {
+                        // Count what is ACTUALLY hidden by diffing the two views, not by
+                        // counting hubs. Those differ on the all-hub fallback path,
+                        // where collapsing would leave an empty section so the full
+                        // tree is shown instead: counting hubs there produced a
+                        // "Show 9 hubs" button next to nine visible hubs, and clicking
+                        // it changed the caption without changing a single row.
+                        let shownIDs = Set(connectedRows.compactMap { $0.device?.id })
+                        let allRows = ConnectedDeviceTree.rows(
+                            devices: devices,
+                            tunnelledDevices: structuralTunnelledDevices,
+                            port: port,
+                            thunderboltSwitches: thunderboltSwitches,
+                            displayPorts: displayPorts,
+                            cioCapability: cioCapability,
+                            hubs: .all
+                        )
+                        let hiddenHubs = allRows.compactMap { $0.device?.id }
+                            .filter { !shownIDs.contains($0) }
+                            .count
+                        rowTree(
+                            connectedRows,
+                            title: String(localized: "Connected devices", bundle: _coreLocalizedBundle),
+                            hiddenHubs: hiddenHubs
+                        )
+                    }
 
-            if !powerSources.isEmpty && isLive {
-                PowerSourceList(sources: powerSources)
-                    .padding(.leading, 48)
-                    .padding(.top, 4)
+                    if !tunnelledDevices.isEmpty, shows(.tunnelledDevices) {
+                        deviceTree(
+                            tunnelledDevices,
+                            title: String(localized: "Connected over Thunderbolt", bundle: _coreLocalizedBundle),
+                            note: String(localized: "Reached through a Thunderbolt dock or display, so there's no cable, power, or Thunderbolt data for them.", bundle: _coreLocalizedBundle)
+                        )
+                    }
+
+                    if !powerSources.isEmpty && isLive, shows(.powerProfiles) {
+                        PowerSourceList(sources: powerSources)
+                    }
+                }
+                .padding(.top, 4)
             }
 
             // Trust card is rendered up with the callouts above; only the
@@ -1565,19 +1746,61 @@ struct PortCard: View {
             // a report would carry nothing the DB could use. Gated on the
             // PORT fact (`parentPortType`, the one source of truth this
             // whole feature reads), not on the e-marker payload being empty.
-            if let cable = cableEmarker, cable.parentPortType != PortIdentity.magSafeTypeCode {
+            let reportableCable = cableEmarker.flatMap { $0.parentPortType != PortIdentity.magSafeTypeCode ? $0 : nil }
+            if let cable = reportableCable, shows(.reportCable) {
                 HStack {
                     Spacer()
                     Button {
                         reportingCable = cable
                     } label: {
                         Label(String(localized: "Report this cable", bundle: _coreLocalizedBundle), systemImage: "exclamationmark.bubble")
-                            .scaledFont(.caption)
+                            .wxFont(.detail, weight: .medium)
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.wxCapsule)
                     .help(String(localized: "File a GitHub issue with this cable's e-marker fingerprint", bundle: _coreLocalizedBundle))
                 }
-                .padding(.leading, 48)
+            }
+
+            // The plugin buttons (Add this cable, Diagnostics) in one row at
+            // the foot of the card. Only once a cable is actually connected
+            // (owner ruling, issue #585, task 2: "no need for diagnostics to
+            // show until there is a cable connected"). Gating on `isLive`
+            // hides them on every disconnected card, launch-time empty ports
+            // included.
+            let actionViews = isLive ? PluginRegistry.shared.portCardTrailingBuilders.compactMap { builder in
+                builder(PortCardContext(
+                    portKey: port.portKey,
+                    portNumber: port.portNumber,
+                    serviceName: port.serviceName,
+                    portTypeDescription: port.portTypeDescription,
+                    pinConfiguration: port.pinConfiguration,
+                    plugOrientation: port.plugOrientation
+                ))
+            } : []
+            let presentSections = Set<FactsDisclosure.Section>([
+                summary.groups.isEmpty ? nil : .factGroups,
+                connectedRows.isEmpty ? nil : .connectedDevices,
+                tunnelledDevices.isEmpty ? nil : .tunnelledDevices,
+                (!powerSources.isEmpty && isLive) ? .powerProfiles : nil,
+                reportableCable == nil ? nil : .reportCable,
+            ].compactMap { $0 })
+            let showsDetailsToggle = FactsDisclosure.showsToggle(
+                isWindowSurface: isWindowSurface, present: presentSections
+            )
+            if !actionViews.isEmpty || showsDetailsToggle {
+                HStack(spacing: 6) {
+                    if showsDetailsToggle {
+                        FactsDisclosureToggle(isExpanded: factsExpanded)
+                    }
+                    Spacer(minLength: 0)
+                    ForEach(Array(actionViews.enumerated()), id: \.offset) { _, view in
+                        view
+                    }
+                }
+                .padding(.top, 10)
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.wxSeparator).frame(height: 0.5)
+                }
             }
 
             // Owner ruling, issue #585: "clearly the technical details
@@ -1602,7 +1825,14 @@ struct PortCard: View {
             }
         }
         .padding(14)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .wxCardBackground()
+        // The Details row starts collapsed each time the status item's
+        // popover opens (not any other popover in the app).
+        .onReceive(NotificationCenter.default.publisher(for: NSPopover.willShowNotification)) { note in
+            if MenuBarSurfaces.isStatusPopover(note.object, statusPopover: AppDelegate.shared?.statusPopover) {
+                factsExpandedChoice = nil
+            }
+        }
         // Re-renders the card once this connection session's e-marker read
         // window elapses, so "Reading cable details…" doesn't get stuck
         // forever without a fresh watcher publication. Keyed by port id +
@@ -1626,6 +1856,68 @@ struct PortCard: View {
 
 }
 
+/// One fact group (e-marker, measured, database, charger) as a card: its
+/// heading, an optional state line, then one row per existing line with
+/// hairlines between. Lines are whole localised sentences, so they are
+/// never split into label and value.
+struct FactGroupCard: View {
+    let group: BulletGroup
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FactCardHeader(title: group.header)
+            // The group's state, e.g. "not read on this connection". Not a
+            // row: it is not one of the facts, it is why there are none.
+            if let subtitle = group.subtitle, !subtitle.isEmpty {
+                FactGroupSubtitle(text: subtitle)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
+            ForEach(group.lines, id: \.self) { line in
+                Text(line)
+                    .wxFont(.body, monospacedDigit: true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .wxFactRow()
+            }
+        }
+        .wxFactCard()
+    }
+}
+
+/// The title of a fact card: the per-source cards, connected devices and
+/// power profiles all share it.
+struct FactCardHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .wxFont(.heading)
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+    }
+}
+
+extension View {
+    /// One row of a fact card: full width, 12 pt in, with the row separator
+    /// above it (the first row's line sits under the card's title).
+    func wxFactRow() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .overlay(alignment: .top) {
+                Rectangle().fill(Color.wxSeparator).frame(height: 0.5)
+            }
+    }
+
+    /// A fact card's box. Separated from the port card around it by fill,
+    /// not an outline.
+    func wxFactCard() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.wxFill.opacity(0.5), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
 /// Visual weight of a top-of-card callout, by severity. Warnings get a filled
 /// box so they stand out; positive, info, and neutral notes are lighter (no
 /// fill) so the eye lands on problems first within the callout group.
@@ -1638,14 +1930,25 @@ enum CalloutRole {
 
     var accent: Color {
         switch self {
-        case .warning: return .orange
+        case .warning: return .wxOrange
         // Amber, distinct from the orange warning tier so the eye can tell a
         // "worth a look" note (repeated drops) from an "act now" one
         // (overcurrent, cable bottleneck).
         case .caution: return Color(red: 0.85, green: 0.6, blue: 0.0)
-        case .positive: return .green
-        case .info: return .blue
-        case .neutral: return .secondary
+        case .positive: return .wxGreen
+        case .info: return .wxBlue
+        case .neutral: return .wxText2
+        }
+    }
+
+    /// Palette tint behind the callout, where the accent is a palette
+    /// colour. Nil falls back to the accent at 12%.
+    var fill: Color? {
+        switch self {
+        case .warning: return .wxOrangeTint
+        case .positive: return .wxGreenTint
+        case .info: return .wxBlueTint
+        case .caution, .neutral: return nil
         }
     }
 
@@ -1660,7 +1963,7 @@ extension View {
         self
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(role.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+            .wxTinted(role.accent, fill: role.fill)
     }
 }
 
@@ -1677,12 +1980,12 @@ struct CalloutBanner: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
                 .foregroundStyle(role.accent)
-                .scaledFont(.callout)
+                .wxFont(.heading, weight: .regular)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).scaledFont(.callout, weight: .bold)
+                Text(title).wxFont(.heading)
                 Text(detail)
-                    .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .wxFont(.small)
+                    .foregroundStyle(Color.wxText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -1762,9 +2065,14 @@ struct ConnectionBanner: View {
 struct DisplayBanner: View {
     let diagnostic: DisplayDiagnostic
 
-    private var role: CalloutRole {
-        switch diagnostic.bottleneck {
-        case .fine, .compressionActive: return .positive
+    var role: CalloutRole { Self.role(for: diagnostic.bottleneck) }
+
+    /// Compression (DSC) is an informational note, not a reassurance or a
+    /// problem, so it takes the blue info tint.
+    static func role(for bottleneck: DisplayDiagnostic.Bottleneck) -> CalloutRole {
+        switch bottleneck {
+        case .fine: return .positive
+        case .compressionActive: return .info
         case .belowMonitorMax, .adapterLimit: return .warning
         case .unknownMode: return .neutral
         }
@@ -1805,7 +2113,7 @@ struct ProScreenContainer<Content: View>: View {
                         String(localized: "Back", bundle: _coreLocalizedBundle),
                         systemImage: "chevron.left"
                     )
-                    .scaledFont(.callout)
+                    .wxFont(.body)
                 }
                 .buttonStyle(.borderless)
                 .keyboardShortcut(.escape, modifiers: [])
@@ -1816,14 +2124,14 @@ struct ProScreenContainer<Content: View>: View {
                             .frame(width: 20, height: 20)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.wxIcon)
                     .help(String(localized: "Open in a separate window", bundle: _coreLocalizedBundle))
                     Button(action: onTogglePin) {
                         Image(systemName: isPinned ? "pin.fill" : "pin")
                             .frame(width: 20, height: 20)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.wxIcon)
                     .help(isPinned
                         ? String(localized: "Unpin (popover closes when you click away)", bundle: _coreLocalizedBundle)
                         : String(localized: "Keep window open", bundle: _coreLocalizedBundle))
@@ -1867,40 +2175,42 @@ struct PowerSourceList: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // One fact card per source, like the cards above it.
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(sources) { src in
                 if PowerSourceList.showsPDProfiles(for: src) {
                     if !src.options.isEmpty {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 0) {
                             let srcName = src.name
-                            Text(String(localized: "\(srcName) profiles", bundle: _coreLocalizedBundle))
-                                .scaledFont(.subheadline, weight: .semibold)
-                                .foregroundStyle(.secondary)
+                            FactCardHeader(title: String(localized: "\(srcName) profiles", bundle: _coreLocalizedBundle))
                             ForEach(src.options.sorted(by: { $0.voltageMV < $1.voltageMV }), id: \.self) { opt in
                                 let isWinning = opt == src.winning
                                 HStack(spacing: 6) {
                                     Image(systemName: isWinning ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(isWinning ? Color.green : Color.secondary)
+                                        .foregroundStyle(isWinning ? Color.wxGreen : Color.wxText2)
                                         .scaledFont(.caption)
                                     Text(verbatim: "\(opt.voltsLabel) @ \(opt.ampsLabel) - \(opt.wattsLabel)")
-                                        .scaledFont(.callout, monospacedDigit: true)
+                                        .wxFont(.body, monospacedDigit: true)
                                     if isWinning {
-                                        Text(String(localized: "active", bundle: _coreLocalizedBundle)).scaledFont(.caption2).foregroundStyle(.green)
+                                        Text(String(localized: "active", bundle: _coreLocalizedBundle)).wxFont(.small, weight: .semibold).foregroundStyle(Color.wxGreen)
                                     }
                                     Spacer()
                                 }
+                                .wxFactRow()
                             }
                         }
+                        .wxFactCard()
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: src.name)
-                            .scaledFont(.subheadline, weight: .semibold)
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 0) {
+                        FactCardHeader(title: src.name)
                         Text(String(localized: "Analog charger identifier, no PD profiles", bundle: _coreLocalizedBundle))
-                            .scaledFont(.callout)
-                            .foregroundStyle(.secondary)
+                            .wxFont(.detail)
+                            .foregroundStyle(Color.wxText2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .wxFactRow()
                     }
+                    .wxFactCard()
                 }
             }
         }
@@ -1955,7 +2265,7 @@ struct AdvancedPortDetails: View {
                 if !tunnelLines.isEmpty {
                     group(String(localized: "Active tunnels:", bundle: _coreLocalizedBundle)) {
                         ForEach(Array(tunnelLines.enumerated()), id: \.offset) { _, line in
-                            Text(verbatim: line).scaledFont(.caption, design: .monospaced)
+                            Text(verbatim: line).wxFont(.detail, design: .monospaced)
                         }
                     }
                 }
@@ -1965,10 +2275,10 @@ struct AdvancedPortDetails: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(port.redactedRawProperties.sorted(by: { $0.key < $1.key }), id: \.key) { kv in
                         HStack(alignment: .top) {
-                            Text(kv.key).scaledFont(.caption, design: .monospaced)
-                                .foregroundStyle(.secondary)
-                                .frame(width: 200 * fontScale, alignment: .leading)
-                            Text(kv.value).scaledFont(.caption, design: .monospaced)
+                            Text(kv.key).wxFont(.detail, design: .monospaced)
+                                .foregroundStyle(Color.wxText2)
+                                .frame(width: 240 * fontScale, alignment: .leading)
+                            Text(kv.value).wxFont(.detail, design: .monospaced)
                                 .textSelection(.enabled)
                             Spacer()
                         }
@@ -1976,21 +2286,21 @@ struct AdvancedPortDetails: View {
                 }
                 .padding(.top, 4)
             }
-            .scaledFont(.caption)
+            .wxFont(.detail)
         }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).scaledFont(.caption, weight: .bold).foregroundStyle(.secondary)
+            Text(title).wxFont(.small, weight: .semibold).foregroundStyle(Color.wxText2)
             content()
         }
     }
 
     private func row(_ key: String, _ value: String) -> some View {
         HStack {
-            Text(key).scaledFont(.caption).foregroundStyle(.secondary).frame(width: 160 * fontScale, alignment: .leading)
-            Text(value).scaledFont(.caption, design: .monospaced)
+            Text(key).wxFont(.detail).foregroundStyle(Color.wxText2).frame(width: 192 * fontScale, alignment: .leading)
+            Text(value).wxFont(.detail, design: .monospaced)
             Spacer()
         }
     }
@@ -2014,8 +2324,8 @@ struct ActiveCableVDO2Section: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(String(localized: "Active cable (VDO 2)", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption, weight: .bold)
-                .foregroundStyle(.secondary)
+                .wxFont(.small, weight: .semibold)
+                .foregroundStyle(Color.wxText2)
             row(String(localized: "Physical connection", bundle: _coreLocalizedBundle), vdo2.physicalConnection.label)
             row(String(localized: "Active element", bundle: _coreLocalizedBundle), vdo2.activeElement.label)
             row(String(localized: "Optically isolated", bundle: _coreLocalizedBundle), bool(vdo2.opticallyIsolated))
@@ -2035,8 +2345,8 @@ struct ActiveCableVDO2Section: View {
 
     private func row(_ key: String, _ value: String) -> some View {
         HStack {
-            Text(key).scaledFont(.caption).foregroundStyle(.secondary).frame(width: 160 * fontScale, alignment: .leading)
-            Text(value).scaledFont(.caption, design: .monospaced)
+            Text(key).wxFont(.detail).foregroundStyle(Color.wxText2).frame(width: 192 * fontScale, alignment: .leading)
+            Text(value).wxFont(.detail, design: .monospaced)
             Spacer()
         }
     }
@@ -2088,7 +2398,7 @@ struct ThunderboltFabricSection: View {
             .padding(.top, 2)
         } label: {
             Text(String(localized: "Thunderbolt fabric", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption, weight: .bold).foregroundStyle(.secondary)
+                .wxFont(.small, weight: .semibold).foregroundStyle(Color.wxText2)
         }
     }
 
@@ -2099,11 +2409,11 @@ struct ThunderboltFabricSection: View {
         let linkLabel = port.flatMap { ThunderboltLabels.linkLabel(for: $0, on: sw) } ?? String(localized: "no active link", bundle: _coreLocalizedBundle)
         HStack(alignment: .top) {
             Text(verbatim: "\(indent)\(arrow)\(name)")
-                .scaledFont(.caption, design: .monospaced)
+                .wxFont(.detail, design: .monospaced)
             Spacer()
             Text(linkLabel)
-                .scaledFont(.caption, design: .monospaced)
-                .foregroundStyle(.secondary)
+                .wxFont(.detail, design: .monospaced)
+                .foregroundStyle(Color.wxText2)
         }
     }
 }
@@ -2137,17 +2447,17 @@ private struct TrustFlagsCard: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: headerIcon)
                 .foregroundStyle(role.accent)
-                .scaledFont(.callout)
+                .wxFont(.heading, weight: .regular)
             VStack(alignment: .leading, spacing: 4) {
                 Text(headerText)
-                    .scaledFont(.caption, weight: .bold)
-                    .foregroundStyle(.secondary)
+                    .wxFont(.small, weight: .semibold)
+                    .foregroundStyle(Color.wxText2)
                 ForEach(flags, id: \.code) { flag in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(flag.title).scaledFont(.callout, weight: .bold)
+                        Text(flag.title).wxFont(.heading)
                         Text(flag.detail)
-                            .scaledFont(.caption)
-                            .foregroundStyle(.secondary)
+                            .wxFont(.small)
+                            .foregroundStyle(Color.wxText2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

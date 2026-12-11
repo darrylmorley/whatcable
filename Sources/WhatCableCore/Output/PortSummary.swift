@@ -33,6 +33,13 @@ public struct PortSummary {
     /// Structured negotiated link speed for badges / JSON. Nil when there's no
     /// active data link to badge (empty port, charge-only, display-only).
     public let linkSpeed: LinkSpeed?
+    /// The e-marker group's state line when it tells the user the cable's
+    /// details are missing and what would get them read: "Present, but not
+    /// read on this connection…" and "No e-marker response / read…". Nil for
+    /// every other state line (reading, accessory plug, USB-only port, the
+    /// >3A contract, an empty answer), which are context rather than a hint.
+    /// The popover keeps this one outside its Details row.
+    public private(set) var emarkerActionHint: String? = nil
 
     /// Flat text, for the JSON `bullets` key and the widget's one-line detail.
     ///
@@ -267,6 +274,9 @@ extension PortSummary {
         // "We couldn't read it" is the state of the e-marker group, not a
         // value inside it, so it lives here rather than as a bullet.
         var emarkerSubtitle: String?
+        // Set alongside the subtitle in the "not read / no response" branches
+        // only. See `emarkerActionHint`.
+        var emarkerActionHint: String?
 
         // ------------------------------------------------------------
         // measured: live link / what's plugged in
@@ -570,6 +580,7 @@ extension PortSummary {
                 emarkerSubtitle = readConditionsMet
                     ? String(localized: "Present, but not read on this connection. Try reconnecting; some chargers and docks block the read.", bundle: _coreLocalizedBundle)
                     : String(localized: "Present, but not read on this connection. macOS usually reads it above 3A or over Thunderbolt.", bundle: _coreLocalizedBundle)
+                emarkerActionHint = emarkerSubtitle
             }
         } else if hasPayload && !isMagSafe {
             if !pdCapable {
@@ -594,8 +605,10 @@ extension PortSummary {
                 emarkerSubtitle = String(localized: "The \(amps) contract shows the charger treated this as an e-marked, 5A-capable cable, so charging isn't limited by the cable. This Mac couldn't get its own read here. Connect the cable to another device to see its details.", bundle: _coreLocalizedBundle)
             } else if readConditionsMet {
                 emarkerSubtitle = String(localized: "No e-marker response. Cable details aren't available on this connection. Try another device to read it.", bundle: _coreLocalizedBundle)
+                emarkerActionHint = emarkerSubtitle
             } else {
                 emarkerSubtitle = String(localized: "No e-marker read. The cable may have one; macOS usually reads it above 3A or over Thunderbolt.", bundle: _coreLocalizedBundle)
+                emarkerActionHint = emarkerSubtitle
             }
         }
 
@@ -1180,7 +1193,7 @@ extension PortSummary {
             // notification announces an event ("was connected"), and several
             // languages word that differently from a state.
             self.headline = String(localized: "portCard.headline.chargerConnected",
-                                   defaultValue: "Charger connected", bundle: _coreLocalizedBundle)
+                                   defaultValue: "Charger Connected", bundle: _coreLocalizedBundle)
             self.subtitle = String(localized: "This Mac is running on battery and isn't drawing power from the charger. A charge-limit app can cause this.", bundle: _coreLocalizedBundle)
         } else if emarkerRead {
             // The cable's e-marker was read in full, so the bullets above
@@ -1275,6 +1288,7 @@ extension PortSummary {
         ].filter { !$0.isEmpty }
 
         self.groups = groups
+        self.emarkerActionHint = emarkerActionHint
         self.linkSpeed = resolveLinkSpeed(
             hasTB: hasTB,
             hasUSB3: hasCorroboratedUSB3,

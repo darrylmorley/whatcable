@@ -46,7 +46,7 @@ struct ChargerHeldOffOneShotTests {
             adapter: snap.adapter, batteryFullyCharged: snap.batteryFullyCharged,
             batteryIsCharging: snap.batteryIsCharging, batteryChargeState: snap.batteryChargeState,
             chargerHeldOffSignal: snap.chargerHeldOffSignal)
-        #expect(out.contains("Charger connected"), "\(out)")
+        #expect(out.contains("Charger Connected"), "\(out)")
     }
 
     @Test("One-shot passes the raw read through as is: false and unknown stay so, with no wait", arguments: [false, nil] as [Bool?])

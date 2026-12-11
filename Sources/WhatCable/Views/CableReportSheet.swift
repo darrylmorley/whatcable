@@ -39,23 +39,23 @@ struct CableReportSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 Image(systemName: "exclamationmark.bubble")
-                    .scaledFont(.title2)
+                    .scaledFont(size: 13)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Report this cable", bundle: _coreLocalizedBundle)).scaledFont(.title3, weight: .bold)
+                    Text(String(localized: "Report this cable", bundle: _coreLocalizedBundle)).wxFont(.heading)
                     Text(String(localized: "Opens a pre-filled GitHub issue in your browser. Nothing is sent until you submit there.", bundle: _coreLocalizedBundle))
-                        .scaledFont(.callout)
+                        .wxFont(.detail)
                         .foregroundStyle(.secondary)
                 }
             }
 
             Text(String(localized: "Preview of what will be included:", bundle: _coreLocalizedBundle))
-                .scaledFont(.caption).foregroundStyle(.secondary)
+                .wxFont(.small).foregroundStyle(.secondary)
 
             if let payload {
                 ScrollView {
                     Text(payload.markdown)
-                        .scaledFont(.caption, design: .monospaced)
+                        .wxFont(.detail, design: .monospaced)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(10)
@@ -68,7 +68,7 @@ struct CableReportSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Include Mac model and macOS version", bundle: _coreLocalizedBundle))
                     Text(String(localized: "Helps the maintainer reproduce charger / cable behavior tied to specific hardware.", bundle: _coreLocalizedBundle))
-                        .scaledFont(.caption).foregroundStyle(.secondary)
+                        .wxFont(.small).foregroundStyle(.secondary)
                 }
             }
             .toggleStyle(.checkbox)
@@ -77,7 +77,7 @@ struct CableReportSheet: View {
 
             HStack {
                 Link(String(localized: "What gets shared?", bundle: _coreLocalizedBundle), destination: URL(string: "https://github.com/darrylmorley/whatcable#privacy")!)
-                    .scaledFont(.caption)
+                    .wxFont(.detail)
                 Spacer()
                 Button(String(localized: "Cancel", bundle: _coreLocalizedBundle), action: dismiss)
                     .keyboardShortcut(.cancelAction)

@@ -23,9 +23,38 @@ public final class PluginRegistry {
         nsMenuItemBuilders[placement, default: []].append(nsMenuItemBuilder)
     }
 
-    public private(set) var headerButtonBuilders: [() -> AnyView] = []
-    public func register(headerButton: @escaping () -> AnyView) {
-        headerButtonBuilders.append(headerButton)
+    /// A header button. `toolID` names the sidebar tool it duplicates, if
+    /// any: the main window's sidebar already lists that tool, so the window
+    /// header leaves the button out. The popover shows every button.
+    public struct HeaderButton {
+        public let toolID: String?
+        public let build: () -> AnyView
+
+        public init(toolID: String?, build: @escaping () -> AnyView) {
+            self.toolID = toolID
+            self.build = build
+        }
+    }
+
+    public private(set) var headerButtons: [HeaderButton] = []
+    public func register(headerButton: @escaping () -> AnyView, toolID: String? = nil) {
+        headerButtons.append(HeaderButton(toolID: toolID, build: headerButton))
+    }
+
+    /// The header buttons a surface shows. In the window, a button whose
+    /// tool is registered in the sidebar is dropped; buttons with no tool, or
+    /// a tool the sidebar does not list, stay.
+    public static func headerButtons(
+        _ buttons: [HeaderButton],
+        sidebarTools: [SidebarTool],
+        isWindowSurface: Bool
+    ) -> [HeaderButton] {
+        guard isWindowSurface else { return buttons }
+        let listed = Set(sidebarTools.map(\.id))
+        return buttons.filter { button in
+            guard let id = button.toolID else { return true }
+            return !listed.contains(id)
+        }
     }
 
     public private(set) var footerButtonBuilders: [() -> AnyView] = []
@@ -127,4 +156,43 @@ public final class PluginRegistry {
     public func proScreen(id: String, portCard: PortCardContext?) -> AnyView? {
         proScreenBuilders[id].map { $0(portCard) }
     }
+
+    /// Rows in the main window's "Tools" sidebar section, in registration
+    /// order. Each names a registered Pro screen. The Pro plugin registers
+    /// them; the public-mirror stub registers none, so the public build's
+    /// sidebar has no Tools section.
+    public private(set) var sidebarTools: [SidebarTool] = []
+    public func register(sidebarTool: SidebarTool) {
+        sidebarTools.append(sidebarTool)
+    }
+
+    /// Whether Pro is unlocked, for drawing only (the PRO badge on locked
+    /// sidebar rows). Routing never reads this: it goes through the plugin's
+    /// own licence check. The Pro plugin keeps it in step with its licence
+    /// state; the stub leaves it false.
+    public let proStatus = ProStatus()
+}
+
+/// One "Tools" row in the main window sidebar.
+public struct SidebarTool: Identifiable {
+    /// The Pro screen id this row opens (see `register(proScreen:)`).
+    public let id: String
+    public let title: String
+    public let systemImage: String
+    /// Opens the screen. The plugin supplies this so locked users land on
+    /// the Pro overview through the plugin's own routing.
+    public let open: @MainActor () -> Void
+
+    public init(id: String, title: String, systemImage: String, open: @escaping @MainActor () -> Void) {
+        self.id = id
+        self.title = title
+        self.systemImage = systemImage
+        self.open = open
+    }
+}
+
+/// Observable mirror of the Pro licence state, for drawing badges.
+public final class ProStatus: ObservableObject {
+    @Published public var isUnlocked: Bool = false
+    public init() {}
 }

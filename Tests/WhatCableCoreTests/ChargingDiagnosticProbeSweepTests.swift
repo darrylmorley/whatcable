@@ -456,7 +456,7 @@ struct ChargingDiagnosticProbeSweepTests {
         }
         // 139720 mW / 1000 rounds to 140W
         #expect(n >= 139 && n <= 141, "Expected negotiatedW ~140W; got \(n)")
-        #expect(diag.summary == "Battery full, not charging",
+        #expect(diag.summary == "Battery Full, Not Charging",
             "Expected battery-full summary; got \"\(diag.summary)\"")
         #expect(diag.isWarning == false)
     }
@@ -503,7 +503,7 @@ struct ChargingDiagnosticProbeSweepTests {
             return
         }
         #expect(n >= 139 && n <= 141, "Expected ~140W; got \(n)")
-        #expect(diag.summary.contains("Charging well"), "Expected 'Charging well' summary; got \"\(diag.summary)\"")
+        #expect(diag.summary.contains("Charging Well"), "Expected 'Charging Well' summary; got \"\(diag.summary)\"")
         #expect(diag.isWarning == false)
     }
 
@@ -549,7 +549,7 @@ struct ChargingDiagnosticProbeSweepTests {
             return
         }
         #expect(n >= 95 && n <= 105, "Expected ~100W; got \(n)")
-        #expect(diag.summary == "Battery full, not charging")
+        #expect(diag.summary == "Battery Full, Not Charging")
         #expect(diag.isWarning == false)
     }
 

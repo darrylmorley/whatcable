@@ -68,7 +68,7 @@ struct USB3TransientReproTests {
     func portSummaryHeadlineFallsBack() {
         let summary = PortSummary(port: port(), devices: [], usb3Transports: [transientTransport()])
         #expect(
-            summary.headline.contains("USB device") == false,
+            summary.headline.contains("USB Device") == false,
             "headline must not claim an active USB device for an uncorroborated transient handshake, got: \(summary.headline)")
     }
 
@@ -157,7 +157,7 @@ struct USB3TransientReproTests {
             usb3Transports: [transientTransport()]
         )
         #expect(summary.status == .dataDevice, "got: \(summary.status)")
-        #expect(summary.headline == "Slow USB device or charge-only cable", "got: \(summary.headline)")
+        #expect(summary.headline == "Slow USB Device or Charge-Only Cable", "got: \(summary.headline)")
         #expect(summary.subtitle == "Only USB 2.0 is active. If you expected high speed, the cable may not support it.",
             "got: \(summary.subtitle)")
         #expect(summary.bullets.contains { $0.contains("USB 3.2") || $0.contains("SuperSpeed") } == false,
@@ -188,7 +188,7 @@ struct USB3TransientReproTests {
             usb3Transports: [restricted]
         )
         #expect(summary.status == .dataDevice, "got: \(summary.status)")
-        #expect(summary.headline == "USB device", "got: \(summary.headline)")
+        #expect(summary.headline == "USB Device", "got: \(summary.headline)")
         #expect(summary.subtitle == "SuperSpeed data link is active.",
             "got: \(summary.subtitle)")
     }
@@ -267,7 +267,7 @@ struct USB3TransientReproTests {
         #expect(
             settled.bullets.contains { $0.contains("USB 3.2") || $0.contains("SuperSpeed") } == false,
             "no USB3 speed line may survive the removal, got: \(settled.bullets)")
-        #expect(settled.headline.contains("USB device") == false,
+        #expect(settled.headline.contains("USB Device") == false,
             "headline must not still claim an active USB device, got: \(settled.headline)")
         #expect(
             USB3SpeedCorroboration.isCorroborated(
@@ -436,7 +436,7 @@ struct USB3TransientReproTests {
         )
         let summary = PortSummary(port: port, devices: [], usb3Transports: [])
         #expect(summary.status == .dataDevice, "got: \(summary.status)")
-        #expect(summary.headline == "Slow USB device or charge-only cable", "got: \(summary.headline)")
+        #expect(summary.headline == "Slow USB Device or Charge-Only Cable", "got: \(summary.headline)")
         #expect(summary.subtitle == "Only USB 2.0 is active. If you expected high speed, the cable may not support it.",
             "got: \(summary.subtitle)")
     }

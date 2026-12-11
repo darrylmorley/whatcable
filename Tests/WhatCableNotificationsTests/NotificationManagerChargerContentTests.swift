@@ -20,7 +20,7 @@ final class NotificationManagerChargerContentTests: XCTestCase {
 
         XCTAssertEqual(contents, [
             NotificationContent(
-                title: "Charger connected",
+                title: "Charger Connected",
                 body: "30W negotiated\n65W negotiated"
             )
         ])
@@ -33,7 +33,7 @@ final class NotificationManagerChargerContentTests: XCTestCase {
         )
 
         XCTAssertEqual(contents, [
-            NotificationContent(title: "Charger connected", body: "30W negotiated")
+            NotificationContent(title: "Charger Connected", body: "30W negotiated")
         ])
     }
 
@@ -44,8 +44,8 @@ final class NotificationManagerChargerContentTests: XCTestCase {
         )
 
         XCTAssertEqual(contents, [
-            NotificationContent(title: "Charger disconnected", body: "30W negotiated"),
-            NotificationContent(title: "Charger connected", body: "65W negotiated")
+            NotificationContent(title: "Charger Disconnected", body: "30W negotiated"),
+            NotificationContent(title: "Charger Connected", body: "65W negotiated")
         ])
     }
 
@@ -90,7 +90,7 @@ final class NotificationManagerChargerContentTests: XCTestCase {
         )
 
         XCTAssertEqual(contents, [
-            NotificationContent(title: "Charger connected", subtitle: "Kitchen MagSafe", body: "30W negotiated")
+            NotificationContent(title: "Charger Connected", subtitle: "Kitchen MagSafe", body: "30W negotiated")
         ])
     }
 
@@ -106,7 +106,7 @@ final class NotificationManagerChargerContentTests: XCTestCase {
 
         XCTAssertEqual(contents, [
             NotificationContent(
-                title: "Charger connected",
+                title: "Charger Connected",
                 body: "30W negotiated (Kitchen MagSafe)\n65W negotiated"
             )
         ])

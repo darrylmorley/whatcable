@@ -24,7 +24,7 @@ public struct BulletGroup: Equatable, Sendable {
     }
 
     public let kind: Kind
-    /// Group heading, e.g. "What your Mac measured".
+    /// Group heading, e.g. "What your Mac measured" (English value "What Your Mac Measured").
     public let header: String
     /// State of the group as a whole, e.g. "Not read on this connection."
     /// This is where "we don't know" lives, so it is never mistaken for a

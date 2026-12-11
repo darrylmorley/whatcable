@@ -11,7 +11,7 @@
       ],
       "className" : "AppleHPMInterfaceType10",
       "connectionActive" : false,
-      "headline" : "Nothing connected",
+      "headline" : "Nothing Connected",
       "name" : "Port-USB-C@1",
       "pdCapable" : false,
       "powerSources" : [
@@ -42,7 +42,7 @@
       ],
       "className" : "AppleHPMInterfaceType10",
       "connectionActive" : false,
-      "headline" : "Nothing connected",
+      "headline" : "Nothing Connected",
       "name" : "Port-MagSafe 3@2",
       "pdCapable" : false,
       "powerSources" : [

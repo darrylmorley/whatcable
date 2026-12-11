@@ -1,5 +1,6 @@
 import SwiftUI
 import WhatCableCore
+import WhatCableAppKit
 import WhatCableDarwinBackend
 
 /// Identity key for the generation-scoped settling card. Given to `.id(...)`
@@ -29,6 +30,8 @@ struct SettlingPortCardHost: View {
     // Same fields `PortCard` takes, forwarded verbatim when the content
     // plan says `.liveBody`.
     let port: AppleHPMInterface
+    /// The sidebar's short name ("USB-C 2") for the card's caption.
+    let portName: String?
     let devices: [USBDevice]
     var tunnelledDevices: [USBDevice] = []
     var structuralTunnelledDevices: [USBDevice] = []
@@ -95,6 +98,8 @@ struct SettlingPortCardHost: View {
     /// value even though SwiftUI treats it as "the same" view for `@State`
     /// purposes) would have recomputed this from the CURRENT `port`, not
     /// the one at machine creation. `@State` is what actually freezes it.
+    /// The name shown is now the card's own caption (the sidebar's short
+    /// name when known), still never `summary.headline`.
     @State private var snapshottedPortLabel: String
 
     @State private var phase: SettlingCardPhase
@@ -109,6 +114,7 @@ struct SettlingPortCardHost: View {
 
     init(
         port: AppleHPMInterface,
+        portName: String? = nil,
         devices: [USBDevice],
         tunnelledDevices: [USBDevice] = [],
         structuralTunnelledDevices: [USBDevice] = [],
@@ -137,6 +143,7 @@ struct SettlingPortCardHost: View {
         settlingVisibility: SettlingCardVisibility
     ) {
         self.port = port
+        self.portName = portName
         self.devices = devices
         self.tunnelledDevices = tunnelledDevices
         self.structuralTunnelledDevices = structuralTunnelledDevices
@@ -170,7 +177,7 @@ struct SettlingPortCardHost: View {
         // reuses the existing `@State` storage and does NOT re-run this
         // initializer, which is what actually freezes the label (see the
         // property's doc comment).
-        _snapshottedPortLabel = State(initialValue: Self.snapshotLabel(for: port))
+        _snapshottedPortLabel = State(initialValue: Self.snapshotLabel(for: port, portName: portName))
 
         // The starting phase, computed exactly as a fresh mount would
         // (`SettlingCardReplacement.startingPhase` is a thin pass-through to
@@ -198,15 +205,15 @@ struct SettlingPortCardHost: View {
         Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000_000
     }
 
-    /// The formula behind `snapshottedPortLabel`: raw port name, `PortCard`'s
-    /// own `port.portDescription ?? port.serviceName` (see its header row),
-    /// never `summary.headline`. Exposed as an `internal` static function
+    /// The formula behind `snapshottedPortLabel`: the same caption `PortCard`
+    /// shows (the sidebar's short name when given, else
+    /// `port.portDescription ?? port.serviceName`), never `summary.headline`. Exposed as an `internal` static function
     /// (rather than inlined into `init`) so it has a pure, SwiftUI-free unit
     /// test: the FREEZE itself is Swift's own `let` semantics (assigned once
     /// in `init`, never reassigned), which needs no test; this formula's
     /// correctness does.
-    static func snapshotLabel(for port: AppleHPMInterface) -> String {
-        port.portDescription ?? port.serviceName
+    static func snapshotLabel(for port: AppleHPMInterface, portName: String? = nil) -> String {
+        portName ?? port.portDescription ?? port.serviceName
     }
 
     private var contentPlan: SettlingCardContentPlan {
@@ -276,6 +283,7 @@ struct SettlingPortCardHost: View {
             case .liveBody:
                 PortCard(
                     port: port,
+                    portName: portName,
                     devices: devices,
                     tunnelledDevices: tunnelledDevices,
                     structuralTunnelledDevices: structuralTunnelledDevices,
@@ -317,6 +325,7 @@ struct SettlingPortCardHost: View {
                 // disconnected card offers.
                 PortCard(
                     port: port,
+                    portName: portName,
                     devices: [],
                     tunnelledDevices: [],
                     structuralTunnelledDevices: [],
@@ -513,20 +522,20 @@ private struct SettlingCardPlaceholder: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "cable.connector.horizontal")
-                .scaledFont(.title2)
-                .foregroundStyle(.secondary)
-                .frame(width: 36)
+            WXIconTile(tint: .wxText2) {
+                Image(systemName: "cable.connector.horizontal")
+                    .scaledFont(.title3)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(portLabel)
-                    .scaledFont(.caption)
-                    .foregroundStyle(.secondary)
+                    .wxFont(.detail)
+                    .foregroundStyle(Color.wxText2)
                 HStack(spacing: 8) {
                     ProgressView()
                         .controlSize(.small)
                     Text(String(localized: "Reading cable details…", bundle: _coreLocalizedBundle))
-                        .scaledFont(.callout)
-                        .foregroundStyle(.secondary)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Reading cable details…", bundle: _coreLocalizedBundle))
@@ -535,6 +544,6 @@ private struct SettlingCardPlaceholder: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        .wxCardBackground()
     }
 }

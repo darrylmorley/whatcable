@@ -296,6 +296,8 @@ struct DataLinkDiagnosticTests {
         // exact string must not be invalidated.
         #expect(diag!.detail.contains("The Mac and device can do"),
             "two-party cableLimit detail changed: \(diag!.detail)")
+        // The exposed set names exactly the parties the detail names.
+        #expect(diag!.fasterParties == [.host, .device])
     }
 
     @Test("Host port is the bottleneck")
@@ -322,6 +324,7 @@ struct DataLinkDiagnosticTests {
         // detail keeps the original two-party English text byte-identical.
         #expect(diag!.detail.contains("The cable and device can do"),
             "two-party hostLimit detail changed: \(diag!.detail)")
+        #expect(diag!.fasterParties == [.cable, .device])
     }
 
     @Test("Cable is the bottleneck, only the host resolved faster (device unresolved)")
@@ -353,6 +356,7 @@ struct DataLinkDiagnosticTests {
             "expected the host-only wording to name the Mac: \(diag!.detail)")
         #expect(!diag!.detail.contains("device"),
             "no device was resolved, so the detail must not claim one: \(diag!.detail)")
+        #expect(diag!.fasterParties == [.host])
     }
 
     @Test("Host port is the bottleneck, only the device resolved faster (cable unresolved)")
@@ -380,6 +384,14 @@ struct DataLinkDiagnosticTests {
             "expected the device-only wording to name the device: \(diag!.detail)")
         #expect(!diag!.detail.contains("cable"),
             "no cable was resolved, so the detail must not claim one: \(diag!.detail)")
+        #expect(diag!.fasterParties == [.device])
+    }
+
+    @Test("The speed label: Mbps below 1 Gbps, whole Gbps without \".0\"")
+    func speedLabel() {
+        #expect(DataLinkDiagnostic.label(0.48) == "480 Mbps")
+        #expect(DataLinkDiagnostic.label(40) == "40 Gbps")
+        #expect(DataLinkDiagnostic.label(2.5) == "2.5 Gbps")
     }
 
     @Test("Device is the cap, not a fault")
@@ -402,6 +414,8 @@ struct DataLinkDiagnosticTests {
         }
         #expect(d == 10)
         #expect(diag!.isWarning == false)   // a slow device is normal, not a warning
+        // Only cable and host limits name faster parties.
+        #expect(diag!.fasterParties.isEmpty)
     }
 
     @Test("Degraded link: everyone supports more but it came up slow")
@@ -465,6 +479,7 @@ struct DataLinkDiagnosticTests {
         }
         #expect(active == 40)
         #expect(diag!.isWarning == false)
+        #expect(diag!.fasterParties.isEmpty)
     }
 
     @Test("A USB 2.0 e-marker under a corroborated CIO 40 is not a conflict (issue #111 shape)")
@@ -1158,7 +1173,7 @@ struct DataLinkDiagnosticTests {
         // hub IC inside the dock enumerates as a USB device. Active link is
         // 40 Gbps. Without the partner-switch lookup the diagnostic took
         // the USB device's 10 Gbps as the device cap and announced
-        // "Device runs at 10 Gbps." With it: device = 40 from partner,
+        // "Device Runs at 10 Gbps." With it: device = 40 from partner,
         // matching the 40 Gbps link → fine, no "10 Gbps" verdict.
         let host = hostSwitch(socketID: "1", supportedRaw: 0xE, activeSpeed: .usb4Tb4)
         let partner = partnerSwitch(parent: host, parentLanePortNumber: 1, supportedRaw: 0xC)   // TB3 + TB4
@@ -1427,7 +1442,7 @@ struct DataLinkDiagnosticTests {
             Issue.record("expected .fine, got \(String(describing: diag?.bottleneck))")
             return
         }
-        #expect(diag?.summary == "Running at full data speed (20 Gbps)",
+        #expect(diag?.summary == "Running at Full Data Speed (20 Gbps)",
             "Got: \(String(describing: diag?.summary))")
     }
 
@@ -2372,7 +2387,7 @@ struct DataLinkDiagnosticTests {
         // Defence-in-depth: a partner switch can be present but expose an
         // empty `supportedSpeed` mask (unrecognised bits, firmware that
         // doesn't populate the field). Falling back to USB devices would
-        // re-introduce the "Device runs at 10 Gbps" bug whenever the dock
+        // re-introduce the "Device Runs at 10 Gbps" bug whenever the dock
         // has a USB hub IC. Instead, the active negotiated TB rate is the
         // floor: the partner is at least that fast (it just negotiated).
         let host = hostSwitch(socketID: "1", supportedRaw: 0xE, activeSpeed: .usb4Tb4)
@@ -2884,7 +2899,7 @@ struct DataLinkDiagnosticTests {
         }
         #expect(signaledGbps == 5, "signaledGbps should be 5 from Gen 1 signaling")
         #expect(diag!.isWarning, "blockedBySecurity must be a warning verdict")
-        #expect(diag!.summary == "Data blocked by macOS accessory security")
+        #expect(diag!.summary == "Data Blocked by macOS Accessory Security")
         #expect(diag!.detail.contains("5 Gbps"))
     }
 
@@ -3060,7 +3075,7 @@ struct DataLinkDiagnosticTests {
         // consumer may read the cable's claim as delivered.
         #expect(diag?.bottleneck == .unknownCable(activeGbps: 40),
             "Got: \(String(describing: diag?.bottleneck))")
-        #expect(diag?.summary == "Linked to another Mac at 40 Gbps",
+        #expect(diag?.summary == "Linked to Another Mac at 40 Gbps",
             "Got: \(String(describing: diag?.summary))")
         #expect(diag?.detail.hasPrefix("Thunderbolt networking") == true,
             "Got: \(String(describing: diag?.detail))")
@@ -3082,7 +3097,7 @@ struct DataLinkDiagnosticTests {
         if case .deviceLimit(let d) = diag?.bottleneck {
             Issue.record("A \(d) Gbps USB fallback figure cannot limit a link measured at 40 Gbps")
         }
-        #expect(diag?.summary.contains("another Mac") == false,
+        #expect(diag?.summary.contains("Another Mac") == false,
             "Got: \(String(describing: diag?.summary))")
     }
 
@@ -3104,7 +3119,7 @@ struct DataLinkDiagnosticTests {
         )
         #expect(diag?.bottleneck == .fine(activeGbps: 20),
             "Got: \(String(describing: diag?.bottleneck))")
-        #expect(diag?.summary == "Linked to another Mac at 20 Gbps",
+        #expect(diag?.summary == "Linked to Another Mac at 20 Gbps",
             "Got: \(String(describing: diag?.summary))")
     }
 
@@ -3159,7 +3174,7 @@ struct DataLinkDiagnosticTests {
         )
         #expect(diag?.bottleneck == .fine(activeGbps: 40),
             "Got: \(String(describing: diag?.bottleneck))")
-        #expect(diag?.summary == "Linked to another Mac at 40 Gbps",
+        #expect(diag?.summary == "Linked to Another Mac at 40 Gbps",
             "Got: \(String(describing: diag?.summary))")
         #expect(diag?.isWarning == false)
     }
@@ -3179,7 +3194,7 @@ struct DataLinkDiagnosticTests {
         #expect(diag?.bottleneck == .deviceLimit(deviceGbps: 5),
             "Got: \(String(describing: diag?.bottleneck))")
         #expect(diag?.facts.deviceGbps == 5)
-        #expect(diag?.summary == "Device runs at 5 Gbps",
+        #expect(diag?.summary == "Device Runs at 5 Gbps",
             "Got: \(String(describing: diag?.summary))")
     }
 
@@ -3197,7 +3212,7 @@ struct DataLinkDiagnosticTests {
         )
         #expect(diag?.bottleneck == .fine(activeGbps: 80),
             "Got: \(String(describing: diag?.bottleneck))")
-        #expect(diag?.summary == "Linked to another Mac at 80 Gbps",
+        #expect(diag?.summary == "Linked to Another Mac at 80 Gbps",
             "Got: \(String(describing: diag?.summary))")
     }
 }

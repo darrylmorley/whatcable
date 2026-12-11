@@ -125,6 +125,7 @@ public final class DarwinSnapshotProvider: CableSnapshotProvider, @unchecked Sen
             powerWatcher.apply(reading.power)
             powerWatcher.applyChargeState(reading.power.chargeState)
             powerWatcher.applyChargerSupply(reading.power.chargerHeldOffCandidate)
+            powerWatcher.applyAdapter(reading.power.adapter)
             lastRawHeldOffCandidate = reading.power.chargerHeldOffCandidate
             lastRawChargeState = reading.power.chargeState
             tbWatcher.apply(reading.thunderbolt)
