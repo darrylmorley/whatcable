@@ -90,9 +90,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>此視窗開啟期間，連線至少中斷了 %lld 次。</string>
+			<string>此畫面開啟期間，連線至少中斷了 %lld 次。</string>
 			<key>other</key>
-			<string>此視窗開啟期間，連線至少中斷了 %lld 次。</string>
+			<string>此畫面開啟期間，連線至少中斷了 %lld 次。</string>
 		</dict>
 	</dict>
 </dict>
