@@ -930,7 +930,7 @@
 "Network" = "Rete";
 "Wired network adapters on your USB-C ports." = "Adattatori di rete collegati alle porte USB-C.";
 "No Network Adapters" = "Nessun adattatore di rete";
-"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Per vederne qui il collegamento collega un adattatore Ethernet USB-C o Thunderbolt .";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "Per vederne qui il collegamento collega un adattatore Ethernet USB-C o Thunderbolt.";
 "Thunderbolt Bridge" = "Bridge Thunderbolt";
 "Interface" = "Interfaccia";
 "Driver" = "Driver";
