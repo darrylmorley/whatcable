@@ -16,7 +16,7 @@
 "Cable does not advertise an e-marker (basic cable)" = "线缆未声明配有 e-marker（基础型线缆）";
 "Cable is limiting charging speed" = "线缆限制了充电速度";
 "Cable identified as %@" = "识别出的线缆：%@";
-"This e-marker is used in: %@" = "使用此 e-marker 的品牌：%@";
+"This e-marker is used in: %@" = "使用此 e-marker 的线缆：%@";
 "Cable rated for %@ at up to %lldV (~%lldW)" = "线缆额定电流为 %1$@，最高电压为 %2$lld V（约 %3$lld W）";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "线缆额定规格为 %1$lld V / %2$@，最大供电功率为 %3$lld W（USB-PD 电压上限为 48 V）";
 "Cable speed: %@" = "线缆传输速率：%@";
@@ -307,7 +307,7 @@
 "Enter Licence Key…" = "输入许可证密钥…";
 "This is the most the charger and your Mac agreed to, not a live reading. Your Mac reports the live figure only as a system total, shown in the System Power Input chart below." = "此处显示的是充电器与 Mac 协商的功率上限，实际取电功率会随需求变化。Mac 仅提供整机的实时读数，详见下方的“系统输入功率”图表。";
 "No power data for this port right now." = "此端口暂无供电数据。";
-"Waiting for power telemetry from macOS…" = "正在等待 macOS 提供供电数据…";
+"Waiting for power telemetry from macOS…" = "正在等待 macOS 提供实时供电数据…";
 "Upgrade to WhatCable Pro" = "升级到 WhatCable Pro";
 "not reported in this state" = "当前状态下未提供";
 
@@ -657,7 +657,7 @@
 "The source reported whether the requested power level is now in place." = "供电端已告知 Mac 所请求的供电档位是否生效。";
 "The Mac started supplying power to the device on this port." = "Mac 开始为此端口上的设备供电。";
 "This event code has not been decoded yet." = "此事件代码尚未解析。";
-"The port's attach and detach counters move with this event, so it lines up with what Port Health shows." = "此事件会更新端口的连接和断开次数，与“端口健康状况”中显示的计数一致。";
+"The port's attach and detach counters move with this event, so it lines up with what Port Health shows." = "每次插拔线缆时，“端口健康状况”中的连接次数（Attach Count）或断开次数（Detach Count）都会相应更新。";
 "The source sent its list of power data objects. The argument byte is how many it offered." = "供电端已发送 PDO 列表。参数字节表示列表中的 PDO 数量。";
 "The Mac sent a request picking one of the advertised power levels. It always follows a source capabilities event." = "Mac 已发送请求，选取供电端提供的一个供电档位。此事件总是出现在 Source Capabilities 事件之后。";
 "The outcome of the request. An argument of 0x81 means the source turned it down and the old power level stayed." = "此事件表示请求的处理结果。参数为 0x81 表示供电端拒绝了请求，仍使用原来的供电档位。";
@@ -881,7 +881,7 @@
 "No charger" = "未连接充电器";
 "No active power ports" = "没有正在供电的端口";
 "no live draw  contract up to %@" = "无实时取电数据  协商上限 %@";
-"Waiting for telemetry..." = "正在等待遥测数据…";
+"Waiting for telemetry..." = "正在等待实时供电数据…";
 "Contract: %@" = "供电协商结果：%@";
 "VConn: %@  %@" = "VConn：%1$@  %2$@";
 "Resistance: %@" = "电阻：%@";
@@ -908,7 +908,7 @@
 "%@, up to %lld Gb/s" = "%1$@，最高 %2$lld Gb/s";
 "No data-capable ports" = "没有支持数据传输的端口";
 /* Thunderbolt panel: a link (%1$@, such as "USB4 40 Gb/s") to the device at its far end (%2$@). Not a range: never reuse for "from A to B". */
-"%@ to %@ (Thunderbolt link to a device)" = "%1$@ 至 %2$@";
+"%@ to %@ (Thunderbolt link to a device)" = "%1$@ → %2$@";
 "Power adapter" = "电源适配器";
 "error: %@" = "错误：%@";
 /* Charging banner (#672): hedged, the cable's rating was not read. Never say the cable IS limiting. */
