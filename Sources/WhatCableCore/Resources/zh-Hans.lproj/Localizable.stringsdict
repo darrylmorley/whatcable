@@ -13,9 +13,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>经由 %lld 个集线器</string>
+			<string>通过 %lld 个集线器</string>
 			<key>other</key>
-			<string>经由 %lld 个集线器</string>
+			<string>通过 %lld 个集线器</string>
 		</dict>
 	</dict>
 	<key>%lld USB devices</key>
@@ -76,7 +76,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>other</key>
-			<string>%lld 个端口空闲</string>
+			<string>%lld 个空闲端口</string>
 		</dict>
 	</dict>
 	<key>The link dropped at least %lld times while this screen was open.</key>
@@ -90,9 +90,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>此窗口打开期间，链路至少断开了 %lld 次。</string>
+			<string>查看此页面期间，连接至少中断了 %lld 次。</string>
 			<key>other</key>
-			<string>此窗口打开期间，链路至少断开了 %lld 次。</string>
+			<string>查看此页面期间，连接至少中断了 %lld 次。</string>
 		</dict>
 	</dict>
 </dict>
