@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Combine
 import WhatCableNotifications
+import WhatCableCore
 
 @MainActor
 public final class PluginRegistry {
@@ -134,6 +135,14 @@ public final class PluginRegistry {
     public private(set) var notificationCableLabelChangeSignals: [AnyPublisher<Void, Never>] = []
     public func register(notificationCableLabelChangeSignal: AnyPublisher<Void, Never>) {
         notificationCableLabelChangeSignals.append(notificationCableLabelChangeSignal)
+    }
+
+    /// Handlers for device and charger connect/disconnect events (device
+    /// triggers). Called on the main actor; a handler must hand off to its
+    /// own queue at once. The public-mirror stub registers none.
+    public private(set) var deviceEventHandlers: [(DeviceEvent) -> Void] = []
+    public func register(deviceEvent: @escaping (DeviceEvent) -> Void) {
+        deviceEventHandlers.append(deviceEvent)
     }
 
     public private(set) var settingsProSectionBuilders: [() -> AnyView] = []

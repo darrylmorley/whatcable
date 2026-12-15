@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "Gelen %1$@ · Giden %2$@ · bağlantı kapasitesinin %3$@ kadarı";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple'ın standart USB Ethernet sürücüsü)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple'ın standart USB ağ sürücüsü)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Otomasyonlar";
+"Add rule" = "Kural ekle";
+"No rules yet." = "Henüz kural yok.";
+"Run scripts when devices change" = "Aygıtlar değiştiğinde betikleri çalıştır";
+"Show scripts folder" = "Betikler klasörünü göster";
+"Open log" = "Günlüğü aç";
+"Shortcut “%@” not found" = "“%@” kestirmesi bulunamadı";
+"Edit" = "Düzenle";
+"any %@" = "herhangi bir %@";
+"Any device" = "Herhangi bir aygıt";
+"Any charger" = "Herhangi bir şarj aleti";
+"When %@ connects" = "%@ bağlandığında";
+"When %@ disconnects" = "%@ çıkarıldığında";
+"Any port" = "Herhangi bir kapı";
+"Run “%@” · %@" = "“%@” çalıştır · %@";
+"When" = "Ne zaman";
+"This device" = "Bu aygıt";
+"Any device of this model" = "Bu modelin herhangi bir aygıtı";
+"Choose a device" = "Bir aygıt seçin";
+"Event" = "Olay";
+"Disconnected" = "Bağlantı kesildi";
+"Shortcut" = "Kestirme";
+"Choose a Shortcut" = "Bir kestirme seçin";
+"Automation failed" = "Otomasyon başarısız oldu";
+"“%@” timed out after 30 s. See the automations log." = "“%@” 30 sn sınırını aştı. Otomasyon günlüğüne bakın.";
+"“%@” failed. See the automations log." = "“%@” başarısız oldu. Otomasyon günlüğüne bakın.";

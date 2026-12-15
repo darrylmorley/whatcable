@@ -60,6 +60,10 @@ final class NotificationManager {
     /// that ever grows.
     let sequencer: DeviceDiffSequencer<ContinuousClock>
 
+    /// Device triggers: turns the sequencer's settles into device and
+    /// charger events for `PluginRegistry.deviceEventHandlers`.
+    let eventSource = DeviceEventSource()
+
     /// `NotificationCategory` moved to `WhatCableNotifications` (pure, no
     /// `UNUserNotificationCenter` dependency). Typealiased here so every
     /// existing call site (`NotificationManager.NotificationCategory`,
@@ -209,8 +213,65 @@ final class NotificationManager {
             log: { message in
                 NotificationManager.log.info("\(message, privacy: .public)")
             },
-            launchToken: Self.launchToken
+            launchToken: Self.launchToken,
+            onSettle: { input in
+                NotificationManager.shared.handleSettle(input)
+            }
         )
+    }
+
+    /// Diffs one settle into events and hands each to every registered
+    /// device-event handler. Free builds register none, so this only keeps
+    /// the record current there.
+    func handleSettle(_ input: SettledInput) {
+        // Free builds register no handlers: skip the per-port work entirely.
+        guard !PluginRegistry.shared.deviceEventHandlers.isEmpty else { return }
+        let lookup = DeviceEventPortLookup()
+        let events = eventSource.ingest(
+            input, portFor: lookup.port(for:), portForKey: lookup.port(forKey:), now: Date()
+        )
+        deliver(events)
+        scheduleChargerRelease()
+    }
+
+    private func deliver(_ events: [DeviceEvent]) {
+        let handlers = PluginRegistry.shared.deviceEventHandlers
+        for event in events {
+            for handler in handlers { handler(event) }
+        }
+    }
+
+    private var chargerReleaseTask: Task<Void, Never>?
+
+    /// A charger connect held for its watts goes out at its deadline. The
+    /// power watcher does not republish when the contract lands while the
+    /// app is idle, so the watts come from a fresh read here. The read is
+    /// not published, so notifications are untouched.
+    private func scheduleChargerRelease() {
+        chargerReleaseTask?.cancel()
+        guard let deadline = eventSource.nextChargerDeadline else { return }
+        chargerReleaseTask = Task { @MainActor [weak self] in
+            let wait = max(0, deadline.timeIntervalSinceNow)
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled, let self else { return }
+            // Pro turned off while a connect was held: nobody to deliver to.
+            guard !PluginRegistry.shared.deviceEventHandlers.isEmpty else {
+                self.eventSource.dropPendingChargers()
+                return
+            }
+            // The registry walk runs off the main thread.
+            let raw = await Task.detached { PowerSourceWatcher.readAllPowerSources() }.value
+            guard !Task.isCancelled else { return }
+            // Ports with no real node (M1 Pro/Max) only have the watcher's
+            // synthesized source.
+            let current = DeviceEventDiff.freshChargerSources(raw: raw, watcher: WatcherHub.shared.powerWatcher.sources)
+            let lookup = DeviceEventPortLookup()
+            let events = self.eventSource.releaseDueChargers(
+                current: current, portForKey: lookup.port(forKey:), now: Date()
+            )
+            self.deliver(events)
+            self.scheduleChargerRelease()
+        }
     }
 
     func start() {
@@ -252,6 +313,12 @@ final class NotificationManager {
         sequencer.primeBaseline(
             devices: WatcherHub.shared.deviceWatcher.devices,
             chargerSources: WatcherHub.shared.powerWatcher.sources
+        )
+        let lookup = DeviceEventPortLookup()
+        eventSource.prime(
+            devices: WatcherHub.shared.deviceWatcher.devices,
+            chargerSources: WatcherHub.shared.powerWatcher.sources,
+            portFor: lookup.port(for:), portForKey: lookup.port(forKey:), now: Date()
         )
 
         WatcherHub.shared.deviceWatcher.$devices

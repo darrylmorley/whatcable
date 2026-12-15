@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "Ienākošie %1$@ · Izejošie %2$@ · %3$@ no savienojuma";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple standarta USB Ethernet draiveris)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple standarta USB tīkla draiveris)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Automatizācijas";
+"Add rule" = "Pievienot kārtulu";
+"No rules yet." = "Vēl nav kārtulu.";
+"Run scripts when devices change" = "Palaist skriptus, kad mainās ierīces";
+"Show scripts folder" = "Rādīt skriptu mapi";
+"Open log" = "Atvērt žurnālu";
+"Shortcut “%@” not found" = "Īsceļš “%@” nav atrasts";
+"Edit" = "Rediģēt";
+"any %@" = "jebkurš %@";
+"Any device" = "Jebkura ierīce";
+"Any charger" = "Jebkurš lādētājs";
+"When %@ connects" = "Kad %@ tiek pievienots";
+"When %@ disconnects" = "Kad %@ tiek atvienots";
+"Any port" = "Jebkurš ports";
+"Run “%@” · %@" = "Palaist “%@” · %@";
+"When" = "Kad";
+"This device" = "Šī ierīce";
+"Any device of this model" = "Jebkura šī modeļa ierīce";
+"Choose a device" = "Izvēlieties ierīci";
+"Event" = "Notikums";
+"Disconnected" = "Atvienots";
+"Shortcut" = "Īsceļš";
+"Choose a Shortcut" = "Izvēlieties īsceļu";
+"Automation failed" = "Automatizācija neizdevās";
+"“%@” timed out after 30 s. See the automations log." = "“%@” pārsniedza 30 s laika limitu. Skatiet automatizāciju žurnālu.";
+"“%@” failed. See the automations log." = "“%@” neizdevās. Skatiet automatizāciju žurnālu.";

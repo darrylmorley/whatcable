@@ -960,3 +960,31 @@
 "In %@ · Out %@ · %@ of the link" = "Մուտք %1$@ · Ելք %2$@ · կապի %3$@";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple-ի ստանդարտ USB Ethernet դրայվեր)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple-ի ստանդարտ USB ցանցային դրայվեր)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Ավտոմատացումներ";
+"Add rule" = "Ավելացնել կանոն";
+"No rules yet." = "Կանոններ դեռ չկան։";
+"Run scripts when devices change" = "Գործարկել սկրիպտներ, երբ սարքերը փոխվում են";
+"Show scripts folder" = "Ցույց տալ սկրիպտների պանակը";
+"Open log" = "Բացել մատյանը";
+"Shortcut “%@” not found" = "«%@» դյուրանցումը չի գտնվել";
+"Edit" = "Խմբագրել";
+"any %@" = "ցանկացած %@";
+"Any device" = "Ցանկացած սարք";
+"Any charger" = "Ցանկացած լիցքավորիչ";
+"When %@ connects" = "Երբ %@-ը միանում է";
+"When %@ disconnects" = "Երբ %@-ը անջատվում է";
+"Any port" = "Ցանկացած միացք";
+"Run “%@” · %@" = "Գործարկել «%@» · %@";
+"When" = "Երբ";
+"This device" = "Այս սարքը";
+"Any device of this model" = "Այս մոդելի ցանկացած սարք";
+"Choose a device" = "Ընտրեք սարք";
+"Event" = "Իրադարձություն";
+"Disconnected" = "Անջատված է";
+"Shortcut" = "Դյուրանցում";
+"Choose a Shortcut" = "Ընտրեք դյուրանցում";
+"Automation failed" = "Ավտոմատացումը ձախողվեց";
+"“%@” timed out after 30 s. See the automations log." = "«%@»-ը գերազանցեց 30 վ սահմանը։ Տեսեք ավտոմատացումների մատյանը։";
+"“%@” failed. See the automations log." = "«%@»-ը ձախողվեց։ Տեսեք ավտոմատացումների մատյանը։";

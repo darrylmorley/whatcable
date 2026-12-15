@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "Приём %1$@ · Передача %2$@ · %3$@ от скорости соединения";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (стандартный драйвер Apple для USB Ethernet)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (стандартный сетевой драйвер Apple для USB)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Автоматизации";
+"Add rule" = "Добавить правило";
+"No rules yet." = "Правил пока нет.";
+"Run scripts when devices change" = "Запускать скрипты при изменении устройств";
+"Show scripts folder" = "Показать папку скриптов";
+"Open log" = "Открыть журнал";
+"Shortcut “%@” not found" = "Быстрая команда «%@» не найдена";
+"Edit" = "Изменить";
+"any %@" = "любое %@";
+"Any device" = "Любое устройство";
+"Any charger" = "Любое зарядное устройство";
+"When %@ connects" = "Когда %@ подключается";
+"When %@ disconnects" = "Когда %@ отключается";
+"Any port" = "Любой порт";
+"Run “%@” · %@" = "Запустить «%@» · %@";
+"When" = "Когда";
+"This device" = "Это устройство";
+"Any device of this model" = "Любое устройство этой модели";
+"Choose a device" = "Выберите устройство";
+"Event" = "Событие";
+"Disconnected" = "Отключено";
+"Shortcut" = "Быстрая команда";
+"Choose a Shortcut" = "Выберите быструю команду";
+"Automation failed" = "Ошибка автоматизации";
+"“%@” timed out after 30 s. See the automations log." = "«%@» превысила лимит 30 с. См. журнал автоматизаций.";
+"“%@” failed. See the automations log." = "«%@» завершилась с ошибкой. См. журнал автоматизаций.";

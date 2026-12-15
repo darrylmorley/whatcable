@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "接收 %1$@ · 傳送 %2$@ · 佔連線的 %3$@";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM（Apple 標準 USB 乙太網路驅動程式）";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData（Apple 標準 USB 網路驅動程式）";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "自動化";
+"Add rule" = "加入規則";
+"No rules yet." = "尚無規則。";
+"Run scripts when devices change" = "裝置變更時執行腳本";
+"Show scripts folder" = "顯示腳本檔案夾";
+"Open log" = "打開記錄";
+"Shortcut “%@” not found" = "找不到捷徑「%@」";
+"Edit" = "編輯";
+"any %@" = "任何%@";
+"Any device" = "任何裝置";
+"Any charger" = "任何充電器";
+"When %@ connects" = "%@連接時";
+"When %@ disconnects" = "%@中斷連接時";
+"Any port" = "任何埠";
+"Run “%@” · %@" = "執行「%@」 · %@";
+"When" = "條件";
+"This device" = "此裝置";
+"Any device of this model" = "此型號的任何裝置";
+"Choose a device" = "選擇裝置";
+"Event" = "事件";
+"Disconnected" = "已中斷連接";
+"Shortcut" = "捷徑";
+"Choose a Shortcut" = "選擇捷徑";
+"Automation failed" = "自動化失敗";
+"“%@” timed out after 30 s. See the automations log." = "「%@」超過 30 秒時限。請查看自動化記錄。";
+"“%@” failed. See the automations log." = "「%@」執行失敗。請查看自動化記錄。";

@@ -960,3 +960,31 @@
 "In %@ · Out %@ · %@ of the link" = "Inn %1$@ · Ut %2$@ · %3$@ av tilkoblingen";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apples standard USB-Ethernet-driver)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apples standard USB-nettverksdriver)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Automatiseringer";
+"Add rule" = "Legg til regel";
+"No rules yet." = "Ingen regler ennå.";
+"Run scripts when devices change" = "Kjør skript når enheter endres";
+"Show scripts folder" = "Vis skriptmappe";
+"Open log" = "Åpne logg";
+"Shortcut “%@” not found" = "Fant ikke snarveien «%@»";
+"Edit" = "Rediger";
+"any %@" = "hvilken som helst %@";
+"Any device" = "Hvilken som helst enhet";
+"Any charger" = "Hvilken som helst lader";
+"When %@ connects" = "Når %@ kobles til";
+"When %@ disconnects" = "Når %@ kobles fra";
+"Any port" = "Hvilken som helst port";
+"Run “%@” · %@" = "Kjør «%@» · %@";
+"When" = "Når";
+"This device" = "Denne enheten";
+"Any device of this model" = "Hvilken som helst enhet av denne modellen";
+"Choose a device" = "Velg en enhet";
+"Event" = "Hendelse";
+"Disconnected" = "Frakoblet";
+"Shortcut" = "Snarvei";
+"Choose a Shortcut" = "Velg en snarvei";
+"Automation failed" = "Automatisering mislyktes";
+"“%@” timed out after 30 s. See the automations log." = "«%@» brukte over 30 s og ble stoppet. Se automatiseringsloggen.";
+"“%@” failed. See the automations log." = "«%@» mislyktes. Se automatiseringsloggen.";

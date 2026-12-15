@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "Odbiór %1$@ · Wysyłanie %2$@ · %3$@ łącza";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (standardowy sterownik Ethernet USB firmy Apple)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (standardowy sterownik sieciowy USB firmy Apple)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Automatyzacje";
+"Add rule" = "Dodaj regułę";
+"No rules yet." = "Brak reguł.";
+"Run scripts when devices change" = "Uruchamiaj skrypty, gdy zmieniają się urządzenia";
+"Show scripts folder" = "Pokaż folder skryptów";
+"Open log" = "Otwórz dziennik";
+"Shortcut “%@” not found" = "Nie znaleziono skrótu „%@”";
+"Edit" = "Edytuj";
+"any %@" = "dowolne %@";
+"Any device" = "Dowolne urządzenie";
+"Any charger" = "Dowolna ładowarka";
+"When %@ connects" = "Gdy %@ zostanie podłączone";
+"When %@ disconnects" = "Gdy %@ zostanie odłączone";
+"Any port" = "Dowolny port";
+"Run “%@” · %@" = "Uruchom „%@” · %@";
+"When" = "Gdy";
+"This device" = "To urządzenie";
+"Any device of this model" = "Dowolne urządzenie tego modelu";
+"Choose a device" = "Wybierz urządzenie";
+"Event" = "Zdarzenie";
+"Disconnected" = "Odłączono";
+"Shortcut" = "Skrót";
+"Choose a Shortcut" = "Wybierz skrót";
+"Automation failed" = "Automatyzacja nie powiodła się";
+"“%@” timed out after 30 s. See the automations log." = "„%@” przekroczył limit 30 s. Zobacz dziennik automatyzacji.";
+"“%@” failed. See the automations log." = "„%@” nie powiódł się. Zobacz dziennik automatyzacji.";
