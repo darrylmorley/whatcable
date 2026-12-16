@@ -966,3 +966,31 @@
 "In %@ · Out %@ · %@ of the link" = "In %@ · Out %@ · %@ of the link";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple's standard USB Ethernet driver)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple's standard USB networking driver)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Automations";
+"Add rule" = "Add rule";
+"No rules yet." = "No rules yet.";
+"Run scripts when devices change" = "Run scripts when devices change";
+"Show scripts folder" = "Show scripts folder";
+"Open log" = "Open log";
+"Shortcut “%@” not found" = "Shortcut “%@” not found";
+"Edit" = "Edit";
+"any %@" = "any %@";
+"Any device" = "Any device";
+"Any charger" = "Any charger";
+"When %@ connects" = "When %@ connects";
+"When %@ disconnects" = "When %@ disconnects";
+"Any port" = "Any port";
+"Run “%@” · %@" = "Run “%@” · %@";
+"When" = "When";
+"This device" = "This device";
+"Any device of this model" = "Any device of this model";
+"Choose a device" = "Choose a device";
+"Event" = "Event";
+"Disconnected" = "Disconnected";
+"Shortcut" = "Shortcut";
+"Choose a Shortcut" = "Choose a Shortcut";
+"Automation failed" = "Automation failed";
+"“%@” timed out after 30 s. See the automations log." = "“%@” timed out after 30 s. See the automations log.";
+"“%@” failed. See the automations log." = "“%@” failed. See the automations log.";

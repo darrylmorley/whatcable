@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "In %1$@ · Uit %2$@ · %3$@ van de verbinding";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (standaard USB-ethernetdriver van Apple)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (standaard USB-netwerkdriver van Apple)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "Automatiseringen";
+"Add rule" = "Regel toevoegen";
+"No rules yet." = "Nog geen regels.";
+"Run scripts when devices change" = "Scripts uitvoeren als apparaten wijzigen";
+"Show scripts folder" = "Toon scriptmap";
+"Open log" = "Open logboek";
+"Shortcut “%@” not found" = "Opdracht ‘%@’ niet gevonden";
+"Edit" = "Wijzig";
+"any %@" = "elke %@";
+"Any device" = "Elk apparaat";
+"Any charger" = "Elke lader";
+"When %@ connects" = "Als %@ verbindt";
+"When %@ disconnects" = "Als %@ loskoppelt";
+"Any port" = "Elke poort";
+"Run “%@” · %@" = "Voer ‘%@’ uit · %@";
+"When" = "Wanneer";
+"This device" = "Dit apparaat";
+"Any device of this model" = "Elk apparaat van dit model";
+"Choose a device" = "Kies een apparaat";
+"Event" = "Gebeurtenis";
+"Disconnected" = "Losgekoppeld";
+"Shortcut" = "Opdracht";
+"Choose a Shortcut" = "Kies een opdracht";
+"Automation failed" = "Automatisering mislukt";
+"“%@” timed out after 30 s. See the automations log." = "‘%@’ duurde langer dan 30 s. Zie het automatiseringslogboek.";
+"“%@” failed. See the automations log." = "‘%@’ is mislukt. Zie het automatiseringslogboek.";

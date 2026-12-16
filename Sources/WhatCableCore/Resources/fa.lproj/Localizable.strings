@@ -964,3 +964,31 @@
 "In %@ · Out %@ · %@ of the link" = "ورودی %1$@ · خروجی %2$@ · %3$@ ظرفیت پیوند";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (درایور استاندارد اترنت USB از Apple)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (درایور استاندارد شبکهٔ USB از Apple)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "خودکارسازی‌ها";
+"Add rule" = "افزودن قاعده";
+"No rules yet." = "هنوز قاعده‌ای نیست.";
+"Run scripts when devices change" = "اجرای اسکریپت هنگام تغییر دستگاه‌ها";
+"Show scripts folder" = "نمایش پوشهٔ اسکریپت‌ها";
+"Open log" = "باز کردن گزارش";
+"Shortcut “%@” not found" = "میان‌بر «%@» پیدا نشد";
+"Edit" = "ویرایش";
+"any %@" = "هر %@";
+"Any device" = "هر دستگاه";
+"Any charger" = "هر شارژر";
+"When %@ connects" = "وقتی %@ وصل شود";
+"When %@ disconnects" = "وقتی %@ جدا شود";
+"Any port" = "هر درگاه";
+"Run “%@” · %@" = "اجرای «%@» · %@";
+"When" = "وقتی";
+"This device" = "این دستگاه";
+"Any device of this model" = "هر دستگاه از این مدل";
+"Choose a device" = "انتخاب دستگاه";
+"Event" = "رویداد";
+"Disconnected" = "جدا شده";
+"Shortcut" = "میان‌بر";
+"Choose a Shortcut" = "انتخاب میان‌بر";
+"Automation failed" = "خودکارسازی ناموفق بود";
+"“%@” timed out after 30 s. See the automations log." = "«%@» از مهلت ۳۰ ثانیه گذشت. گزارش خودکارسازی را ببینید.";
+"“%@” failed. See the automations log." = "«%@» ناموفق بود. گزارش خودکارسازی را ببینید.";

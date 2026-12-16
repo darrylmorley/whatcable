@@ -6,8 +6,9 @@ import WhatCableCore
 /// stateful half of the mid-session fault banner: `SessionDelta` /
 /// `ConnectionDiagnostic` are pure
 /// and clock-free in `WhatCableCore`; this object owns the per-port baseline
-/// (snapshot when a port goes live) and the clock, and resets when the port
-/// goes idle. No persistence: a discarded baseline is gone.
+/// (taken when a port goes live, then moved to each reading for the first
+/// `baselineSettleSeconds`) and the clock, and resets when the port goes idle.
+/// No persistence: a discarded baseline is gone.
 ///
 /// `@MainActor` because it is observed by SwiftUI and only ever touched from
 /// the main run loop's refresh tick. Marking the whole class `@MainActor` is
@@ -23,6 +24,17 @@ final class ConnectionFaultTracker: ObservableObject {
     /// The current banner per port key. Published so the `PortCard` updates the
     /// moment a fault appears or clears.
     @Published private(set) var diagnostics: [String: ConnectionDiagnostic] = [:]
+
+    /// Plug-in noise window. A USB-PD charger drops CC once about 0.7 s after
+    /// attach and is back by about 1.2 s, and the port counters move as if it
+    /// had been unplugged (research/probes/connect-capture-2026-12-15-charger.md).
+    /// That is one capture: one charger, one Mac. A charger that flaps later
+    /// than this window is not covered. Polls can be up to 1 s apart, so that
+    /// noise has landed by about 2.2 s.
+    /// Until this many seconds after a port goes live, the baseline follows
+    /// the counters and no banner is shown. A real fault in this window is
+    /// deliberately hidden.
+    static let baselineSettleSeconds: TimeInterval = 3
 
     private var baselines: [String: Baseline] = [:]
     /// Injectable clock so tests can drive elapsed time without sleeping.
@@ -63,8 +75,19 @@ final class ConnectionFaultTracker: ObservableObject {
                 continue
             }
 
-            let delta = SessionDelta(baseline: baseline.counters, current: current)
             let elapsed = now().timeIntervalSince(baseline.start)
+            guard elapsed >= Self.baselineSettleSeconds else {
+                // Still settling: absorb plug-in noise, keep the original start
+                // so the banner's "in the last N minutes" still counts from
+                // going live. The first tick past the window is compared
+                // against the last in-window reading, never absorbed: ticks
+                // come only when a port value changes, so that tick can be the
+                // first real fault itself.
+                baselines[key] = Baseline(counters: current, start: baseline.start)
+                continue
+            }
+
+            let delta = SessionDelta(baseline: baseline.counters, current: current)
             // Same MagSafe predicate `isPortLive` and `AppleHPMInterface.from`
             // use, so all three agree on what counts as a MagSafe port.
             let isMagSafe = port.portTypeDescription?.hasPrefix("MagSafe") == true

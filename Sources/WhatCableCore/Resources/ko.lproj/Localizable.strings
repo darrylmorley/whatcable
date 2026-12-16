@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "수신 %1$@ · 송신 %2$@ · 링크의 %3$@";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple 표준 USB 이더넷 드라이버)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple 표준 USB 네트워크 드라이버)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "자동화";
+"Add rule" = "규칙 추가";
+"No rules yet." = "아직 규칙이 없습니다.";
+"Run scripts when devices change" = "기기가 바뀔 때 스크립트 실행";
+"Show scripts folder" = "스크립트 폴더 보기";
+"Open log" = "로그 열기";
+"Shortcut “%@” not found" = "단축어 ‘%@’을(를) 찾을 수 없음";
+"Edit" = "편집";
+"any %@" = "모든 %@";
+"Any device" = "모든 기기";
+"Any charger" = "모든 충전기";
+"When %@ connects" = "%@ 연결 시";
+"When %@ disconnects" = "%@ 연결 해제 시";
+"Any port" = "모든 포트";
+"Run “%@” · %@" = "‘%@’ 실행 · %@";
+"When" = "조건";
+"This device" = "이 기기";
+"Any device of this model" = "이 모델의 모든 기기";
+"Choose a device" = "기기 선택";
+"Event" = "이벤트";
+"Disconnected" = "연결 해제됨";
+"Shortcut" = "단축어";
+"Choose a Shortcut" = "단축어 선택";
+"Automation failed" = "자동화 실패";
+"“%@” timed out after 30 s. See the automations log." = "‘%@’이(가) 30초 제한을 초과했습니다. 자동화 로그를 확인하십시오.";
+"“%@” failed. See the automations log." = "‘%@’이(가) 실패했습니다. 자동화 로그를 확인하십시오.";

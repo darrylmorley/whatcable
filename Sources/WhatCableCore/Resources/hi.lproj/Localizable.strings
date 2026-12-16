@@ -959,3 +959,31 @@
 "In %@ · Out %@ · %@ of the link" = "आने वाला %1$@ · जाने वाला %2$@ · लिंक का %3$@";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM (Apple का मानक USB ईथरनेट ड्राइवर)";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData (Apple का मानक USB नेटवर्क ड्राइवर)";
+
+/* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
+"Automations" = "ऑटोमेशन";
+"Add rule" = "नियम जोड़ें";
+"No rules yet." = "अभी कोई नियम नहीं।";
+"Run scripts when devices change" = "डिवाइस बदलने पर स्क्रिप्ट चलाएँ";
+"Show scripts folder" = "स्क्रिप्ट फ़ोल्डर दिखाएँ";
+"Open log" = "लॉग खोलें";
+"Shortcut “%@” not found" = "शॉर्टकट “%@” नहीं मिला";
+"Edit" = "संपादित करें";
+"any %@" = "कोई भी %@";
+"Any device" = "कोई भी डिवाइस";
+"Any charger" = "कोई भी चार्जर";
+"When %@ connects" = "जब %@ कनेक्ट हो";
+"When %@ disconnects" = "जब %@ डिस्कनेक्ट हो";
+"Any port" = "कोई भी पोर्ट";
+"Run “%@” · %@" = "“%@” चलाएँ · %@";
+"When" = "जब";
+"This device" = "यह डिवाइस";
+"Any device of this model" = "इस मॉडल का कोई भी डिवाइस";
+"Choose a device" = "डिवाइस चुनें";
+"Event" = "इवेंट";
+"Disconnected" = "डिस्कनेक्ट हुआ";
+"Shortcut" = "शॉर्टकट";
+"Choose a Shortcut" = "शॉर्टकट चुनें";
+"Automation failed" = "ऑटोमेशन विफल";
+"“%@” timed out after 30 s. See the automations log." = "“%@” 30 सेकंड की सीमा पार कर गया। ऑटोमेशन लॉग देखें।";
+"“%@” failed. See the automations log." = "“%@” विफल रहा। ऑटोमेशन लॉग देखें।";

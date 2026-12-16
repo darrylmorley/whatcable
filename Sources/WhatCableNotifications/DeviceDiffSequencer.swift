@@ -101,6 +101,11 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
     /// `reconcileChargers` (which runs both from the charger settle task and
     /// directly from tests).
     private let currentChargerSources: () -> [PowerSource]
+    /// Called at each settle point with the settled devices or the current
+    /// charger sources (device triggers). It runs before the
+    /// `notifyOnChanges()` guard, the charger cable-label grace return and
+    /// every hold, reads state only, and changes nothing here.
+    private let onSettle: (SettledInput) -> Void
     /// Live IDs of the downstream Thunderbolt fabric switches (depth > 0;
     /// the Mac's own host-root switches are depth 0 and always present, so
     /// they're excluded before this closure is even called). Read fresh at
@@ -1074,9 +1079,11 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
         deviceSettleWindow: Duration = defaultDeviceSettleWindow,
         chargerSettleWindow: Duration = defaultChargerSettleWindow,
         presentationGapWindow: Duration = defaultPresentationGapWindow,
-        launchToken: String
+        launchToken: String,
+        onSettle: @escaping (SettledInput) -> Void = { _ in }
     ) {
         self.clock = clock
+        self.onSettle = onSettle
         self.currentDevices = currentDevices
         self.currentChargerSources = currentChargerSources
         self.currentDownstreamTBSwitchIDs = currentDownstreamTBSwitchIDs
@@ -1555,6 +1562,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
 
     private func diffDevices(_ current: [USBDevice], tbSwitchIDs: Set<Int64>, episodeID: UInt64) {
         guard didPrimeBaseline else { clearEventIfOwnedBy(episodeID); return }
+        onSettle(.devices(current))
 
         let previousSnapshots = Array(knownDevices.values)
         let currentSnapshots = current.map(snapshot(for:))
@@ -2921,6 +2929,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
         }
 
         let current = currentChargerSources()
+        onSettle(.chargers(current))
         // Track chargers by `portKey` (see `chargerLabels(for:)`), so a
         // physical port keeps one stable identity here even when its source
         // nodes' UUID walks disagree or flicker between passes.
