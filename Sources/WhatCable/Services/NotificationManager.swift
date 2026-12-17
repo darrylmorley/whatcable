@@ -213,6 +213,7 @@ final class NotificationManager {
             log: { message in
                 NotificationManager.log.info("\(message, privacy: .public)")
             },
+            plugInGlance: { groups in PlugInGlanceSource.notificationLookup(groups) },
             launchToken: Self.launchToken,
             onSettle: { input in
                 NotificationManager.shared.handleSettle(input)

@@ -988,3 +988,21 @@
 "Automation failed" = "自动化失败";
 "“%@” timed out after 30 s. See the automations log." = "“%@”超过 30 秒时限。请查看自动化日志。";
 "“%@” failed. See the automations log." = "“%@”运行失败。请查看自动化日志。";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld 秒";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ 分钟";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "以此链接速度，每 100 GB %@";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "无法推出：有宗卷正在使用";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "无法推出此驱动器";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "可以安全拔出";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "正在推出";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "推出";

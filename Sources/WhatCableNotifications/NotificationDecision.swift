@@ -511,15 +511,16 @@ public enum NotificationDecision {
         thunderboltInvolved: Bool = false,
         addedCableLabel: String? = nil,
         removedCableLabel: String? = nil,
+        addedBodyPrefix: [String] = [],
         singleDeviceBody: (UInt64) -> String?
     ) -> [NotificationContent] {
         if let removed = removedGroups.first, removedGroups.count == 1,
            let added = addedGroups.first, addedGroups.count == 1,
            isReconnectPair(removed: removed, added: added) {
-            return [reconnectedNotificationContent(for: added, cableLabel: addedCableLabel, singleDeviceBody: singleDeviceBody)]
+            return [reconnectedNotificationContent(for: added, cableLabel: addedCableLabel, bodyPrefix: addedBodyPrefix, singleDeviceBody: singleDeviceBody)]
         }
         return removedNotificationContents(groups: removedGroups, thunderboltInvolved: thunderboltInvolved, cableLabel: removedCableLabel)
-            + addedNotificationContents(groups: addedGroups, thunderboltInvolved: thunderboltInvolved, cableLabel: addedCableLabel, singleDeviceBody: singleDeviceBody)
+            + addedNotificationContents(groups: addedGroups, thunderboltInvolved: thunderboltInvolved, cableLabel: addedCableLabel, bodyPrefix: addedBodyPrefix, singleDeviceBody: singleDeviceBody)
     }
 
     /// True when a removed group and an added group are almost certainly the
@@ -545,13 +546,15 @@ public enum NotificationDecision {
     public static func reconnectedNotificationContent(
         for added: USBDeviceChangeGrouper.ChangeGroup,
         cableLabel: String? = nil,
+        bodyPrefix: [String] = [],
         singleDeviceBody: (UInt64) -> String?
     ) -> NotificationContent {
         let title = String(localized: "Reconnected: \(added.rootName)", bundle: _coreLocalizedBundle)
         let body = added.memberNames.isEmpty
             ? (singleDeviceBody(added.rootID) ?? "")
             : added.memberNames.joined(separator: "\n")
-        return NotificationContent(title: title, subtitle: cableLabelSubtitle(cableLabel), body: body)
+        return NotificationContent(title: title, subtitle: cableLabelSubtitle(cableLabel),
+                                   body: PlugInGlance.prefixed(body: body, with: bodyPrefix))
     }
 
     /// Decides what to post for one settled batch of added groups. A dock
@@ -576,6 +579,7 @@ public enum NotificationDecision {
         groups: [USBDeviceChangeGrouper.ChangeGroup],
         thunderboltInvolved: Bool = false,
         cableLabel: String? = nil,
+        bodyPrefix: [String] = [],
         singleDeviceBody: (UInt64) -> String?
     ) -> [NotificationContent] {
         if groups.count == 1, let group = groups.first {
@@ -583,13 +587,15 @@ public enum NotificationDecision {
             let body = group.memberNames.isEmpty
                 ? (singleDeviceBody(group.rootID) ?? "")
                 : group.memberNames.joined(separator: "\n")
-            return [NotificationContent(title: title, subtitle: cableLabelSubtitle(cableLabel), body: body)]
+            return [NotificationContent(title: title, subtitle: cableLabelSubtitle(cableLabel),
+                                        body: PlugInGlance.prefixed(body: body, with: bodyPrefix))]
         } else if groups.count > 1 {
             let allNames = groups.flatMap { [$0.rootName] + $0.memberNames }
             let baseTitle = thunderboltInvolved
                 ? String(localized: "Thunderbolt devices connected", bundle: _coreLocalizedBundle)
                 : String(localized: "USB devices connected", bundle: _coreLocalizedBundle)
-            return [NotificationContent(title: baseTitle, subtitle: cableLabelSubtitle(cableLabel), body: allNames.joined(separator: "\n"))]
+            return [NotificationContent(title: baseTitle, subtitle: cableLabelSubtitle(cableLabel),
+                                        body: PlugInGlance.prefixed(body: allNames.joined(separator: "\n"), with: bodyPrefix))]
         }
         return []
     }

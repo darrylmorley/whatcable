@@ -988,3 +988,21 @@
 "Automation failed" = "Ավտոմատացումը ձախողվեց";
 "“%@” timed out after 30 s. See the automations log." = "«%@»-ը գերազանցեց 30 վ սահմանը։ Տեսեք ավտոմատացումների մատյանը։";
 "“%@” failed. See the automations log." = "«%@»-ը ձախողվեց։ Տեսեք ավտոմատացումների մատյանը։";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld վ";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ ր";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "%@ յուրաքանչյուր 100 ԳԲ-ի համար այս կապի արագությամբ";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "Չհաջողվեց դուրս հանել. ծավալներից մեկն օգտագործվում է";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "Չհաջողվեց դուրս հանել այս կրիչը";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "Կարելի է անջատել";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "Դուրս է բերվում";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "Դուրս հանել";

@@ -987,3 +987,21 @@
 "Automation failed" = "Otomasyon başarısız oldu";
 "“%@” timed out after 30 s. See the automations log." = "“%@” 30 sn sınırını aştı. Otomasyon günlüğüne bakın.";
 "“%@” failed. See the automations log." = "“%@” başarısız oldu. Otomasyon günlüğüne bakın.";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld sn";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ dk";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "Bu bağlantı hızında 100 GB başına %@";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "Çıkarılamadı: bir birim kullanımda";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "Bu sürücü çıkarılamadı";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "Çıkarmak güvenli";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "Çıkarılıyor";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "Çıkar";

@@ -1563,32 +1563,17 @@ struct PortCard: View {
     var body: some View {
         let summary = self.summary
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                WXIconTile(tint: summary.iconColor, fill: summary.iconFill) {
-                    Image(systemName: summary.icon)
-                        .scaledFont(.title3)
-                }
-                // Split into three rows instead of one HStack (issue #584):
-                // trailing labels (the Diagnostics button, cable-tracking
-                // control) used to share a row with the headline/subtitle,
-                // so a long trailing label (worst case, the no-e-marker
-                // tracking message) squeezed the title into a mid-phrase
-                // wrap. Putting the port name + trailing controls on their
-                // own row means they can never constrain the headline or
-                // subtitle width, which now each get the full card width.
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: portName ?? port.portDescription ?? port.serviceName)
-                        .wxFont(.detail)
-                        .foregroundStyle(Color.wxText2)
-                    Text(summary.headline)
-                        .wxFont(.title)
-                    if !summary.subtitle.isEmpty {
-                        Text(summary.subtitle)
-                            .wxFont(.detail)
-                            .foregroundStyle(Color.wxText2)
-                    }
-                }
-            }
+            // Plugin controls (Pro: eject) go on the port-name row, so they
+            // never take width from the headline or subtitle (issue #584).
+            let portDevices = devices + structuralTunnelledDevices
+            let headerTrailing = PluginRegistry.shared.portCardHeaderTrailingBuilders.compactMap { $0(portDevices) }
+            PortVerdictHeader(
+                portName: portName ?? port.portDescription ?? port.serviceName,
+                summary: summary,
+                trailing: headerTrailing.isEmpty ? nil : AnyView(HStack(spacing: 6) {
+                    ForEach(Array(headerTrailing.enumerated()), id: \.offset) { _, view in view }
+                })
+            )
 
             // A mid-session fault (overcurrent trip, repeated drops) is the
             // most urgent thing on the card, so it leads the callout group.
@@ -2471,5 +2456,55 @@ private struct TrustFlagsCard: View {
             Spacer(minLength: 0)
         }
         .calloutChrome(role: role)
+    }
+}
+
+/// The port card's verdict header: icon tile, port name, headline and
+/// subtitle.
+struct PortVerdictHeader: View {
+    let portName: String
+    let summary: PortSummary
+    /// Controls on the port-name row's trailing edge (Pro: eject). The
+    /// port name truncates before they do; the headline is never squeezed.
+    var trailing: AnyView? = nil
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            WXIconTile(tint: summary.iconColor, fill: summary.iconFill) {
+                Image(systemName: summary.icon)
+                    .scaledFont(.title3)
+            }
+            // Split into three rows instead of one HStack (issue #584):
+            // trailing labels (the Diagnostics button, cable-tracking
+            // control) used to share a row with the headline/subtitle,
+            // so a long trailing label (worst case, the no-e-marker
+            // tracking message) squeezed the title into a mid-phrase
+            // wrap. Putting the port name + trailing controls on their
+            // own row means they can never constrain the headline or
+            // subtitle width, which now each get the full card width.
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .center, spacing: 6) {
+                    Text(verbatim: portName)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
+                        .lineLimit(1)
+                    if let trailing {
+                        Spacer(minLength: 8)
+                        // Wins width over the port name; fixed height so
+                        // the row doesn't grow when ⏏ or the spinner shows.
+                        trailing
+                            .layoutPriority(1)
+                            .frame(height: 16)
+                    }
+                }
+                Text(summary.headline)
+                    .wxFont(.title)
+                if !summary.subtitle.isEmpty {
+                    Text(summary.subtitle)
+                        .wxFont(.detail)
+                        .foregroundStyle(Color.wxText2)
+                }
+            }
+        }
     }
 }

@@ -987,3 +987,21 @@
 "Automation failed" = "Automatizācija neizdevās";
 "“%@” timed out after 30 s. See the automations log." = "“%@” pārsniedza 30 s laika limitu. Skatiet automatizāciju žurnālu.";
 "“%@” failed. See the automations log." = "“%@” neizdevās. Skatiet automatizāciju žurnālu.";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld s";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ min";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "%@ uz 100 GB ar šo savienojuma ātrumu";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "Neizdevās izgrūst: sējums tiek izmantots";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "Neizdevās izgrūst šo disku";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "Var droši atvienot";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "Izstumj";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "Izgrūst";

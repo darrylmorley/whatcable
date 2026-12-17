@@ -992,3 +992,21 @@
 "Automation failed" = "خودکارسازی ناموفق بود";
 "“%@” timed out after 30 s. See the automations log." = "«%@» از مهلت ۳۰ ثانیه گذشت. گزارش خودکارسازی را ببینید.";
 "“%@” failed. See the automations log." = "«%@» ناموفق بود. گزارش خودکارسازی را ببینید.";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld ثانیه";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ دقیقه";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "%@ برای هر ۱۰۰ گیگابایت با این سرعت لینک";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "خارج کردن ممکن نشد: یک حجم در حال استفاده است";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "این درایو خارج نشد";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "اکنون می‌توانید جدا کنید";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "در حال خارج کردن";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "خارج کردن";
