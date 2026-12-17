@@ -128,7 +128,7 @@ public enum PowerSourceSynthesis {
         // real sources deliberately do NOT trip this gate: M1 Pro/Max
         // publish MagSafe nodes while the USB-C side stays bare, and a live
         // MagSafe contract is already caught by gate 2 above.
-        guard !realSources.contains(where: { $0.parentPortType == 2 }) else { return nil }
+        guard !PowerSource.macPublishesUSBCNodes(in: realSources) else { return nil }
 
         // Gate 3: exactly one entry with a live contract. macOS charges from
         // one port at a time, so zero means nothing to attribute and two or
