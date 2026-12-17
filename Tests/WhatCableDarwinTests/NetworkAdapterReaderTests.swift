@@ -74,7 +74,7 @@ struct NetworkAdapterReaderTests {
     }
 }
 
-@MainActor @Suite("Network adapter watcher", .serialized)
+@MainActor @Suite("Network adapter watcher", .serialized, .timeLimit(.minutes(1)))
 struct NetworkAdapterWatcherTests {
 
     final class FakeRead: @unchecked Sendable {
@@ -86,17 +86,17 @@ struct NetworkAdapterWatcherTests {
         var count: Int { lock.lock(); defer { lock.unlock() }; return calls }
     }
 
-    /// Returns as soon as `condition` holds. The 10 s limit is for the full
-    /// parallel suite, where the main actor can be busy for seconds; 2 s
-    /// once timed out there (pre-push run, 2026-12-07).
-    func waitFor(_ timeout: Duration = .seconds(10), _ condition: () -> Bool) async -> Bool {
-        let clock = ContinuousClock()
-        let end = clock.now + timeout
-        while clock.now < end {
-            if condition() { return true }
+    /// Returns once `condition` holds. No stopwatch of its own: the watcher
+    /// and this loop both run on the main actor, which the full parallel
+    /// suite can keep busy for well over 10 s, so any fixed limit here
+    /// fails a correct watcher (2 s failed on 2026-12-07, 10 s on
+    /// 2026-12-17). A watcher that never gets there is caught by the
+    /// suite's `.timeLimit`.
+    func waitFor(_ condition: () -> Bool) async -> Bool {
+        while !condition() {
             try? await Task.sleep(for: .milliseconds(5))
         }
-        return condition()
+        return true
     }
 
     func watcher(_ fake: FakeRead, interval: Duration = .seconds(60)) -> NetworkAdapterWatcher {
