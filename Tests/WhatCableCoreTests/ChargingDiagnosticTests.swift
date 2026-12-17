@@ -1078,6 +1078,44 @@ struct ChargingDiagnosticTests {
         #expect(diag == nil)
     }
 
+    @Test("Bare cable: no standby when the Mac publishes USB-C power nodes (M5, 2026-12-15)")
+    func fedFallbackSuppressedWhenMacPublishesUSBCNodes() {
+        // Seen on an M5: a bare cable (nothing on the far end) in USB-C 1, a dock
+        // charging the Mac on USB-C 2. Port 1 is live (the cable alone sets
+        // ConnectionActive), has no PowerSource node, and its FedDetails entry
+        // is stale: externalConnected 1, sink, vendor 0. Every #459 gate passes.
+        // But this Mac publishes a real USB-C node (the dock's, on port 2), so a
+        // charger on port 1 would have one too. No node means no charger.
+        let staleEntry = FederatedIdentity(
+            portIndex: 1, vendorID: 0, productID: 0, pdSpecRevision: 0,
+            powerRole: 0, dualRolePower: false, externalConnected: true)
+        let diag = ChargingDiagnostic(
+            port: port,                     // USB-C 1, connectionActive true
+            sources: [],
+            identities: [],
+            adapter: AdapterInfo(watts: 96, isCharging: true, source: "AC"),
+            anotherPortActivelyCharging: true,
+            federatedIdentities: [staleEntry],
+            macPublishesUSBCNodes: true
+        )
+        #expect(diag == nil, "expected no diagnostic, got \(String(describing: diag?.bottleneck))")
+    }
+
+    @Test("Real USB-C nodes count; MagSafe and synthesised ones do not")
+    func macPublishesUSBCNodesIgnoresMagSafeAndSynthesised() {
+        let usbC = PowerSource(id: 1, name: "USB-PD", parentPortType: 2, parentPortNumber: 2,
+                               options: [], winning: nil)
+        let magSafe = PowerSource(id: 2, name: "Brick ID", parentPortType: 0x11, parentPortNumber: 1,
+                                  options: [], winning: nil)
+        let synthesised = PowerSource(id: 3, name: "USB-PD", parentPortType: 2, parentPortNumber: 1,
+                                      options: [], winning: nil, isSynthesized: true)
+        #expect(PowerSource.macPublishesUSBCNodes(in: [usbC]))
+        #expect(PowerSource.macPublishesUSBCNodes(in: [magSafe, usbC]))
+        // M1 Pro on MagSafe: only a MagSafe node, plus our own synthesis.
+        #expect(!PowerSource.macPublishesUSBCNodes(in: [magSafe, synthesised]))
+        #expect(!PowerSource.macPublishesUSBCNodes(in: []))
+    }
+
     @Test("Single charger with no contract still reads as negotiating")
     func singleChargerNoContractStillNegotiating() {
         // Same inputs, but no other port is charging. This is the genuine

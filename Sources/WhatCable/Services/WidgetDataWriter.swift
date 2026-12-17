@@ -466,6 +466,7 @@ final class WidgetDataWriter {
             ports: portWatcher.ports, sources: powerWatcher.sources)
         let liveContractKeys = PowerSource.portKeysWithLiveContract(
             ports: portWatcher.ports, sources: powerWatcher.sources)
+        let macPublishesUSBCNodes = PowerSource.macPublishesUSBCNodes(in: powerWatcher.sources)
 
         // Native HDMI / built-in display port entries. Synthesized as widget
         // PortEntry rows so the existing widget layout (which already shows
@@ -557,7 +558,8 @@ final class WidgetDataWriter {
                 chargerHeldOffSignal: powerWatcher.chargerHeldOffSignal,
                 anotherPortActivelyCharging: PowerSource.anotherPortHasLiveContract(
                     than: port, liveKeys: liveContractKeys),
-                connectionAge: connectionAge
+                connectionAge: connectionAge,
+                macPublishesUSBCNodes: macPublishesUSBCNodes
             )
 
             let status = WidgetSnapshot.Status(from: summary.status)

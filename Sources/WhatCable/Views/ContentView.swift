@@ -473,6 +473,7 @@ struct ContentView: View {
                 // here can't surface a charging claim.
                 let chargingPortKeys = PowerSource.portKeysWithLiveContract(
                     ports: portWatcher.ports, sources: powerWatcher.sources)
+                let macPublishesUSBCNodes = PowerSource.macPublishesUSBCNodes(in: powerWatcher.sources)
                 // Idle ports (nothing connected, nothing settling, no fault)
                 // are single lines in one grouped card below the others.
                 // Every other port keeps its full card and settling machine.
@@ -539,6 +540,7 @@ struct ContentView: View {
                                     than: port, liveKeys: chargingPortKeys),
                                 connectionDiagnostic: faultTracker.diagnostic(for: port.portKey),
                                 federatedIdentities: federatedIdentities,
+                                macPublishesUSBCNodes: macPublishesUSBCNodes,
                                 connectionAttachInstant: portWatcher.connectionAttachInstant(for: port.id),
                                 connectionSessionGeneration: generation,
                                 retainedAttachInstant: portWatcher.connectionRetainedAttachInstant(for: port.id),
@@ -1313,6 +1315,9 @@ struct PortCard: View {
     /// is connected but not the active source on M1 Pro/Max/Ultra, where macOS
     /// publishes no USB-C PowerSource node (issue #459).
     var federatedIdentities: [FederatedIdentity] = []
+    /// True when macOS publishes real USB-C PowerSource nodes on this Mac. Turns
+    /// the FedDetails fallback above off: see `PowerSource.macPublishesUSBCNodes`.
+    var macPublishesUSBCNodes: Bool = false
     /// The monotonic instant (same clock as `DispatchTime.now().uptimeNanoseconds`)
     /// this port's current connection session was stamped, from
     /// `AppleHPMInterfaceWatcher.connectionAttachInstant(for:)`. `nil` means
@@ -1381,7 +1386,8 @@ struct PortCard: View {
             adapter: adapter,
             chargerHeldOffSignal: chargerHeldOffSignal,
             anotherPortActivelyCharging: anotherPortActivelyCharging,
-            connectionAge: connectionAge
+            connectionAge: connectionAge,
+            macPublishesUSBCNodes: macPublishesUSBCNodes
         )
     }
 
@@ -1590,7 +1596,7 @@ struct PortCard: View {
                 ConnectionBanner(diagnostic: connectionDiagnostic)
             }
 
-            let chargingDiag = ChargingDiagnostic(port: port, sources: powerSources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, accessoryIdentity: accessoryIdentity)
+            let chargingDiag = ChargingDiagnostic(port: port, sources: powerSources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, macPublishesUSBCNodes: macPublishesUSBCNodes, accessoryIdentity: accessoryIdentity)
 
             let dataDiag = DataLinkDiagnostic(
                 port: port,

@@ -104,6 +104,7 @@ public enum TextFormatter {
                 structuralTunnelledDevices: portContext.structurallyScopedTunnelledDevices,
                 displayPorts: portContext.portDisplayPorts,
                 anotherPortActivelyCharging: portContext.anotherPortActivelyCharging,
+                macPublishesUSBCNodes: context.macPublishesUSBCNodes,
                 cableEmarker: portContext.cableEmarker
             )
             if portContext.port.serviceName == tunnelled.hostPortServiceName {
@@ -269,6 +270,7 @@ public enum TextFormatter {
         structuralTunnelledDevices: [USBDevice] = [],
         displayPorts: [IOPortTransportStateDisplayPort] = [],
         anotherPortActivelyCharging: Bool = false,
+        macPublishesUSBCNodes: Bool = false,
         // The one shared e-marker selection.
         cableEmarker: USBPDSOP?
     ) -> String {
@@ -289,7 +291,8 @@ public enum TextFormatter {
             batteryChargeState: batteryChargeState,
             adapter: adapter,
             chargerHeldOffSignal: chargerHeldOffSignal,
-            anotherPortActivelyCharging: anotherPortActivelyCharging
+            anotherPortActivelyCharging: anotherPortActivelyCharging,
+            macPublishesUSBCNodes: macPublishesUSBCNodes
         )
         let label = terminalField(port.portDescription ?? port.serviceName)
         let typeSuffix = port.portTypeDescription.map { " (\(terminalField($0)))" } ?? ""
@@ -317,7 +320,7 @@ public enum TextFormatter {
             }
         }
 
-        if let diag = ChargingDiagnostic(port: port, sources: sources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, accessoryIdentity: accessoryIdentity) {
+        if let diag = ChargingDiagnostic(port: port, sources: sources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, macPublishesUSBCNodes: macPublishesUSBCNodes, accessoryIdentity: accessoryIdentity) {
             let diagColor = diag.isWarning ? ANSI.yellow : ANSI.green
             out += "\n" + ANSI.wrap(ANSI.bold, String(localized: "Charging: ", bundle: _coreLocalizedBundle)) + ANSI.wrap(diagColor, terminalField(diag.summary)) + "\n"
             out += "  " + ANSI.wrap(ANSI.dim, terminalField(diag.detail)) + "\n"

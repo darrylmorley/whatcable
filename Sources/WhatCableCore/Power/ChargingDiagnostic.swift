@@ -56,6 +56,9 @@ extension ChargingDiagnostic {
         batteryChargeState: BatteryChargeState? = nil,
         anotherPortActivelyCharging: Bool = false,
         federatedIdentities: [FederatedIdentity] = [],
+        // `PowerSource.macPublishesUSBCNodes(in:)` over ALL the Mac's sources,
+        // not just this port's. True turns the FedDetails fallback off.
+        macPublishesUSBCNodes: Bool = false,
         // Apple's own name for the accessory on this port (UVDM). Names the
         // charger for the #672 cable hint; AdapterDetails is the fallback.
         accessoryIdentity: AppleAccessoryIdentity? = nil
@@ -83,6 +86,10 @@ extension ChargingDiagnostic {
             //    one really is on standby, not mid-negotiation.
             //  - not on battery: a retained reading with no real external power in
             //    must not assert a charger is present.
+            //  - `macPublishesUSBCNodes` is false (inside `chargerPresent`). Where
+            //    macOS publishes USB-C nodes, every charger gets one, so a port
+            //    without one has no charger. A bare cable on an M5 read as
+            //    standby before this gate (2026-12-15).
             //
             // Liveness here is `port.connectionActive`, the same signal the
             // source-backed standby path (#264) below uses. There is a brief
@@ -93,7 +100,8 @@ extension ChargingDiagnostic {
             // charger that never answers Discover Identity (exactly the reporter
             // class), so requiring a VID would drop genuine standby chargers.
             guard FederatedIdentity.chargerPresent(
-                    on: port, in: federatedIdentities, portIsLive: port.connectionActive == true),
+                    on: port, in: federatedIdentities, portIsLive: port.connectionActive == true,
+                    macPublishesUSBCNodes: macPublishesUSBCNodes),
                   anotherPortActivelyCharging,
                   !SystemPowerState.onBattery(batteryIsCharging: batteryIsCharging, adapter: adapter)
             else { return nil }

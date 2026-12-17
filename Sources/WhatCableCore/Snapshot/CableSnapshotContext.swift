@@ -95,6 +95,9 @@ public struct CableSnapshotContext {
     /// See `CableSnapshot.chargerHeldOffSignal`.
     public let chargerHeldOffSignal: Bool?
     public let federatedIdentities: [FederatedIdentity]
+    /// `PowerSource.macPublishesUSBCNodes(in:)` over every source in the
+    /// snapshot. Machine-wide, so it is not per port.
+    public let macPublishesUSBCNodes: Bool
     public let thunderboltSwitches: [IOThunderboltSwitch]
     public let isDesktopMac: Bool
     /// One entry per `snapshot.ports` element, same order.
@@ -103,6 +106,7 @@ public struct CableSnapshotContext {
     public init(snapshot: CableSnapshot) {
         let ports = snapshot.ports
         let sources = snapshot.powerSources
+        self.macPublishesUSBCNodes = PowerSource.macPublishesUSBCNodes(in: sources)
         // Machine-wide intermediates. Kept private on purpose: consumers get
         // the resolved per-port answers, not the raw counts.
         let activePortCount = ports.filter { $0.connectionActive == true }.count

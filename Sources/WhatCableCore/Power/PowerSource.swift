@@ -318,6 +318,20 @@ extension PowerSource {
         })
     }
 
+    /// True when macOS itself published a USB-C `IOPortFeaturePowerSource`
+    /// node on any port: real, not one we synthesised. A Mac that publishes
+    /// them publishes one for every attached charger, so on such a Mac a
+    /// USB-C port with no node has no charger, whatever FedDetails says.
+    ///
+    /// Corpus: M1 Pro, M1 Max, M1 Ultra and A18 Pro never publish one (0 of
+    /// 260 folders); every other Apple silicon family does. The FedDetails
+    /// standby fallback (#459) exists for the first group, so this is what
+    /// keeps it off the second, where a stale FedDetails entry plus a bare
+    /// cable read as "Charger on standby".
+    public static func macPublishesUSBCNodes(in sources: [PowerSource]) -> Bool {
+        sources.contains { !$0.isSynthesized && $0.parentPortType == PortIdentity.usbCTypeCode }
+    }
+
     /// True when a port OTHER than `port` holds a live contract.
     public static func anotherPortHasLiveContract(
         than port: AppleHPMInterface, liveKeys: Set<String>

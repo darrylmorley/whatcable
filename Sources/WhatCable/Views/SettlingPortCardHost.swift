@@ -56,6 +56,7 @@ struct SettlingPortCardHost: View {
     var anotherPortActivelyCharging: Bool = false
     var connectionDiagnostic: ConnectionDiagnostic? = nil
     var federatedIdentities: [FederatedIdentity] = []
+    var macPublishesUSBCNodes: Bool = false
     var connectionAttachInstant: TimeInterval?
     var connectionSessionGeneration: Int?
 
@@ -137,6 +138,7 @@ struct SettlingPortCardHost: View {
         anotherPortActivelyCharging: Bool = false,
         connectionDiagnostic: ConnectionDiagnostic? = nil,
         federatedIdentities: [FederatedIdentity] = [],
+        macPublishesUSBCNodes: Bool = false,
         connectionAttachInstant: TimeInterval?,
         connectionSessionGeneration: Int?,
         retainedAttachInstant: TimeInterval?,
@@ -166,6 +168,7 @@ struct SettlingPortCardHost: View {
         self.anotherPortActivelyCharging = anotherPortActivelyCharging
         self.connectionDiagnostic = connectionDiagnostic
         self.federatedIdentities = federatedIdentities
+        self.macPublishesUSBCNodes = macPublishesUSBCNodes
         self.connectionAttachInstant = connectionAttachInstant
         self.connectionSessionGeneration = connectionSessionGeneration
         self.retainedAttachInstant = retainedAttachInstant
@@ -306,6 +309,7 @@ struct SettlingPortCardHost: View {
                     anotherPortActivelyCharging: anotherPortActivelyCharging,
                     connectionDiagnostic: connectionDiagnostic,
                     federatedIdentities: federatedIdentities,
+                    macPublishesUSBCNodes: macPublishesUSBCNodes,
                     connectionAttachInstant: connectionAttachInstant,
                     connectionSessionGeneration: connectionSessionGeneration
                 )
