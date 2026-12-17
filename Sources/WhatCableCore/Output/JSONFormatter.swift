@@ -103,6 +103,7 @@ public enum JSONFormatter {
                     structuralTunnelledDevices: portContext.structurallyScopedTunnelledDevices,
                     displayPorts: portContext.portDisplayPorts,
                     anotherPortActivelyCharging: portContext.anotherPortActivelyCharging,
+                    macPublishesUSBCNodes: context.macPublishesUSBCNodes,
                     cableEmarker: portContext.cableEmarker,
                     partnerIdentity: portContext.partnerIdentity
                 )
@@ -317,6 +318,7 @@ private struct PortDTO: Codable {
         structuralTunnelledDevices: [USBDevice] = [],
         displayPorts: [IOPortTransportStateDisplayPort] = [],
         anotherPortActivelyCharging: Bool = false,
+        macPublishesUSBCNodes: Bool = false,
         // The one shared e-marker selection. Previously computed
         // here; the builder owns the policy now so the text and dashboard
         // surfaces cannot drift from it again.
@@ -347,7 +349,8 @@ private struct PortDTO: Codable {
             batteryChargeState: batteryChargeState,
             adapter: adapter,
             chargerHeldOffSignal: chargerHeldOffSignal,
-            anotherPortActivelyCharging: anotherPortActivelyCharging
+            anotherPortActivelyCharging: anotherPortActivelyCharging,
+            macPublishesUSBCNodes: macPublishesUSBCNodes
         )
         self.status = String(describing: summary.status)
         self.headline = summary.headline
@@ -408,7 +411,7 @@ private struct PortDTO: Codable {
 
         self.device = partnerIdentity.map { DeviceDTO(identity: $0) }
 
-        self.charging = ChargingDiagnostic(port: port, sources: sources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, accessoryIdentity: accessoryIdentity)
+        self.charging = ChargingDiagnostic(port: port, sources: sources, identities: identities, adapter: adapter, wattageSource: chargerWattageSource, batteryFullyCharged: batteryFullyCharged, batteryIsCharging: batteryIsCharging, batteryChargeState: batteryChargeState, anotherPortActivelyCharging: anotherPortActivelyCharging, federatedIdentities: federatedIdentities, macPublishesUSBCNodes: macPublishesUSBCNodes, accessoryIdentity: accessoryIdentity)
             .map { ChargingDTO(diagnostic: $0) }
 
         let dataLinkDiag = DataLinkDiagnostic(

@@ -1008,6 +1008,9 @@ struct ChargingDiagnosticProbeSweepTests {
         let adapter = AdapterInfo(watts: 65, isCharging: nil, source: "AC")  // not on battery
         var portsEvaluated = 0
         var chargerAttachedSeen = 0   // ext == 1 on a source-less USB-C port
+        // Folders where the old gates all held but the Mac publishes real USB-C
+        // nodes: the bare-cable shape (M5, 2026-12-15). Must stay silent.
+        var suppressedByNodeGate: Set<String> = []
 
         for folder in ProbeCorpus.allFolders() {
             let ports = Self.loadProbe01Ports(folder: folder)
@@ -1016,6 +1019,7 @@ struct ChargingDiagnosticProbeSweepTests {
             guard !feds.isEmpty else { continue }
             let sources = ProbeCorpus.loadText(folder: folder, probe: "17_deep_property_dump")
                 .map { Self.allPowerSources(probe17Text: $0) } ?? []
+            let publishesUSBC = PowerSource.macPublishesUSBCNodes(in: sources)
 
             for port in ports where port.portTypeDescription == "USB-C" {
                 // The fallback's domain is a port with no PowerSource node.
@@ -1031,14 +1035,17 @@ struct ChargingDiagnosticProbeSweepTests {
                     identities: [],
                     adapter: adapter,
                     anotherPortActivelyCharging: true,   // isolate the FedDetails gates
-                    federatedIdentities: feds
+                    federatedIdentities: feds,
+                    macPublishesUSBCNodes: publishesUSBC
                 )
                 let firedStandby: Bool
                 if case .standbyCharger = diag?.bottleneck { firedStandby = true } else { firedStandby = false }
 
-                let gatesHold = fed.externalConnected && fed.powerRole == 0 && port.connectionActive == true
+                let fedGatesHold = fed.externalConnected && fed.powerRole == 0 && port.connectionActive == true
+                let gatesHold = fedGatesHold && !publishesUSBC
+                if fedGatesHold && publishesUSBC { suppressedByNodeGate.insert(folder) }
                 #expect(firedStandby == gatesHold,
-                    "\(folder) USB-C@\(port.portNumber): fired=\(firedStandby) but gates=\(gatesHold) (ext=\(fed.externalConnected) role=\(fed.powerRole) active=\(port.connectionActive == true))")
+                    "\(folder) USB-C@\(port.portNumber): fired=\(firedStandby) but gates=\(gatesHold) (ext=\(fed.externalConnected) role=\(fed.powerRole) active=\(port.connectionActive == true) publishesUSBC=\(publishesUSBC))")
             }
         }
 
@@ -1049,5 +1056,29 @@ struct ChargingDiagnosticProbeSweepTests {
         // #416 "unobserved", and is proven by the unit tests instead.
         #expect(portsEvaluated > 0, "FedDetails fallback sweep evaluated no ports; fixtures missing?")
         #expect(chargerAttachedSeen > 0, "expected at least one source-less USB-C port with a charger attached in the corpus")
+        // Folders the node gate silences. Exactly these: a new folder here may
+        // be a real charger the gate hides, so check it by hand before adding it.
+        //
+        // Real misfires the gate fixes (another port held the live contract,
+        // the Mac publishes real USB-C nodes, and production showed "Charger on
+        // standby" for a port with no charger):
+        //  - m1_macos26.5.2_ao USB-C@1: CC only, vendor 0 (the bare-cable
+        //    shape seen on an M5 on 2026-12-15).
+        //  - m4max_macos26.5.2_h USB-C@1: a USB/DisplayPort hub.
+        //  - m5_macos26.5.1_f USB-C@4: a DisplayPort device, vendor 0.
+        // A charger that is not the active one still gets its own node on these
+        // Macs (format-1 runs on an M2 Max and an M4 Pro).
+        //
+        // Not a production case:
+        //  - m4max_macos26.5_e USB-C@1: the stored probe 17 output is cut off
+        //    partway through this port's USB-PD node, so its port fields are
+        //    missing and the port looks node-less here. The live registry has
+        //    the node, so production never reaches the fallback for this port.
+        let expectedSuppressed: Set<String> = [
+            "m1_macos26.5.2_ao", "m4max_macos26.5.2_h", "m5_macos26.5.1_f",
+            "m4max_macos26.5_e",
+        ]
+        #expect(suppressedByNodeGate == expectedSuppressed,
+            "node gate: missing \(expectedSuppressed.subtracting(suppressedByNodeGate).sorted()), unexpected \(suppressedByNodeGate.subtracting(expectedSuppressed).sorted())")
     }
 }

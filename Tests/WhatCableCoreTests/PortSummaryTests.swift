@@ -1262,6 +1262,23 @@ struct PortSummaryTests {
         #expect(summary.headline == "Connected")
     }
 
+    @Test("Bare cable: not 'Plugged in' when the Mac publishes USB-C power nodes (M5, 2026-12-15)")
+    func fedChargerSuppressedWhenMacPublishesUSBCNodes() {
+        // The card half of the M5 bare-cable report: stale FedDetails entry
+        // (vendor 0) on a live, source-less USB-C 1, a dock charging on USB-C 2.
+        // This Mac publishes real USB-C nodes, so no node here means no charger.
+        let port = makePort(connected: true, active: ["CC"], supported: ["CC"])
+        let summary = PortSummary(
+            port: port,
+            federatedIdentities: [fed(portIndex: 1, vid: 0)],
+            adapter: adapter(watts: 96),
+            anotherPortActivelyCharging: true,
+            macPublishesUSBCNodes: true
+        )
+        #expect(summary.headline == "Connected", "got: \(summary.headline)")
+        #expect(summary.status != .charging)
+    }
+
     @Test("Pure unknown has no bullets")
     func pureUnknownHasNoBullets() {
         // Connected but truly zero data: no transports, no charger,

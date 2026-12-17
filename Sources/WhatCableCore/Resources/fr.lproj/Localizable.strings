@@ -988,3 +988,21 @@
 "Automation failed" = "Échec de l’automatisation";
 "“%@” timed out after 30 s. See the automations log." = "« %@ » a dépassé le délai de 30 s. Consultez le journal des automatisations.";
 "“%@” failed. See the automations log." = "« %@ » a échoué. Consultez le journal des automatisations.";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld s";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ min";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "%@ pour 100 Go à cette vitesse de liaison";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "Éjection impossible : un volume est en cours d'utilisation";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "Impossible d'éjecter ce disque";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "Vous pouvez débrancher";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "Éjection en cours";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "Éjecter";

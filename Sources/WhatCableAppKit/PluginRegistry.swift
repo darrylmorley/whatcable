@@ -145,6 +145,17 @@ public final class PluginRegistry {
         deviceEventHandlers.append(deviceEvent)
     }
 
+    // MARK: Plug-in glance
+
+    /// Controls at the top-right of a port card's header, given the USB
+    /// devices on that port. Return nil for nothing.
+    /// (`portCardTrailing` is the card's bottom action row; this is the header.)
+    public typealias PortCardHeaderTrailingBuilder = ([USBDevice]) -> AnyView?
+    public private(set) var portCardHeaderTrailingBuilders: [PortCardHeaderTrailingBuilder] = []
+    public func register(portCardHeaderTrailing: @escaping PortCardHeaderTrailingBuilder) {
+        portCardHeaderTrailingBuilders.append(portCardHeaderTrailing)
+    }
+
     public private(set) var settingsProSectionBuilders: [() -> AnyView] = []
     public func register(settingsProSection: @escaping () -> AnyView) {
         settingsProSectionBuilders.append(settingsProSection)
@@ -205,3 +216,4 @@ public final class ProStatus: ObservableObject {
     @Published public var isUnlocked: Bool = false
     public init() {}
 }
+

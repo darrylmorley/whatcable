@@ -987,3 +987,21 @@
 "Automation failed" = "ऑटोमेशन विफल";
 "“%@” timed out after 30 s. See the automations log." = "“%@” 30 सेकंड की सीमा पार कर गया। ऑटोमेशन लॉग देखें।";
 "“%@” failed. See the automations log." = "“%@” विफल रहा। ऑटोमेशन लॉग देखें।";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld से॰";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ मिनट";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "इस लिंक स्पीड पर हर 100 GB के लिए %@";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "निकाल नहीं सके: एक वॉल्यूम उपयोग में है";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "यह ड्राइव निकाली नहीं जा सकी";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "अब निकालना सुरक्षित है";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "निकाला जा रहा है";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "निकालें";

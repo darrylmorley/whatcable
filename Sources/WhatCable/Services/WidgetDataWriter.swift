@@ -441,6 +441,117 @@ final class WidgetDataWriter {
     }
 
 
+    /// The system-wide inputs every port's `PortSummary` shares, read once per
+    /// build. Split out of `buildSnapshot` so the plug-in glance builds its
+    /// verdict from exactly the same inputs as the widget (and the card).
+    struct SummaryContext {
+        let batteryResult: AppleSmartBatteryReader.Result
+        let chargeState: BatteryChargeState?
+        let batteryFull: Bool?
+        let batteryCharging: Bool?
+        let adapter: AdapterInfo?
+        let chargerAttached: Bool
+        let activePortCount: Int
+        let chargerSourceCount: Int
+        let liveContractKeys: Set<String>
+        let macPublishesUSBCNodes: Bool
+    }
+
+    /// One port's summary plus the by-products the widget entry also needs.
+    struct LivePortSummary {
+        let summary: PortSummary
+        let attributed: [USBDevice]
+        let wattageSource: ChargerWattageSource
+        let connectionAge: TimeInterval?
+    }
+
+    func makeSummaryContext() -> SummaryContext {
+        let batteryResult = AppleSmartBatteryReader.read()
+        let chargeState = powerWatcher.batteryChargeState
+        let batteryFlags = BatteryChargeState.resolvedFlags(
+            state: chargeState,
+            isCharging: batteryResult.battery?.isCharging,
+            fullyCharged: batteryResult.battery?.fullyCharged)
+        let adapter = SystemPower.currentAdapter()
+        return SummaryContext(
+            batteryResult: batteryResult,
+            chargeState: chargeState,
+            batteryFull: batteryFlags.fullyCharged,
+            batteryCharging: batteryFlags.isCharging,
+            adapter: adapter,
+            chargerAttached: (adapter?.watts ?? 0) > 0,
+            activePortCount: portWatcher.ports.filter { $0.connectionActive == true }.count,
+            chargerSourceCount: ChargerWattageSource.chargerSourceCount(
+                ports: portWatcher.ports, sources: powerWatcher.sources),
+            liveContractKeys: PowerSource.portKeysWithLiveContract(
+                ports: portWatcher.ports, sources: powerWatcher.sources),
+            macPublishesUSBCNodes: PowerSource.macPublishesUSBCNodes(in: powerWatcher.sources)
+        )
+    }
+
+    /// The live `PortSummary` for one port id, built exactly as the widget
+    /// entry is. `nil` when no such port is currently known.
+    func liveSummary(forPortID id: UInt64) -> PortSummary? {
+        guard let port = portWatcher.ports.first(where: { $0.id == id }) else { return nil }
+        return liveSummary(for: port, context: makeSummaryContext()).summary
+    }
+
+    func liveSummary(for port: AppleHPMInterface, context ctx: SummaryContext) -> LivePortSummary {
+        let (attributed, devices) = Self.deviceInputs(
+            for: port, devices: deviceWatcher.devices, thunderboltSwitches: tbWatcher.switches
+        )
+        let sources = powerWatcher.sources(for: port)
+        let identities = pdWatcher.identities(for: port)
+        // Live age from the same session tracker the menu bar card uses,
+        // so the widget cache never freezes a premature no-e-marker
+        // verdict for a connection still inside the read window (spec
+        // section 4). `WidgetDataWriter` runs in the host app with
+        // `WatcherHub` access, unlike the widget extension's own
+        // one-shot live read, which stays nil.
+        let connectionAge = portWatcher.connectionAge(for: port.id)
+
+        let isLive = WhatCableCore.isPortLive(
+            port: port,
+            powerSources: sources,
+            identities: identities,
+            matchingDevices: attributed,
+            chargerAttached: ctx.chargerAttached
+        )
+
+        let wattageSource = ChargerWattageSource.resolve(
+            portSources: sources,
+            portIsActive: port.connectionActive == true,
+            activePortCount: ctx.activePortCount,
+            chargerSourceCount: ctx.chargerSourceCount,
+            adapter: ctx.adapter
+        )
+
+        let summary = PortSummary(
+            port: port,
+            sources: sources,
+            identities: identities,
+            devices: devices,
+            thunderboltSwitches: tbWatcher.switches,
+            federatedIdentities: ctx.batteryResult.federatedIdentities,
+            usb3Transports: usb3Watcher.transports(for: port),
+            trmTransports: trmWatcher.transports.filter { $0.canonicallyMatches(port: port) },
+            cioCapability: trmWatcher.cioCapabilities.first { $0.canonicallyMatches(port: port) },
+            accessoryIdentity: uvdmWatcher.identities.first { $0.canonicallyMatches(port: port) },
+            isConnectedOverride: isLive,
+            chargerWattageSource: wattageSource,
+            batteryFullyCharged: ctx.batteryFull,
+            batteryIsCharging: ctx.batteryCharging,
+            batteryChargeState: ctx.chargeState,
+            adapter: ctx.adapter,
+            chargerHeldOffSignal: powerWatcher.chargerHeldOffSignal,
+            anotherPortActivelyCharging: PowerSource.anotherPortHasLiveContract(
+                than: port, liveKeys: ctx.liveContractKeys),
+            connectionAge: connectionAge,
+            macPublishesUSBCNodes: ctx.macPublishesUSBCNodes
+        )
+        return LivePortSummary(summary: summary, attributed: attributed, wattageSource: wattageSource, connectionAge: connectionAge)
+    }
+
     /// Builds the snapshot to write, plus the delay (if any) before the next
     /// write should fire to resolve a port still inside the e-marker read
     /// window (see `readingWindowRemaining(ages:)`).
@@ -451,21 +562,12 @@ final class WidgetDataWriter {
     /// so it can drive `performScheduledWrite()` into its dedup branch
     /// without needing a live App Group write to succeed first.
     func buildSnapshot() -> (snapshot: WidgetSnapshot, readingWindowRemaining: TimeInterval?) {
-        let batteryResult = AppleSmartBatteryReader.read()
-        let chargeState = powerWatcher.batteryChargeState
-        let batteryFlags = BatteryChargeState.resolvedFlags(
-            state: chargeState,
-            isCharging: batteryResult.battery?.isCharging,
-            fullyCharged: batteryResult.battery?.fullyCharged)
-        let batteryFull = batteryFlags.fullyCharged
-        let batteryCharging = batteryFlags.isCharging
-        let adapter = SystemPower.currentAdapter()
-        let chargerAttached = (adapter?.watts ?? 0) > 0
-        let activePortCount = portWatcher.ports.filter { $0.connectionActive == true }.count
-        let chargerSourceCount = ChargerWattageSource.chargerSourceCount(
-            ports: portWatcher.ports, sources: powerWatcher.sources)
-        let liveContractKeys = PowerSource.portKeysWithLiveContract(
-            ports: portWatcher.ports, sources: powerWatcher.sources)
+        let ctx = makeSummaryContext()
+        let batteryResult = ctx.batteryResult
+        let chargeState = ctx.chargeState
+        let batteryFull = ctx.batteryFull
+        let batteryCharging = ctx.batteryCharging
+        let adapter = ctx.adapter
 
         // Native HDMI / built-in display port entries. Synthesized as widget
         // PortEntry rows so the existing widget layout (which already shows
@@ -507,58 +609,11 @@ final class WidgetDataWriter {
         var portAges: [TimeInterval?] = []
 
         let entries: [WidgetSnapshot.PortEntry] = portWatcher.ports.map { port in
-            let (attributed, devices) = Self.deviceInputs(
-                for: port, devices: deviceWatcher.devices, thunderboltSwitches: tbWatcher.switches
-            )
-            let sources = powerWatcher.sources(for: port)
-            let identities = pdWatcher.identities(for: port)
-            // Live age from the same session tracker the menu bar card uses,
-            // so the widget cache never freezes a premature no-e-marker
-            // verdict for a connection still inside the read window (spec
-            // section 4). `WidgetDataWriter` runs in the host app with
-            // `WatcherHub` access, unlike the widget extension's own
-            // one-shot live read, which stays nil.
-            let connectionAge = portWatcher.connectionAge(for: port.id)
-            portAges.append(connectionAge)
-
-            let isLive = WhatCableCore.isPortLive(
-                port: port,
-                powerSources: sources,
-                identities: identities,
-                matchingDevices: attributed,
-                chargerAttached: chargerAttached
-            )
-
-            let wattageSource = ChargerWattageSource.resolve(
-                portSources: sources,
-                portIsActive: port.connectionActive == true,
-                activePortCount: activePortCount,
-                chargerSourceCount: chargerSourceCount,
-                adapter: adapter
-            )
-
-            let summary = PortSummary(
-                port: port,
-                sources: sources,
-                identities: identities,
-                devices: devices,
-                thunderboltSwitches: tbWatcher.switches,
-                federatedIdentities: batteryResult.federatedIdentities,
-                usb3Transports: usb3Watcher.transports(for: port),
-                trmTransports: trmWatcher.transports.filter { $0.canonicallyMatches(port: port) },
-                cioCapability: trmWatcher.cioCapabilities.first { $0.canonicallyMatches(port: port) },
-                accessoryIdentity: uvdmWatcher.identities.first { $0.canonicallyMatches(port: port) },
-                isConnectedOverride: isLive,
-                chargerWattageSource: wattageSource,
-                batteryFullyCharged: batteryFull,
-                batteryIsCharging: batteryCharging,
-                batteryChargeState: chargeState,
-                adapter: adapter,
-                chargerHeldOffSignal: powerWatcher.chargerHeldOffSignal,
-                anotherPortActivelyCharging: PowerSource.anotherPortHasLiveContract(
-                    than: port, liveKeys: liveContractKeys),
-                connectionAge: connectionAge
-            )
+            let live = liveSummary(for: port, context: ctx)
+            let summary = live.summary
+            let attributed = live.attributed
+            let wattageSource = live.wattageSource
+            portAges.append(live.connectionAge)
 
             let status = WidgetSnapshot.Status(from: summary.status)
 

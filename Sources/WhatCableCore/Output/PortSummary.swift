@@ -132,7 +132,11 @@ extension PortSummary {
         // `emarkerReadWindow` is post-window (`age < window` is the reading
         // test). Unknown age must never produce the reading state; it always
         // renders post-window wording.
-        connectionAge: TimeInterval? = nil
+        connectionAge: TimeInterval? = nil,
+        // `PowerSource.macPublishesUSBCNodes(in:)` over ALL the Mac's sources,
+        // not just this port's. True turns the FedDetails "Plugged in" branch
+        // off. Same value `ChargingDiagnostic` takes.
+        macPublishesUSBCNodes: Bool = false
     ) {
         // A decided SMC charge state wins over the lagging battery record. The
         // two new states read as on hold here ("Plugged in · NW charger"); the
@@ -1149,7 +1153,8 @@ extension PortSummary {
             self.headline = String(localized: "Charging only", bundle: _coreLocalizedBundle)
             self.subtitle = String(localized: "Power is flowing but no data link is established.", bundle: _coreLocalizedBundle)
         } else if !systemPowerUnavailable,
-                  FederatedIdentity.chargerPresent(on: port, in: federatedIdentities, portIsLive: connected) {
+                  FederatedIdentity.chargerPresent(on: port, in: federatedIdentities, portIsLive: connected,
+                                                   macPublishesUSBCNodes: macPublishesUSBCNodes) {
             // No PowerSource node and no resolvable wattage on this port, but
             // FedDetails says a charger is attached here. This is the M1 Pro/Max/
             // Ultra USB-C case (macOS publishes no per-port node there): the

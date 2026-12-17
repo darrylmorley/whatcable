@@ -396,6 +396,7 @@ extension WidgetSnapshot {
             ports: cable.ports, sources: cable.powerSources)
         let liveContractKeys = PowerSource.portKeysWithLiveContract(
             ports: cable.ports, sources: cable.powerSources)
+        let macPublishesUSBCNodes = PowerSource.macPublishesUSBCNodes(in: cable.powerSources)
 
         let entries: [PortEntry] = cable.ports.map { port in
             // Two device values on purpose (plan pcie-tunnelled-usb-attribution):
@@ -452,7 +453,8 @@ extension WidgetSnapshot {
                 adapter: adapter,
                 chargerHeldOffSignal: cable.chargerHeldOffSignal,
                 anotherPortActivelyCharging: PowerSource.anotherPortHasLiveContract(
-                    than: port, liveKeys: liveContractKeys)
+                    than: port, liveKeys: liveContractKeys),
+                macPublishesUSBCNodes: macPublishesUSBCNodes
             )
 
             let status = Status(from: summary.status)

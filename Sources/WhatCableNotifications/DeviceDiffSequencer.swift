@@ -1076,6 +1076,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
         notifyOnChanges: @escaping () -> Bool,
         post: @escaping (NotificationCategory, NotificationContent, NotificationDecision.DeliveryDirective) -> Void,
         log: @escaping (String) -> Void = { _ in },
+        plugInGlance: @escaping ([USBDeviceChangeGrouper.ChangeGroup]) -> PlugInGlance.Lookup = { _ in .none },
         deviceSettleWindow: Duration = defaultDeviceSettleWindow,
         chargerSettleWindow: Duration = defaultChargerSettleWindow,
         presentationGapWindow: Duration = defaultPresentationGapWindow,
@@ -1092,6 +1093,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
         self.notifyOnChanges = notifyOnChanges
         self.post = post
         self.log = log
+        self.plugInGlance = plugInGlance
         self.deviceSettleWindow = deviceSettleWindow
         self.chargerSettleWindow = chargerSettleWindow
         self.deferredDeviceDiffPresentationGapWindow = presentationGapWindow
@@ -1709,6 +1711,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
     /// function has no independent trigger of its own.
     private func cancelPendingDeviceWorkForNotificationsOff() {
         deviceQueue.removeAll()
+        frontJobWaitedForGlance = false
 
         guard heldDeviceBatch != nil else { return }
         heldDeviceBatch = nil
@@ -2290,6 +2293,17 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
     /// finishes. This IS the FIFO/serialisation guarantee (gate-fixes
     /// Codex finding 2): nothing can ever start a second, competing drain.
     private var deviceQueueTask: Task<Void, Never>?
+
+    /// Plug-in glance: asked,
+    /// for the added groups of the job at the front of the queue, whether to
+    /// hold it until its Mac port has settled and which lines to add. The
+    /// app supplies it; the default (`.none`) keeps today's timing and text.
+    private let plugInGlance: ([USBDeviceChangeGrouper.ChangeGroup]) -> PlugInGlance.Lookup
+
+    /// Whether the job at the front of the queue already waited out its
+    /// glance hold once. A job waits at most once: after that it fires with
+    /// whatever the lookup then says, so the hold can never repeat.
+    private var frontJobWaitedForGlance = false
     /// Clock-based, exactly like `lastChargerPostTime`: when the last
     /// `.device` post actually went out through `postNotification`, or
     /// `nil` before the first one this app launch. Read by
@@ -2409,6 +2423,24 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
     private func drainDeviceQueueIfPossible() {
         guard deviceQueueTask == nil, !deviceQueue.isEmpty else { return }
 
+        // Plug-in glance hold: a connect batch on one freshly plugged Mac
+        // port waits until that port settles (at most 6.0 s after the
+        // plug-in), once. Checked before the spacing floor so the floor still
+        // applies, from the real clock, after the hold ends.
+        if !frontJobWaitedForGlance, let groups = glanceGroups(for: deviceQueue[0]),
+           case .wait(let hold) = plugInGlance(groups), hold > .zero {
+            frontJobWaitedForGlance = true
+            log("drainDeviceQueueIfPossible: holding the front job \(hold) for its port to settle (plug-in glance)")
+            deviceQueueTask = Task { @MainActor [weak self] in
+                guard let clock = self?.clock else { return }
+                try? await clock.sequencerSleep(for: hold)
+                guard !Task.isCancelled, let self else { return }
+                self.deviceQueueTask = nil
+                self.drainDeviceQueueIfPossible()
+            }
+            return
+        }
+
         let delay = NotificationDecision.devicePostDelay(
             elapsedSinceLastChargerPost: lastDevicePostTime?.duration(to: clock.now),
             presentationGap: deferredDeviceDiffPresentationGapWindow
@@ -2416,6 +2448,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
 
         guard delay > .zero else {
             let job = deviceQueue.removeFirst()
+            frontJobWaitedForGlance = false
             fireDevicePostJob(job)
             drainDeviceQueueIfPossible()
             return
@@ -2428,6 +2461,21 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
             self.deviceQueueTask = nil
             self.drainDeviceQueueIfPossible()
         }
+    }
+
+    /// The added groups the plug-in glance looks at for a job, or nil when
+    /// the job can't take lines: nothing added, or a coalesced job (its
+    /// groups are only known at fire time, and it posts today's content).
+    private func glanceGroups(for job: DevicePostJob) -> [USBDeviceChangeGrouper.ChangeGroup]? {
+        guard !job.coalesced, !job.addedGroups.isEmpty else { return nil }
+        return job.addedGroups
+    }
+
+    /// The lines to put before the job's added/reconnect body: empty unless
+    /// the glance lookup says the port has settled.
+    private func glanceBodyPrefix(for job: DevicePostJob) -> [String] {
+        guard let groups = glanceGroups(for: job), case .ready(let verdict) = plugInGlance(groups) else { return [] }
+        return PlugInGlance.bodyPrefix(verdict)
     }
 
     /// The ONE place `NotificationDecision.deviceNotificationContents` is
@@ -2473,6 +2521,7 @@ public final class DeviceDiffSequencer<ClockType: SequencerClock> {
                 thunderboltInvolved: job.thunderboltInvolved,
                 addedCableLabel: addedLabel,
                 removedCableLabel: removedLabel,
+                addedBodyPrefix: glanceBodyPrefix(for: job),
                 singleDeviceBody: job.singleDeviceBody
             )
             for content in contents {

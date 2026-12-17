@@ -55,12 +55,19 @@ extension FederatedIdentity {
     ///  - the matched entry says a source is attached (`externalConnected`) with
     ///    the Mac as the **sink** (`powerRole == 0`), not sourcing power out to
     ///    a phone (`powerRole == 1`), which would read backwards.
+    ///  - `macPublishesUSBCNodes` is false. A Mac that publishes real USB-C
+    ///    nodes gives every charger one, the active one or not, so on such a
+    ///    Mac FedDetails alone is not evidence. Seen on an M5 on 2026-12-15: a
+    ///    bare cable in USB-C 1 (live, no node, stale FedDetails entry) read as
+    ///    "Charger on standby" while a dock charged on USB-C 2.
     public static func chargerPresent(
         on port: AppleHPMInterface,
         in federatedIdentities: [FederatedIdentity],
-        portIsLive: Bool
+        portIsLive: Bool,
+        macPublishesUSBCNodes: Bool = false
     ) -> Bool {
         guard portIsLive,
+              !macPublishesUSBCNodes,
               port.portTypeDescription == "USB-C",
               let number = port.portNumber,
               let fed = federatedIdentities.first(where: { $0.portIndex == number })

@@ -987,3 +987,21 @@
 "Automation failed" = "Ошибка автоматизации";
 "“%@” timed out after 30 s. See the automations log." = "«%@» превысила лимит 30 с. См. журнал автоматизаций.";
 "“%@” failed. See the automations log." = "«%@» завершилась с ошибкой. См. журнал автоматизаций.";
+
+/* Plug-in glance and eject. */
+/* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
+"≈%lld s" = "≈%lld с";
+/* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
+"≈%@ min" = "≈%@ мин";
+/* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
+"%@ per 100 GB at this link speed" = "%@ на 100 ГБ при этой скорости соединения";
+/* Eject error when a disk is busy. */
+"Couldn't eject: a volume is in use" = "Не удалось извлечь: том используется";
+/* Eject error for any other failure. */
+"Couldn't eject this drive" = "Не удалось извлечь этот диск";
+/* Plug-in glance: shown on a port card once its drive was ejected. */
+"Safe to unplug" = "Можно отключить";
+/* Plug-in glance: VoiceOver label for the eject spinner. */
+"Ejecting" = "Извлечение";
+/* Eject button tooltip and VoiceOver action for a USB drive. */
+"Eject" = "Извлечь";
