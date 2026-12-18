@@ -918,14 +918,14 @@
 "macOS names this port %@; corrected for this Mac model" = "macOS 回報的連接埠名稱為 %@；顯示名稱已依此 Mac 機型修正";
 "Tools" = "工具";
 "All ports" = "所有連接埠";
-"Open %@" = "打開 %@";
+"Open %@" = "開啟 %@";
 "Details" = "詳細資訊";
 
 /* Network screen (Pro). */
 "Network" = "網路";
-"Wired network adapters on your USB-C ports." = "USB-C 連接埠上的有線網路轉接器。";
-"No Network Adapters" = "沒有網路轉接器";
-"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "插入 USB-C 或 Thunderbolt 乙太網路轉接器，即可在這裡查看它的連線。";
+"Wired network adapters on your USB-C ports." = "透過 USB-C 連接埠連接的有線網路轉接器。";
+"No Network Adapters" = "未偵測到網路轉接器";
+"Plug in a USB-C or Thunderbolt Ethernet adapter to see its link here." = "接上 USB-C 或 Thunderbolt 乙太網路轉接器，即可在此查看連線資訊。";
 "Thunderbolt Bridge" = "Thunderbolt 橋接器";
 "Interface" = "介面";
 "Driver" = "驅動程式";
@@ -938,45 +938,45 @@
 "Port unknown" = "連接埠不明";
 /* Network screen: %@ = the USB-C port's name. */
 "%@ · in a Thunderbolt dock" = "%@ · 位於 Thunderbolt 擴充座";
-"Connected at %@, full duplex" = "已連線，%@，全雙工";
-"Connected at %@, half duplex" = "已連線，%@，半雙工";
-"Connected at %@" = "已連線，%@";
-"No network link" = "沒有網路連線";
-"Link state unknown" = "連線狀態不明";
-"Adapter top speed: %@" = "轉接器最高速度：%@";
-"Adapter top speed: unknown" = "轉接器最高速度：不明";
-"No network link. Check the network cable, and that the switch or router at the other end is on." = "沒有網路連線。請檢查網路線，以及另一端的交換器或路由器是否已開啟。";
-"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "%@ 下的半雙工並不常見。可能是網路線損壞或交換器的設定所造成。";
+"Connected at %@, full duplex" = "連線速率：%@，全雙工";
+"Connected at %@, half duplex" = "連線速率：%@，半雙工";
+"Connected at %@" = "連線速率：%@";
+"No network link" = "未建立網路連線";
+"Link state unknown" = "連線狀態未知";
+"Adapter top speed: %@" = "轉接器最高速率：%@";
+"Adapter top speed: unknown" = "轉接器最高速率：未知";
+"No network link. Check the network cable, and that the switch or router at the other end is on." = "未建立網路連線。請檢查網路線，以及另一端的交換器或路由器是否已開啟。";
+"Half duplex at %@ is unusual. A damaged network cable or a setting on the switch can cause it." = "在 %@ 的連線速率下使用半雙工模式並不常見。可能是網路線損壞或交換器的設定所造成。";
 /* Network screen, hedged: %1$@ = USB link speed, %2$@ = Ethernet speed (e.g. 480 Mb/s, 1 Gb/s). Never say the USB link IS the cause. */
-"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB 連線（%1$@）可能正在限制這條 %2$@ 連線。改用更快的 USB-C 線材或連接埠，或移除中間的 Hub，可能會有幫助。";
+"The USB connection (%@) may be limiting this %@ link. A faster USB-C cable or port, or no hub in between, may help." = "USB 連線（%1$@）可能限制了此 %2$@ 網路連線的傳輸速度。改用支援更高速率的 USB-C 線材或連接埠，或移除中間的 Hub，可能會有幫助。";
 /* Network screen, hedged: %1$@ = current Ethernet speed, %2$@ = the adapter's top speed. */
-"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "已連線，%1$@；這個轉接器最高可達 %2$@。較慢的環節可能是網路線、交換器或路由器。";
-"Running at this adapter's top speed." = "正以這個轉接器的最高速度運作。";
+"Connected at %@; this adapter can do %@. The network cable, the switch or the router may be the slower part." = "目前連線速率為 %1$@；此轉接器最高可達 %2$@。網路線、交換器或路由器可能限制了連線速率。";
+"Running at this adapter's top speed." = "目前已達此轉接器的最高連線速率。";
 "In %@ · Out %@" = "接收 %1$@ · 傳送 %2$@";
 /* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = "1%". */
-"In %@ · Out %@ · under %@ of the link" = "接收 %1$@ · 傳送 %2$@ · 不到連線的 %3$@";
+"In %@ · Out %@ · under %@ of the link" = "接收 %1$@ · 傳送 %2$@ · 頻寬使用率低於 %3$@";
 /* Network screen: %1$@ = incoming rate, %2$@ = outgoing rate, %3$@ = a percentage, e.g. "4%". */
-"In %@ · Out %@ · %@ of the link" = "接收 %1$@ · 傳送 %2$@ · 佔連線的 %3$@";
+"In %@ · Out %@ · %@ of the link" = "接收 %1$@ · 傳送 %2$@ · 頻寬使用率 %3$@";
 "AppleUserECM (Apple's standard USB Ethernet driver)" = "AppleUserECM（Apple 標準 USB 乙太網路驅動程式）";
 "AppleUSBNCMData (Apple's standard USB networking driver)" = "AppleUSBNCMData（Apple 標準 USB 網路驅動程式）";
 
 /* Automations (device triggers). %@ is a device name, a Shortcut name or a port name. */
 "Automations" = "自動化";
-"Add rule" = "加入規則";
+"Add rule" = "新增規則";
 "No rules yet." = "尚無規則。";
-"Run scripts when devices change" = "裝置變更時執行腳本";
+"Run scripts when devices change" = "裝置連接或中斷連接時執行腳本";
 "Show scripts folder" = "顯示腳本檔案夾";
-"Open log" = "打開記錄";
+"Open log" = "開啟記錄";
 "Shortcut “%@” not found" = "找不到捷徑「%@」";
 "Edit" = "編輯";
-"any %@" = "任何%@";
+"any %@" = "任何 %@";
 "Any device" = "任何裝置";
 "Any charger" = "任何充電器";
-"When %@ connects" = "%@連接時";
-"When %@ disconnects" = "%@中斷連接時";
-"Any port" = "任何埠";
+"When %@ connects" = "%@ 連接時";
+"When %@ disconnects" = "%@ 中斷連接時";
+"Any port" = "任何連接埠";
 "Run “%@” · %@" = "執行「%@」 · %@";
-"When" = "條件";
+"When" = "觸發條件";
 "This device" = "此裝置";
 "Any device of this model" = "此型號的任何裝置";
 "Choose a device" = "選擇裝置";
@@ -985,7 +985,7 @@
 "Shortcut" = "捷徑";
 "Choose a Shortcut" = "選擇捷徑";
 "Automation failed" = "自動化失敗";
-"“%@” timed out after 30 s. See the automations log." = "「%@」超過 30 秒時限。請查看自動化記錄。";
+"“%@” timed out after 30 s. See the automations log." = "「%@」執行逾時（30 秒）。請查看自動化記錄。";
 "“%@” failed. See the automations log." = "「%@」執行失敗。請查看自動化記錄。";
 
 /* Plug-in glance and eject. */
@@ -994,13 +994,13 @@
 /* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
 "≈%@ min" = "≈%@ 分鐘";
 /* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
-"%@ per 100 GB at this link speed" = "以此連結速度，每 100 GB %@";
+"%@ per 100 GB at this link speed" = "以目前連線速率計算，複製 100 GB 需 %@";
 /* Eject error when a disk is busy. */
-"Couldn't eject: a volume is in use" = "無法退出：有卷宗正在使用中";
+"Couldn't eject: a volume is in use" = "無法退出：有卷宗使用中";
 /* Eject error for any other failure. */
 "Couldn't eject this drive" = "無法退出此磁碟";
 /* Plug-in glance: shown on a port card once its drive was ejected. */
-"Safe to unplug" = "可以安全拔除";
+"Safe to unplug" = "可安全拔除";
 /* Plug-in glance: VoiceOver label for the eject spinner. */
 "Ejecting" = "正在退出";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
