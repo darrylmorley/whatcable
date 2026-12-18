@@ -1005,3 +1005,11 @@
 "Ejecting" = "Извлечение";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "Извлечь";
+
+/* Licence: activation refused because the key is on its device limit. */
+"Remove one to use Pro on this Mac:" = "Удалите один, чтобы использовать Pro на этом Mac:";
+"Or buy another licence:" = "Или купите ещё одну лицензию:";
+"Buy" = "Купить";
+"Remove %@ from this licence?" = "Удалить %@ из этой лицензии?";
+"It will lose Pro the next time it opens WhatCable online." = "Он потеряет Pro при следующем запуске WhatCable с подключением к интернету.";
+"Could not remove that Mac. Check your internet connection and try again." = "Не удалось удалить этот Mac. Проверьте подключение к интернету и повторите попытку.";

@@ -99,5 +99,21 @@
 			<string>Mentre questa finestra era aperta il collegamento si è interrotto almeno %lld volte.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Questa chiave è già usata su %lld Mac.</string>
+			<key>other</key>
+			<string>Questa chiave è già usata su %lld Mac.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

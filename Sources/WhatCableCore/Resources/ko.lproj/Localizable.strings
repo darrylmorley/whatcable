@@ -1005,3 +1005,11 @@
 "Ejecting" = "추출 중";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "추출";
+
+/* Licence: activation refused because the key is on its device limit. */
+"Remove one to use Pro on this Mac:" = "이 Mac에서 Pro를 사용하려면 하나를 제거하세요:";
+"Or buy another licence:" = "또는 라이선스를 하나 더 구입하세요:";
+"Buy" = "구입";
+"Remove %@ from this licence?" = "이 라이선스에서 %@을(를) 제거하시겠습니까?";
+"It will lose Pro the next time it opens WhatCable online." = "다음에 온라인 상태로 WhatCable을 열 때 Pro를 잃게 됩니다.";
+"Could not remove that Mac. Check your internet connection and try again." = "해당 Mac을 제거할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.";

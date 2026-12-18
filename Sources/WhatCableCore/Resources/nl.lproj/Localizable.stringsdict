@@ -99,5 +99,21 @@
 			<string>De verbinding viel minstens %lld keer weg terwijl dit venster open was.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Deze sleutel wordt al op %lld Mac gebruikt.</string>
+			<key>other</key>
+			<string>Deze sleutel wordt al op %lld Macs gebruikt.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -99,5 +99,21 @@
 			<string>The link dropped at least %lld times while this screen was open.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>This key is already used on %lld Mac.</string>
+			<key>other</key>
+			<string>This key is already used on %lld Macs.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

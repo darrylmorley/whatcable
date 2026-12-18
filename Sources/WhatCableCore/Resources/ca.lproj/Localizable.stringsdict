@@ -99,5 +99,21 @@
 			<string>L’enllaç s’ha tallat almenys %lld vegades mentre aquesta finestra era oberta.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Aquesta clau ja s'utilitza en %lld Mac.</string>
+			<key>other</key>
+			<string>Aquesta clau ja s'utilitza en %lld Macs.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

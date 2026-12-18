@@ -87,5 +87,19 @@
 			<string>この画面を開いている間に、リンクが少なくとも%lld回切断されました。</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>このキーはすでに%lld台のMacで使用されています。</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

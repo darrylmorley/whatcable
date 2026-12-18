@@ -1005,3 +1005,11 @@
 "Ejecting" = "Çıkarılıyor";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "Çıkar";
+
+/* Licence: activation refused because the key is on its device limit. */
+"Remove one to use Pro on this Mac:" = "Bu Mac'te Pro'yu kullanmak için birini kaldırın:";
+"Or buy another licence:" = "Ya da başka bir lisans satın alın:";
+"Buy" = "Satın Al";
+"Remove %@ from this licence?" = "%@ bu lisanstan kaldırılsın mı?";
+"It will lose Pro the next time it opens WhatCable online." = "WhatCable'ı bir sonraki çevrimiçi açışında Pro'yu kaybedecek.";
+"Could not remove that Mac. Check your internet connection and try again." = "O Mac kaldırılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.";

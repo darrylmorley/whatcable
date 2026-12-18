@@ -165,5 +165,23 @@
 			<string>Savienojums pārtrūka vismaz %lld reizes, kamēr šis logs bija atvērts.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>Šī atslēga jau tiek izmantota %lld Mac datoros.</string>
+			<key>one</key>
+			<string>Šī atslēga jau tiek izmantota %lld Mac datorā.</string>
+			<key>other</key>
+			<string>Šī atslēga jau tiek izmantota %lld Mac datoros.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

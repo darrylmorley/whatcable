@@ -123,5 +123,25 @@
 			<string>Łącze zostało przerwane co najmniej %lld razy, gdy to okno było otwarte.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Ten klucz jest już używany na %lld Macu.</string>
+			<key>few</key>
+			<string>Ten klucz jest już używany na %lld Macach.</string>
+			<key>many</key>
+			<string>Ten klucz jest już używany na %lld Macach.</string>
+			<key>other</key>
+			<string>Ten klucz jest już używany na %lld Macach.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

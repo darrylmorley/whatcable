@@ -95,5 +95,21 @@
 			<string>此畫面開啟期間，連線至少中斷了 %lld 次。</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>此金鑰已在 %lld 台 Mac 上使用。</string>
+			<key>other</key>
+			<string>此金鑰已在 %lld 台 Mac 上使用。</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -1005,3 +1005,11 @@
 "Ejecting" = "Ejetando";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "Ejetar";
+
+/* Licence: activation refused because the key is on its device limit. */
+"Remove one to use Pro on this Mac:" = "Remova um para usar o Pro neste Mac:";
+"Or buy another licence:" = "Ou compre outra licença:";
+"Buy" = "Comprar";
+"Remove %@ from this licence?" = "Remover %@ desta licença?";
+"It will lose Pro the next time it opens WhatCable online." = "Ele perderá o Pro na próxima vez que abrir o WhatCable online.";
+"Could not remove that Mac. Check your internet connection and try again." = "Não foi possível remover esse Mac. Verifique sua conexão com a internet e tente novamente.";

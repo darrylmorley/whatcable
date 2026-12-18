@@ -123,5 +123,25 @@
 			<string>Соединение обрывалось как минимум %lld раза, пока это окно было открыто.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Этот ключ уже используется на %lld Mac.</string>
+			<key>few</key>
+			<string>Этот ключ уже используется на %lld Mac.</string>
+			<key>many</key>
+			<string>Этот ключ уже используется на %lld Mac.</string>
+			<key>other</key>
+			<string>Этот ключ уже используется на %lld Mac.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

@@ -99,5 +99,21 @@
 			<string>Tilkoblingen falt ut minst %lld ganger mens dette vinduet var åpent.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Denne nøkkelen er allerede i bruk på %lld Mac.</string>
+			<key>other</key>
+			<string>Denne nøkkelen er allerede i bruk på %lld Macer.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

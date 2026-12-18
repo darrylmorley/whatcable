@@ -99,5 +99,21 @@
 			<string>تا وقتی این پنجره باز بود، پیوند دست‌کم %lld بار قطع شد.</string>
 		</dict>
 	</dict>
+	<key>This key is already used on %lld Macs.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>این کلید اکنون روی %lld مک استفاده می‌شود.</string>
+			<key>other</key>
+			<string>این کلید اکنون روی %lld مک استفاده می‌شود.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

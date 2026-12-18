@@ -1006,3 +1006,11 @@
 "Ejecting" = "Դուրս է բերվում";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "Դուրս հանել";
+
+/* Licence: activation refused because the key is on its device limit. */
+"Remove one to use Pro on this Mac:" = "Հեռացրեք մեկը՝ այս Mac-ում Pro-ն օգտագործելու համար.";
+"Or buy another licence:" = "Կամ գնեք ևս մեկ լիցենզիա.";
+"Buy" = "Գնել";
+"Remove %@ from this licence?" = "Հեռացնե՞լ %@-ը այս լիցենզիայից։";
+"It will lose Pro the next time it opens WhatCable online." = "Այն կկորցնի Pro-ն, երբ հաջորդ անգամ առցանց բացի WhatCable-ը։";
+"Could not remove that Mac. Check your internet connection and try again." = "Չհաջողվեց հեռացնել այդ Mac-ը։ Ստուգեք ինտերնետ կապը և նորից փորձեք։";
