@@ -41,10 +41,6 @@ node_modules/
 # Local author crib sheet for the blog (gitignored by convention)
 BLOG.md
 
-# Decap CMS fallback media folder. The /admin uploader sends images to R2 via
-# the custom media library, but Decap still requires media_folder set. This
-# folder should never receive real files; ignore it just in case.
-src/blog/uploads/
 AGENTS.md
 
 # Wrangler / Miniflare local state (geolocates the developer)

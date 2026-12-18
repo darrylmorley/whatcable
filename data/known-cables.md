@@ -274,7 +274,7 @@ the workflow is:
 
 ```bash
 swift scripts/sync-cable-reports.swift     # pulls rows from gh
-swift scripts/render-known-cables.swift    # rebuilds docs/cables.html
+swift scripts/build-cable-db.swift         # rebuilds the db and data/web/ for the site
 ```
 
 The sync script reads every closed `cable-report` issue via `gh`, parses
@@ -293,8 +293,8 @@ After running the sync:
 2. If the report shows a trust-signal pattern (marketing / e-marker
    mismatch, unregistered VID + no cert, zeroed fields, impossible PDOs),
    add a bullet to the Patterns section above.
-3. Re-run the renderer if you edited the markdown again.
-4. Commit `data/known-cables.md` and `docs/cables.html` together.
+3. Re-run `swift scripts/build-cable-db.swift` if you edited the markdown again.
+4. Commit `data/known-cables.md`, the bundled db and `data/web/` together.
 
 If you need to fix a row by hand (say a vendor name TSV entry was wrong
 upstream), edit `data/known-cables.md` directly. The sync script will

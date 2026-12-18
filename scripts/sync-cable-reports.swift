@@ -18,7 +18,7 @@
 // Run from the repo root:
 //   swift scripts/sync-cable-reports.swift
 //
-// Then re-run scripts/render-known-cables.swift to update docs/cables.html.
+// Then re-run scripts/build-cable-db.swift to update data/web/ for the website.
 //
 // Requires:
 //   - `gh` CLI authenticated for the repo
@@ -652,5 +652,5 @@ if normalizedCount > 0 {
     print("canonicalized \(normalizedCount) existing speed value(s) from Raw Cable VDO evidence")
 }
 if !newReports.isEmpty || normalizedCount > 0 {
-    print("then run: swift scripts/build-cable-db.swift && swift scripts/render-known-cables.swift")
+    print("then run: swift scripts/build-cable-db.swift")
 }

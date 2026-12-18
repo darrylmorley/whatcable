@@ -8,7 +8,8 @@
 //
 // Writes:
 //   - Sources/WhatCableCore/Resources/whatcable.db (bundled in the app)
-//   - docs/whatcable.db (served on the website)
+//   - data/web/whatcable.db, data/web/cables.json, data/web/cablesmeta.json
+//     (downloaded by the WhatCable site in whatx-websites at build time)
 //
 // Run from the repo root:
 //   swift scripts/build-cable-db.swift
@@ -52,8 +53,8 @@ let vendorTSV = "\(repoRoot)/Sources/WhatCableCore/Resources/usbif-vendors.tsv"
 let manualVendorTSV = "\(repoRoot)/data/manual-vendors.tsv"
 let certXIDsTSV = "\(repoRoot)/data/cert-xids.tsv"
 let dbOutput = "\(repoRoot)/Sources/WhatCableCore/Resources/whatcable.db"
-let dbWebCopy = "\(repoRoot)/docs/whatcable.db"
-let cablesJSON = "\(repoRoot)/docs/cables.json"
+let dbWebCopy = "\(repoRoot)/data/web/whatcable.db"
+let cablesJSON = "\(repoRoot)/data/web/cables.json"
 let manualCablesMD = "\(repoRoot)/data/known-cables.md"
 // The "Last updated" date the /cables page shows. Written here and committed,
 // rather than worked out at site-build time, because the only two signals
@@ -61,7 +62,7 @@ let manualCablesMD = "\(repoRoot)/data/known-cables.md"
 // mtimes to checkout time, and the public Pages workflow clones at depth 1 so
 // `git log` has no per-file history to read. Baking it in at generation time
 // means the date travels with the data it describes.
-let cablesUpdatedJSON = "\(repoRoot)/src/_data/cablesmeta.json"
+let cablesUpdatedJSON = "\(repoRoot)/data/web/cablesmeta.json"
 
 // Per-XID USB-IF responses are cached here so a rebuild only fetches XIDs
 // it hasn't seen before. Gitignored: the compiled cable_certs table in
@@ -111,7 +112,7 @@ func failBuild(_ code: Int32) -> Never {
     fputs("""
         Both bundled databases may now be missing or partial. Restore them
         before re-running:
-          git checkout -- Sources/WhatCableCore/Resources/whatcable.db docs/whatcable.db
+          git checkout -- Sources/WhatCableCore/Resources/whatcable.db data/web/whatcable.db
 
         """, stderr)
     exit(code)
@@ -966,7 +967,7 @@ func validateKnownCablesMarkdown() {
     guard let text = try? String(contentsOfFile: knownCablesMD, encoding: .utf8) else { return }
 
     var inTable = false
-    for line in text.components(separatedBy: "\n") {
+    for (index, line) in text.components(separatedBy: "\n").enumerated() {
         if line.hasPrefix("## Table") { inTable = true; continue }
         if inTable, line.hasPrefix("## ") { break }
         guard inTable, line.hasPrefix("|"), !line.contains("---") else { continue }
@@ -974,7 +975,19 @@ func validateKnownCablesMarkdown() {
         let parts = line.dropFirst().dropLast()
             .components(separatedBy: "|")
             .map { $0.trimmingCharacters(in: .whitespaces) }
-        guard parts.count == 10, parts[1].hasPrefix("`0x") else { continue }
+        // A row with the wrong number of cells would otherwise be skipped
+        // without a word (the importer's own guard drops it). The old site
+        // renderer, render-known-cables.swift, used to refuse these; it went
+        // with the website, so the refusal lives here now.
+        guard parts.count == 10 else {
+            fputs("""
+            error: data/known-cables.md line \(index + 1) has \(parts.count) cells, expected 10:
+              \(line)
+
+            """, stderr)
+            exit(1)
+        }
+        guard parts[1].hasPrefix("`0x") else { continue }
 
         let brand = parts[0]
         if brand == "(needs review)" { continue }
@@ -1488,8 +1501,10 @@ func exportCablesJSON() -> Int {
     do {
         try data.write(to: url)
     } catch {
-        fputs("warn: could not write \(cablesJSON): \(error)\n", stderr)
-        return 0
+        fputs("error: could not write \(cablesJSON): \(error)\n", stderr)
+        // data/web/ is the only hand-off to the website: a stale file there
+        // would ship silently, so stop.
+        failBuild(8)
     }
 
     return entries.count
@@ -2509,10 +2524,13 @@ do {
     try (String(decoding: data, as: UTF8.self) + "\n").write(toFile: cablesUpdatedJSON, atomically: true, encoding: .utf8)
     print("Cable data last changed \(updated) -> \(cablesUpdatedJSON)")
 } catch {
-    fputs("warn: could not write \(cablesUpdatedJSON): \(error)\n", stderr)
+    fputs("error: could not write \(cablesUpdatedJSON): \(error)\n", stderr)
+    // data/web/ is the only hand-off to the website: a stale file there
+    // would ship silently, so stop.
+    failBuild(8)
 }
 
-// Copy to docs/ for the website.
+// Copy to data/web/ for the website (whatx-websites downloads it).
 closeDB()
 
 do {
@@ -2523,7 +2541,10 @@ do {
     try fm.copyItem(atPath: dbOutput, toPath: dbWebCopy)
     print("Copied to \(dbWebCopy)")
 } catch {
-    fputs("warn: could not copy to docs/: \(error)\n", stderr)
+    fputs("error: could not copy to data/web/: \(error)\n", stderr)
+    // data/web/ is the only hand-off to the website: a stale file there
+    // would ship silently, so stop.
+    failBuild(8)
 }
 
 print("Done: \(dbOutput)")
@@ -2534,7 +2555,7 @@ if certsCollapsed {
         endpoint was most likely unreachable or changed during this build, so
         both bundled databases now have NO cable certifications. Restore them
         and re-run when the network is available:
-          git checkout -- Sources/WhatCableCore/Resources/whatcable.db docs/whatcable.db
+          git checkout -- Sources/WhatCableCore/Resources/whatcable.db data/web/whatcable.db
         Or set ALLOW_EMPTY_CERTS=1 to build deliberately without certifications.
 
         """, stderr)
@@ -2551,7 +2572,7 @@ if !failedCertFetches.isEmpty {
             error: \(failedCertFetches.count) certification fetch(es) failed: \(hexList).
             Their listings may be missing or incomplete in both bundled
             databases. Restore them and re-run when the network is healthy:
-              git checkout -- Sources/WhatCableCore/Resources/whatcable.db docs/whatcable.db
+              git checkout -- Sources/WhatCableCore/Resources/whatcable.db data/web/whatcable.db
             The per-XID cache means a re-run only refetches what failed.
             Or set ALLOW_EMPTY_CERTS=1 to build deliberately without them.
 
