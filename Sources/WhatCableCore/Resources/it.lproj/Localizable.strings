@@ -969,10 +969,10 @@
 "Automations" = "Automazioni";
 "Add rule" = "Aggiungi regola";
 "No rules yet." = "Ancora nessuna regola.";
-"Run scripts when devices change" = "Esegui script quando i dispositivi cambiano";
-"Show scripts folder" = "Mostra cartella script";
+"Run scripts when devices change" = "Quando cambiano i dispositivi esegui script ";
+"Show scripts folder" = "Visualizza cartella script";
 "Open log" = "Apri registro";
-"Shortcut “%@” not found" = "Comando rapido «%@» non trovato";
+"Shortcut “%@” not found" = "Comando rapido '%@' non trovato";
 "Edit" = "Modifica";
 "any %@" = "qualsiasi %@";
 "Any device" = "Qualsiasi dispositivo";
@@ -990,8 +990,8 @@
 "Shortcut" = "Comando rapido";
 "Choose a Shortcut" = "Scegli un comando rapido";
 "Automation failed" = "Automazione non riuscita";
-"“%@” timed out after 30 s. See the automations log." = "«%@» ha superato il limite di 30 s. Consulta il registro delle automazioni.";
-"“%@” failed. See the automations log." = "«%@» non è riuscito. Consulta il registro delle automazioni.";
+"“%@” timed out after 30 s. See the automations log." = "'%@' ha superato il limite di 30s. Consulta il registro delle automazioni.";
+"“%@” failed. See the automations log." = "'%@' non è riuscito. Consulta il registro delle automazioni.";
 
 /* Plug-in glance and eject. */
 /* Plug-in glance: copy time in whole seconds, e.g. ≈40 s. */
@@ -999,7 +999,7 @@
 /* Plug-in glance: copy time in minutes, e.g. ≈1.3 min or ≈28 min. %@ is the number. */
 "≈%@ min" = "≈%@ min";
 /* Plug-in glance: copy-time line. %@ is a copy time such as ≈1.3 min. Keep the hedge 'at this link speed'. */
-"%@ per 100 GB at this link speed" = "%@ ogni 100 GB a questa velocità di collegamento";
+"%@ per 100 GB at this link speed" = "A questa velocità di collegamento %@ ogni 100 GB";
 /* Eject error when a disk is busy. */
 "Couldn't eject: a volume is in use" = "Impossibile espellere: un volume è in uso";
 /* Eject error for any other failure. */
@@ -1007,7 +1007,7 @@
 /* Plug-in glance: shown on a port card once its drive was ejected. */
 "Safe to unplug" = "Puoi scollegarlo";
 /* Plug-in glance: VoiceOver label for the eject spinner. */
-"Ejecting" = "Espulsione in corso";
+"Ejecting" = "Espulsione...";
 /* Eject button tooltip and VoiceOver action for a USB drive. */
 "Eject" = "Espelli";
 
