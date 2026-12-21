@@ -1007,9 +1007,9 @@
 "Eject" = "退出";
 
 /* Licence: activation refused because the key is on its device limit. */
-"Remove one to use Pro on this Mac:" = "移除一台即可在這台 Mac 上使用 Pro：";
-"Or buy another licence:" = "或者再購買一個授權：";
+"Remove one to use Pro on this Mac:" = "移除其中一台的授權，即可在這台 Mac 上使用 Pro：";
+"Or buy another licence:" = "或購買另一份授權：";
 "Buy" = "購買";
-"Remove %@ from this licence?" = "要從此授權中移除 %@ 嗎？";
-"It will lose Pro the next time it opens WhatCable online." = "它下次連網開啟 WhatCable 時將失去 Pro。";
-"Could not remove that Mac. Check your internet connection and try again." = "無法移除那台 Mac。請檢查網路連線後再試一次。";
+"Remove %@ from this licence?" = "要將 %@ 從授權中移除嗎？";
+"It will lose Pro the next time it opens WhatCable online." = "該 Mac 下次在連網狀態下開啟 WhatCable 時，將無法使用 Pro 功能。";
+"Could not remove that Mac. Check your internet connection and try again." = "無法移除該 Mac。請檢查網路連線後再試一次。";
