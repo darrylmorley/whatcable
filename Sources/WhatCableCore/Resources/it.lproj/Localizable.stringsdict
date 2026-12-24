@@ -110,9 +110,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>one</key>
-			<string>Questa chiave è già usata su %lld Mac.</string>
+			<string>Questa chiave è già usata in %lld Mac.</string>
 			<key>other</key>
-			<string>Questa chiave è già usata su %lld Mac.</string>
+			<string>Questa chiave è già usata in %lld Mac.</string>
 		</dict>
 	</dict>
 </dict>
