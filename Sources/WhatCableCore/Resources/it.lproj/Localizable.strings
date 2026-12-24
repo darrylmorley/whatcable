@@ -1012,9 +1012,9 @@
 "Eject" = "Espelli";
 
 /* Licence: activation refused because the key is on its device limit. */
-"Remove one to use Pro on this Mac:" = "Rimuovine uno per usare Pro su questo Mac:";
-"Or buy another licence:" = "Oppure acquista un'altra licenza:";
+"Remove one to use Pro on this Mac:" = "Per usare Pro su questo Mac rimuovine uno:";
+"Or buy another licence:" = "O acquista un'altra licenza:";
 "Buy" = "Acquista";
-"Remove %@ from this licence?" = "Rimuovere %@ da questa licenza?";
-"It will lose Pro the next time it opens WhatCable online." = "Perderà Pro la prossima volta che aprirà WhatCable online.";
-"Could not remove that Mac. Check your internet connection and try again." = "Impossibile rimuovere quel Mac. Controlla la connessione a Internet e riprova.";
+"Remove %@ from this licence?" = "Vuoi rimuovere %@ da questa licenza?";
+"It will lose Pro the next time it opens WhatCable online." = "La prossima volta che aprirai WhatCable online non avrai più Pro.";
+"Could not remove that Mac. Check your internet connection and try again." = "Impossibile rimuovere quel Mac. Controlla la connessione internet e riprova.";
