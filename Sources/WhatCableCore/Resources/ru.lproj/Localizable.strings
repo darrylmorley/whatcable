@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "Кабель рассчитан на %1$@ при напряжении до %2$lld В (~%3$lld Вт)";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "Кабель рассчитан на %1$lld В / %2$@ и передаёт до %3$lld Вт (предел USB-PD — 48 В)";
 "Cable speed: %@" = "Скорость кабеля: %@";
+"USB data speed: %@" = "Скорость данных USB: %@";
 "Cable trust signals:" = "Признаки доверия к кабелю:";
 "Carrying DisplayPort video" = "Передаётся видео DisplayPort";
 "Carrying both data and DisplayPort video." = "Передаются и данные, и видео DisplayPort.";

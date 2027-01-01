@@ -608,6 +608,10 @@ struct PortSummaryThunderboltTests {
         )
 
         #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB 3.2 Gen 2 (10 Gbps)" } == true,
+            "without a controller Thunderbolt confirmation the e-marker line keeps Cable speed; got: \(summary.groups)"
+        )
+        #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "expected a plain passive line in the e-marker group; got: \(summary.groups)"
         )
@@ -691,6 +695,14 @@ struct PortSummaryThunderboltTests {
             "expected the CIO confirmation in the measured group; got: \(summary.groups)"
         )
         #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "USB data speed: USB 3.2 Gen 2 (10 Gbps)" } == true,
+            "a TB3 e-marker's USB-only speed should be labelled USB data speed once the controller confirms a Thunderbolt cable (issue #673); got: \(summary.groups)"
+        )
+        #expect(
+            summary.group(.emarker)?.lines.contains { $0.hasPrefix("Cable speed:") } == false,
+            "must not label the USB-only e-marker speed as overall Cable speed when Thunderbolt is confirmed; got: \(summary.groups)"
+        )
+        #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "expected a plain passive line in the e-marker group; got: \(summary.groups)"
         )
@@ -727,6 +739,10 @@ struct PortSummaryThunderboltTests {
         )
 
         #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB 3.2 Gen 2 (10 Gbps)" } == true,
+            "without a controller Thunderbolt confirmation the e-marker line keeps Cable speed; got: \(summary.groups)"
+        )
+        #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "the e-marker's own claim still stands with an unreadable CIO code; got: \(summary.groups)"
         )
@@ -760,6 +776,10 @@ struct PortSummaryThunderboltTests {
             cioCapability: cio
         )
 
+        #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB 3.2 Gen 2 (10 Gbps)" } == true,
+            "without a controller Thunderbolt confirmation the e-marker line keeps Cable speed; got: \(summary.groups)"
+        )
         #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "the e-marker's own claim still stands with no CIO speed; got: \(summary.groups)"
@@ -874,6 +894,10 @@ struct PortSummaryThunderboltTests {
             "no lane figure, so there is no link rate to print; got: \(summary.groups)"
         )
         #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB 3.2 Gen 2 (10 Gbps)" } == true,
+            "without a controller Thunderbolt confirmation the e-marker line keeps Cable speed; got: \(summary.groups)"
+        )
+        #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "the e-marker's own passive claim still stands; got: \(summary.groups)"
         )
@@ -956,8 +980,54 @@ struct PortSummaryThunderboltTests {
             "must not describe a 40 Gbps floor as if it were the cable's confirmed capacity; got: \(summary.bullets)"
         )
         #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB4 Gen 4 (80 Gbps, Thunderbolt 5 class)" } == true,
+            "USB4 Gen 4 e-marker keeps Cable speed; got: \(summary.groups)"
+        )
+        #expect(
             summary.group(.emarker)?.lines.contains { $0.contains("Passive (no signal-conditioning electronics)") } == true,
             "the e-marker's own passive claim still stands; got: \(summary.groups)"
+        )
+    }
+
+    @Test("Confirmed USB4 Gen 3 cable keeps Cable speed rather than USB data speed (issue #673)")
+    func confirmedUsb4Gen3CableKeepsCableSpeedLabel() {
+        let port = tbPort(socket: "1")
+        let host = sw(
+            uid: 100, depth: 0, parent: nil,
+            vendor: "Apple Inc.", model: "iOS",
+            ports: [lanePort(portNumber: 1, socketID: "1", speed: .usb4Tb4, widthRaw: 0x2)]
+        )
+        let idHeader: UInt32 = (3 << 27) | 0x05AC
+        // speed=3 is USB4 Gen 3 (40 Gbps, Thunderbolt 4 class)
+        let cableVDO: UInt32 = 0b011 | (2 << 5) | (1 << 13)
+        let usb4Cable = USBPDSOP(
+            id: 99, endpoint: .sopPrime,
+            parentPortType: 0, parentPortNumber: 0,
+            vendorID: 0x05AC, productID: 0x2601, bcdDevice: 0,
+            vdos: [idHeader, 0, 0, cableVDO],
+            specRevision: 3
+        )
+        let cio = CIOCableCapability(
+            id: 1, portKey: "1",
+            cableGeneration: 2, negotiatedLinkSpeed: 3, generation: 3,
+            asymmetricModeSupported: false, legacyAdapter: false,
+            linkTrainingMode: nil
+        )
+
+        let summary = PortSummary(
+            port: port,
+            identities: [usb4Cable],
+            thunderboltSwitches: [host],
+            cioCapability: cio
+        )
+
+        #expect(
+            summary.group(.measured)?.lines.contains { $0.contains("Controller confirms Thunderbolt cable") && $0.contains("40 Gbps") } == true,
+            "expected CIO confirmation for USB4 Gen 3 cable; got: \(summary.groups)"
+        )
+        #expect(
+            summary.group(.emarker)?.lines.contains { $0 == "Cable speed: USB4 Gen 3 (40 Gbps, Thunderbolt 4 class)" } == true,
+            "USB4 e-markers already name their Thunderbolt class and must keep Cable speed; got: \(summary.groups)"
         )
     }
 

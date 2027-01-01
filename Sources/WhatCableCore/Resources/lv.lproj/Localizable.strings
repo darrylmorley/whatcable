@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "Kabelis novērtēts %1$@ pie sprieguma līdz %2$lld V (~%3$lld W)";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "Kabelis novērtēts līdz %1$lld V / %2$@, nodrošina līdz %3$lld W (USB-PD ierobežo līdz 48 V)";
 "Cable speed: %@" = "Kabeļa ātrums: %@";
+"USB data speed: %@" = "USB datu ātrums: %@";
 "Cable trust signals:" = "Kabeļa uzticamības signāli:";
 "Carrying DisplayPort video" = "Pārraida DisplayPort video";
 "Carrying both data and DisplayPort video." = "Pārraida gan datus, gan DisplayPort video.";

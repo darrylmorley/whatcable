@@ -617,8 +617,56 @@ extension PortSummary {
         }
 
         if let cable = cableEmarker, let cv = cable.cableVDO {
+            // The controller's reading of the cable, resolved up front so the
+            // e-marker speed line below can say "USB data speed" when a
+            // Thunderbolt 3 e-marker only reports its USB tier while the
+            // controller confirms a Thunderbolt cable (issue #673). Placed
+            // with the Mac's other measurements rather than among the
+            // e-marker's claims.
+            //
+            // The CIO figure is the controller's claim about the cable and
+            // peer pair: a floor on cable capability that can sit above the
+            // lane the link trained (31 of 378 replayed corpus ports). The bullet
+            // confirms the lower of that claim and the lane; the cable's own
+            // ceiling stays on the e-marker group's speed line.
+            //
+            // Still gated on a passive e-marker and a live Thunderbolt link,
+            // which is where it has always fired. Widening it to active cables
+            // is a separate change with its own user-visible effect.
+            var controllerThunderboltBullet: String?
+            var controllerConfirmsThunderbolt = false
+            if cv.cableType == .passive, hasTB,
+               let cio = cioCapability,
+               let speed = cio.negotiatedLinkSpeed,
+               let label = CIOCableCapability.speedLabel(for: speed),
+               let cioGbps = DataLinkDiagnostic.cioCableGbps(speed),
+               // With no trained lane figure the CIO code alone proves
+               // nothing about what the cable carried, so no controller
+               // bullet is printed rather than its claim as a rate.
+               let laneGbps = DataLinkDiagnostic.activeTBGbps(port: port, switches: thunderboltSwitches) {
+                let confirmed = min(cioGbps, laneGbps)
+                // `label` names the CIO tier, so it is only safe once the lane
+                // has carried that tier; otherwise it would sit above the lane.
+                let laneCorroboratesClaim = !DataLinkDiagnostic.meaningfullySlower(laneGbps, than: cioGbps)
+                if laneCorroboratesClaim,
+                   !DataLinkDiagnostic.meaningfullySlower(confirmed, than: cv.speed.maxGbps) {
+                    controllerConfirmsThunderbolt = true
+                    controllerThunderboltBullet = String(localized: "Controller confirms Thunderbolt cable (\(label))", bundle: _coreLocalizedBundle)
+                } else {
+                    controllerThunderboltBullet = String(localized: "Thunderbolt link active at \(DataLinkDiagnostic.label(laneGbps))", bundle: _coreLocalizedBundle)
+                }
+            }
+
             let speedLabel = cv.speed.label
-            emarkerLines.append(String(localized: "Cable speed: \(speedLabel)", bundle: _coreLocalizedBundle))
+            let emarkerReportsUSBOnlySpeed: Bool = switch cv.speed {
+            case .usb20, .usb32Gen1, .usb32Gen2: true
+            case .usb4Gen3, .usb4Gen4: false
+            }
+            if controllerConfirmsThunderbolt, emarkerReportsUSBOnlySpeed {
+                emarkerLines.append(String(localized: "USB data speed: \(speedLabel)", bundle: _coreLocalizedBundle))
+            } else {
+                emarkerLines.append(String(localized: "Cable speed: \(speedLabel)", bundle: _coreLocalizedBundle))
+            }
             let currentLabel = cv.current.label
             let maxVolts = cv.maxVolts
             let maxWatts = cv.maxWatts
@@ -709,37 +757,8 @@ extension PortSummary {
                 emarkerLines.append(String(localized: "Passive (no signal-conditioning electronics)", bundle: _coreLocalizedBundle))
             }
 
-            // The controller's reading of the cable, placed with the Mac's
-            // other measurements rather than among the e-marker's claims.
-            //
-            // The CIO figure is the controller's claim about the cable and
-            // peer pair: a floor on cable capability that can sit above the
-            // lane the link trained (31 of 378 replayed corpus ports). The bullet
-            // confirms the lower of that claim and the lane; the cable's own
-            // ceiling stays on the e-marker group's "Cable speed" line.
-            //
-            // Still gated on a passive e-marker and a live Thunderbolt link,
-            // which is where it has always fired. Widening it to active cables
-            // is a separate change with its own user-visible effect.
-            if cv.cableType == .passive, hasTB,
-               let cio = cioCapability,
-               let speed = cio.negotiatedLinkSpeed,
-               let label = CIOCableCapability.speedLabel(for: speed),
-               let cioGbps = DataLinkDiagnostic.cioCableGbps(speed),
-               // With no trained lane figure the CIO code alone proves
-               // nothing about what the cable carried, so no controller
-               // bullet is printed rather than its claim as a rate.
-               let laneGbps = DataLinkDiagnostic.activeTBGbps(port: port, switches: thunderboltSwitches) {
-                let confirmed = min(cioGbps, laneGbps)
-                // `label` names the CIO tier, so it is only safe once the lane
-                // has carried that tier; otherwise it would sit above the lane.
-                let laneCorroboratesClaim = !DataLinkDiagnostic.meaningfullySlower(laneGbps, than: cioGbps)
-                if laneCorroboratesClaim,
-                   !DataLinkDiagnostic.meaningfullySlower(confirmed, than: cv.speed.maxGbps) {
-                    measured.append(String(localized: "Controller confirms Thunderbolt cable (\(label))", bundle: _coreLocalizedBundle))
-                } else {
-                    measured.append(String(localized: "Thunderbolt link active at \(DataLinkDiagnostic.label(laneGbps))", bundle: _coreLocalizedBundle))
-                }
+            if let controllerThunderboltBullet {
+                measured.append(controllerThunderboltBullet)
             }
         }
 

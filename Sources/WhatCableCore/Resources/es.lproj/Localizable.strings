@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "Cable certificado para %1$@ hasta %2$lld V (~%3$lld W)";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "Cable rated to %1$lldV / %2$@, delivers up to %3$lldW (USB-PD caps at 48V)";
 "Cable speed: %@" = "Velocidad del cable: %@";
+"USB data speed: %@" = "Velocidad de datos USB: %@";
 "Cable trust signals:" = "Señales de confianza del cable:";
 "Carrying DisplayPort video" = "Transportando vídeo DisplayPort";
 "Carrying both data and DisplayPort video." = "Transportando datos y vídeo DisplayPort.";

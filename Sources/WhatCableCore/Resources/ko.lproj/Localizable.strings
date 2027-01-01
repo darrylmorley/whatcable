@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "케이블 정격: %1$@, 최대 %2$lldV (약 %3$lldW)";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "케이블 정격 %1$lldV / %2$@, 최대 %3$lldW 전달 (USB-PD는 48V로 제한)";
 "Cable speed: %@" = "케이블 속도: %@";
+"USB data speed: %@" = "USB 데이터 속도: %@";
 "Cable trust signals:" = "케이블 신뢰 지표:";
 "Carrying DisplayPort video" = "DisplayPort 영상 전송 중";
 "Carrying both data and DisplayPort video." = "데이터와 DisplayPort 영상을 함께 전송하고 있어요.";
