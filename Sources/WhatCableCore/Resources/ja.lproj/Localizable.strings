@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "ケーブル定格: %1$@、最大%2$lld V（約%3$lld W）";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "Cable rated to %1$lldV / %2$@, delivers up to %3$lldW (USB-PD caps at 48V)";
 "Cable speed: %@" = "ケーブル速度: %@";
+"USB data speed: %@" = "USB データ速度: %@";
 "Cable trust signals:" = "ケーブル信頼性シグナル:";
 "Carrying DisplayPort video" = "DisplayPort映像を伝送中";
 "Carrying both data and DisplayPort video." = "データとDisplayPort映像を同時に伝送中。";

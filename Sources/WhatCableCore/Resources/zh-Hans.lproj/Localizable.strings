@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "线缆额定电流为 %1$@，最高电压为 %2$lld V（约 %3$lld W）";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "线缆额定规格为 %1$lld V / %2$@，最大供电功率为 %3$lld W（USB-PD 电压上限为 48 V）";
 "Cable speed: %@" = "线缆传输速率：%@";
+"USB data speed: %@" = "USB 数据速率：%@";
 "Cable trust signals:" = "线缆可信度评估依据：";
 "Carrying DisplayPort video" = "正在传输 DisplayPort 视频";
 "Carrying both data and DisplayPort video." = "正在同时传输数据和 DisplayPort 视频。";

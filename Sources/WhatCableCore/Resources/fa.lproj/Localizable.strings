@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "کابل مشخص‌شده برای %1$@ تا حداکثر %2$lldV (~%3$lldW)";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "کابل دارای مشخصهٔ %1$lldV / %2$@، ارائه تا حداکثر %3$lldW (حداکثر سقف USB-PD برابر 48V است)";
 "Cable speed: %@" = "سرعت کابل: %@";
+"USB data speed: %@" = "سرعت داده USB: %@";
 "Cable trust signals:" = "سیگنال‌های اعتماد کابل:";
 "Carrying DisplayPort video" = "انتقال ویدیوی DisplayPort";
 "Carrying both data and DisplayPort video." = "انتقال هم‌زمان داده و ویدیوی DisplayPort.";

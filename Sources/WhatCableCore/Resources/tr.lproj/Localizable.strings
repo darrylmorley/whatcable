@@ -20,6 +20,7 @@
 "Cable rated for %@ at up to %lldV (~%lldW)" = "%1$@ için en fazla %2$lldV'a kadar (%3$lldW) sınıflı kablo";
 "Cable rated to %lldV / %@, delivers up to %lldW (USB-PD caps at 48V)" = "%1$lldV / %2$@ sınıflı kablo, en fazla %3$lldW sağlar (USB-PD üst sınırı 48V)";
 "Cable speed: %@" = "Kablo hızı: %@";
+"USB data speed: %@" = "USB veri hızı: %@";
 "Cable trust signals:" = "Kablo güven sinyalleri:";
 "Carrying DisplayPort video" = "DisplayPort video taşıyor";
 "Carrying both data and DisplayPort video." = "Hem veri hem DisplayPort video taşıyor.";
